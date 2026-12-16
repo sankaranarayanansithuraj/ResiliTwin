@@ -7,6 +7,8 @@ from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from .engine import api_adapter
+
 ROOT = Path(__file__).resolve().parents[1] / "contracts"
 NETWORK = json.loads((ROOT / "network.json").read_text())
 OPTIONS = json.loads((ROOT / "interventions.json").read_text())
@@ -16,6 +18,7 @@ PRESETS = {
     "baseline": (0, 0), "flood": (1, 0), "storm": (0, 1), "compound": (1, 1)
 }
 app = FastAPI(title="ResiliTwin", version="1.0")
+app.state.engine = api_adapter
 
 
 class Scenario(BaseModel):
