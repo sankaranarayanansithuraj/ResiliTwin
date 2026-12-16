@@ -1,0 +1,100 @@
+{
+  "base": "5bde148dc9e3551d46c879e1a4b76a6aabbf7ada",
+  "historical_windows_supplied_ms": {
+    "fresh": 1004.61,
+    "cached": 60.934,
+    "stale": 173.429,
+    "recomputed": 986.316,
+    "restarted": 1081.807
+  },
+  "pre_fix_local": {
+    "columns": [
+      "version",
+      "before_percent",
+      "after_percent",
+      "selected",
+      "cost_inr"
+    ],
+    "original": [
+      "bellandur-ed-v1-stress-v1",
+      66.66666666666667,
+      86.66666666666667,
+      [
+        "pump-1-backup",
+        "pump-1-protection"
+      ],
+      2500000
+    ],
+    "hit": [
+      "bellandur-ed-v1-stress-v1",
+      66.66666666666667,
+      86.66666666666667,
+      [
+        "pump-1-backup",
+        "pump-1-protection"
+      ],
+      2500000
+    ],
+    "replacement_stale": [
+      "bellandur-ed-v1-stress-v1",
+      66.66666666666667,
+      86.66666666666667,
+      [
+        "pump-1-backup",
+        "pump-1-protection"
+      ],
+      2500000
+    ],
+    "recomputed": [
+      "bellandur-ed-v1-stress-v1",
+      0.0,
+      0.0,
+      [],
+      0
+    ],
+    "restarted": [
+      "bellandur-ed-v1-stress-v1",
+      0.0,
+      0.0,
+      [],
+      0
+    ]
+  },
+  "runtime_http_status": {
+    "map_changed": 503,
+    "sites_changed": 503,
+    "map_deleted": 503,
+    "sites_deleted": 503,
+    "changed_during_initial_load": 503
+  },
+  "restart_test": {
+    "process_a_percent": [
+      66.66666666666667,
+      86.66666666666667
+    ],
+    "process_b_percent": [
+      0,
+      0
+    ],
+    "replacement_factor": 1000,
+    "process_b_selected": [],
+    "process_b_cost": 0
+  },
+  "pytest": {
+    "baseline": 199,
+    "focused": 9,
+    "total": 208,
+    "failed": 0,
+    "skipped": 0,
+    "warnings": 2,
+    "seconds": 30.33
+  },
+  "sha256_before": {
+    "data/processed/bellandur.json": "b620dec1dff983bf8616f5a1c816147ca3f8740989462ba7083d4d8303a43aaa",
+    "data/processed/emergency-sites.json": "a5bd9ee87afe4e0b3e755aa77eeab42a61772ed2b8d81d035a2e14bc8923ea45"
+  },
+  "sha256_after": {
+    "data/processed/bellandur.json": "b620dec1dff983bf8616f5a1c816147ca3f8740989462ba7083d4d8303a43aaa",
+    "data/processed/emergency-sites.json": "a5bd9ee87afe4e0b3e755aa77eeab42a61772ed2b8d81d035a2e14bc8923ea45"
+  }
+}

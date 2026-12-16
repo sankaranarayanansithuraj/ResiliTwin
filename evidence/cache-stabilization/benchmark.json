@@ -1,0 +1,44 @@
+{
+  "python": "3.12.16",
+  "system": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "request": {
+    "flood_severity": 1,
+    "storm_severity": 1,
+    "access_threshold_min": 15,
+    "budget_inr": 2500000
+  },
+  "mode": "FastAPI TestClient warm map, paired sequential, milliseconds",
+  "verified_hits": 7,
+  "verified_misses": 7,
+  "fresh": {
+    "samples": [
+      746.33,
+      714.362,
+      702.378,
+      703.413,
+      751.639,
+      771.842,
+      751.017
+    ],
+    "median": 746.33,
+    "min": 702.378,
+    "max": 771.842
+  },
+  "cached": {
+    "samples": [
+      40.638,
+      40.957,
+      63.079,
+      41.036,
+      39.921,
+      42.787,
+      41.539
+    ],
+    "median": 41.036,
+    "min": 39.921,
+    "max": 63.079
+  },
+  "speedup": 18.19,
+  "reduction_percent": 94.5,
+  "pdf_check": "pypdf text matched baseline and exact accessibility, investment and intervention names"
+}
