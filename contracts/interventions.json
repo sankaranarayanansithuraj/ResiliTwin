@@ -1,0 +1,41 @@
+[
+  {
+    "id": "pump_upgrade",
+    "name": "pump upgrade",
+    "cost_inr": 1500000,
+    "target_ids": [
+      "pump"
+    ],
+    "parameter_changes": {
+      "protection": 0.5
+    },
+    "exclusions": [],
+    "assumption_source": "synthetic"
+  },
+  {
+    "id": "backup",
+    "name": "backup",
+    "cost_inr": 1000000,
+    "target_ids": [
+      "pump"
+    ],
+    "parameter_changes": {
+      "backup": true
+    },
+    "exclusions": [],
+    "assumption_source": "synthetic"
+  },
+  {
+    "id": "road_upgrade",
+    "name": "road upgrade",
+    "cost_inr": 4000000,
+    "target_ids": [
+      "JH"
+    ],
+    "parameter_changes": {
+      "exposure": 0.4
+    },
+    "exclusions": [],
+    "assumption_source": "synthetic"
+  }
+]

@@ -1,0 +1,66 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "scenario_id": {
+      "enum": [
+        "baseline",
+        "flood",
+        "storm",
+        "compound"
+      ],
+      "title": "Scenario Id",
+      "type": "string"
+    },
+    "flood_severity": {
+      "maximum": 1,
+      "minimum": 0,
+      "title": "Flood Severity",
+      "type": "number"
+    },
+    "storm_severity": {
+      "maximum": 1,
+      "minimum": 0,
+      "title": "Storm Severity",
+      "type": "number"
+    },
+    "access_threshold_min": {
+      "default": 15,
+      "exclusiveMinimum": 0,
+      "title": "Access Threshold Min",
+      "type": "number"
+    },
+    "model_version": {
+      "const": "fixture-v1",
+      "default": "fixture-v1",
+      "title": "Model Version",
+      "type": "string"
+    },
+    "budget_inr": {
+      "minimum": 0,
+      "title": "Budget Inr",
+      "type": "integer"
+    },
+    "candidate_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Candidate Ids",
+      "type": "array"
+    },
+    "objective": {
+      "const": "max_access",
+      "default": "max_access",
+      "title": "Objective",
+      "type": "string"
+    }
+  },
+  "required": [
+    "scenario_id",
+    "flood_severity",
+    "storm_severity",
+    "budget_inr",
+    "candidate_ids"
+  ],
+  "title": "Optimization",
+  "type": "object"
+}

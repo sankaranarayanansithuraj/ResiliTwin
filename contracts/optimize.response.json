@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "model_version": "fixture-v1",
+  "dataset_version": "synthetic-v1",
+  "input_snapshot": {
+    "scenario_id": "compound",
+    "flood_severity": 1.0,
+    "storm_severity": 1.0,
+    "access_threshold_min": 15,
+    "model_version": "fixture-v1",
+    "budget_inr": 2500000,
+    "candidate_ids": [
+      "pump_upgrade",
+      "backup",
+      "road_upgrade"
+    ],
+    "objective": "max_access"
+  },
+  "warnings": [
+    "Synthetic example only. Coordinates and travel times are illustrative."
+  ],
+  "scenario_id": "compound",
+  "assumptions": [
+    "Equal zone weights",
+    "Independent hospital power"
+  ],
+  "example": true,
+  "selected_interventions": [
+    "pump_upgrade",
+    "backup"
+  ],
+  "total_cost_inr": 2500000,
+  "remaining_budget_inr": 0,
+  "baseline_accessibility": 33.33,
+  "optimized_accessibility": 100,
+  "improvement_pp": 66.67,
+  "greedy_comparison": {
+    "selected_interventions": [],
+    "accessibility_percent": 33.33,
+    "total_cost_inr": 0
+  },
+  "evaluated_portfolios": 4,
+  "explanation": "Both upgrades together restore JH. Neither alone improves access."
+}
