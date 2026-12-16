@@ -1,0 +1,723 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "node-267214379",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.6774852,
+          12.9134182
+        ]
+      },
+      "properties": {
+        "id": "node-267214379",
+        "source": "© OpenStreetMap contributors",
+        "name": "Clinic",
+        "road_node": "12558535618",
+        "snap_m": 12.995906623643211,
+        "service_assumption": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node-307401529",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.6765455,
+          12.9263714
+        ]
+      },
+      "properties": {
+        "id": "node-307401529",
+        "source": "© OpenStreetMap contributors",
+        "name": "Apollo Hospital",
+        "road_node": "12506414300",
+        "snap_m": 20.350200219758616,
+        "service_assumption": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node-1693120843",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.6699091,
+          12.9267954
+        ]
+      },
+      "properties": {
+        "id": "node-1693120843",
+        "source": "© OpenStreetMap contributors",
+        "name": "Sunny Medicals Hospital Clinic",
+        "road_node": "429780764",
+        "snap_m": 54.068118912611105,
+        "service_assumption": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node-2623332318",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.6728066,
+          12.9231571
+        ]
+      },
+      "properties": {
+        "id": "node-2623332318",
+        "source": "© OpenStreetMap contributors",
+        "name": "Narayana Hrudayalaya Dental Clinic",
+        "road_node": "2414360817",
+        "snap_m": 77.42934440391993,
+        "service_assumption": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node-3477797688",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.6737518,
+          12.9241818
+        ]
+      },
+      "properties": {
+        "id": "node-3477797688",
+        "source": "© OpenStreetMap contributors",
+        "name": "Nelivigi Eye Hospital",
+        "road_node": "13903770310",
+        "snap_m": 27.79864448411858,
+        "service_assumption": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node-4440829279",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.6764094,
+          12.911533
+        ]
+      },
+      "properties": {
+        "id": "node-4440829279",
+        "source": "© OpenStreetMap contributors",
+        "name": "Stanford Speciality Hospital",
+        "road_node": "3148667904",
+        "snap_m": 55.320647556924335,
+        "service_assumption": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node-4440931106",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.6813917,
+          12.9124371
+        ]
+      },
+      "properties": {
+        "id": "node-4440931106",
+        "source": "© OpenStreetMap contributors",
+        "name": "Dr Mohan Nursing Home",
+        "road_node": "6183009077",
+        "snap_m": 29.550909857656304,
+        "service_assumption": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node-4441670838",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.6820003,
+          12.9121008
+        ]
+      },
+      "properties": {
+        "id": "node-4441670838",
+        "source": "© OpenStreetMap contributors",
+        "name": "Naadi Ayurveda Center",
+        "road_node": "7479631470",
+        "snap_m": 14.456497913251482,
+        "service_assumption": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node-4441681632",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.6618321,
+          12.9217604
+        ]
+      },
+      "properties": {
+        "id": "node-4441681632",
+        "source": "© OpenStreetMap contributors",
+        "name": "Kottakkal Arya Vaidya Sala",
+        "road_node": "3149619850",
+        "snap_m": 25.517659772661535,
+        "service_assumption": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node-4441938603",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.6818637,
+          12.9122002
+        ]
+      },
+      "properties": {
+        "id": "node-4441938603",
+        "source": "© OpenStreetMap contributors",
+        "name": "The Family Doctor & The Family Pharma",
+        "road_node": "7479631470",
+        "snap_m": 27.56167786962033,
+        "service_assumption": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node-4445167354",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.6691258,
+          12.9179831
+        ]
+      },
+      "properties": {
+        "id": "node-4445167354",
+        "source": "© OpenStreetMap contributors",
+        "name": "Dr Rachna - Homeopathy",
+        "road_node": "5776756946",
+        "snap_m": 70.18519042317473,
+        "service_assumption": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node-4445213681",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.6545058,
+          12.9240063
+        ]
+      },
+      "properties": {
+        "id": "node-4445213681",
+        "source": "© OpenStreetMap contributors",
+        "name": "Welnext",
+        "road_node": "1645178612",
+        "snap_m": 26.50346370937802,
+        "service_assumption": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node-10137293053",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.6766068,
+          12.9263862
+        ]
+      },
+      "properties": {
+        "id": "node-10137293053",
+        "source": "© OpenStreetMap contributors",
+        "name": "Apollo Pharmacy",
+        "road_node": "12506414300",
+        "snap_m": 17.095402542835444,
+        "service_assumption": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node-10963251389",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.663997,
+          12.9094156
+        ]
+      },
+      "properties": {
+        "id": "node-10963251389",
+        "source": "© OpenStreetMap contributors",
+        "name": "The Local Dentist",
+        "road_node": "5930997555",
+        "snap_m": 15.577636718643864,
+        "service_assumption": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node-12765777977",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.6523087,
+          12.9160037
+        ]
+      },
+      "properties": {
+        "id": "node-12765777977",
+        "source": "© OpenStreetMap contributors",
+        "name": "Bangalore Gastro Centre",
+        "road_node": "5961715635",
+        "snap_m": 33.151288251961596,
+        "service_assumption": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node-13666515767",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.6852483,
+          12.932315
+        ]
+      },
+      "properties": {
+        "id": "node-13666515767",
+        "source": "© OpenStreetMap contributors",
+        "name": "Sakra World Hospital",
+        "road_node": "429783966",
+        "snap_m": 83.95148453612934,
+        "service_assumption": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node-14170477502",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.6853621,
+          12.9324666
+        ]
+      },
+      "properties": {
+        "id": "node-14170477502",
+        "source": "© OpenStreetMap contributors",
+        "name": "Dr Ramesh Dalwai Spine Surgeon",
+        "road_node": "429783966",
+        "snap_m": 104.5123649643587,
+        "service_assumption": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way-610471335",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.6722846,
+              12.9181937
+            ],
+            [
+              77.6724716,
+              12.9181002
+            ],
+            [
+              77.6722259,
+              12.9176332
+            ],
+            [
+              77.6720389,
+              12.9177267
+            ],
+            [
+              77.6722846,
+              12.9181937
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "way-610471335",
+        "source": "© OpenStreetMap contributors",
+        "name": "Motherhood",
+        "road_node": "10213547236",
+        "snap_m": 31.04245851466328,
+        "service_assumption": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way-611385979",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.665088,
+              12.920362
+            ],
+            [
+              77.6649185,
+              12.9196968
+            ],
+            [
+              77.6654218,
+              12.919575
+            ],
+            [
+              77.6655913,
+              12.9202127
+            ],
+            [
+              77.665534,
+              12.9202322
+            ],
+            [
+              77.6651395,
+              12.9203478
+            ],
+            [
+              77.665088,
+              12.920362
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "way-611385979",
+        "source": "© OpenStreetMap contributors",
+        "name": "Manipal Hospitals",
+        "road_node": "5774292417",
+        "snap_m": 51.76389412091339,
+        "service_assumption": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way-613474107",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.6794486,
+              12.9138425
+            ],
+            [
+              77.6798147,
+              12.9137262
+            ],
+            [
+              77.6797302,
+              12.9133171
+            ],
+            [
+              77.6797141,
+              12.9132765
+            ],
+            [
+              77.6792957,
+              12.9133733
+            ],
+            [
+              77.6794486,
+              12.9138425
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "way-613474107",
+        "source": "© OpenStreetMap contributors",
+        "name": "Suvarnamukhi",
+        "road_node": "5807148396",
+        "snap_m": 77.55399158946109,
+        "service_assumption": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way-631580848",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.6847259,
+              12.9326863
+            ],
+            [
+              77.6859257,
+              12.9325891
+            ],
+            [
+              77.6858251,
+              12.9317501
+            ],
+            [
+              77.6851639,
+              12.9318559
+            ],
+            [
+              77.684731,
+              12.9318533
+            ],
+            [
+              77.6847259,
+              12.9326863
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "way-631580848",
+        "source": "© OpenStreetMap contributors",
+        "name": "Sakra World",
+        "road_node": "429783966",
+        "snap_m": 82.43443871820526,
+        "service_assumption": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way-1071044455",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.6723232,
+              12.9246383
+            ],
+            [
+              77.6722551,
+              12.9242012
+            ],
+            [
+              77.672739,
+              12.924427
+            ],
+            [
+              77.6726953,
+              12.9245522
+            ],
+            [
+              77.6723232,
+              12.9246383
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "way-1071044455",
+        "source": "© OpenStreetMap contributors",
+        "name": "Cloudnine",
+        "road_node": "7263316326",
+        "snap_m": 55.31899774462639,
+        "service_assumption": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way-1071257248",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.6764777,
+              12.9125713
+            ],
+            [
+              77.6764687,
+              12.9124101
+            ],
+            [
+              77.6766369,
+              12.9124013
+            ],
+            [
+              77.6766458,
+              12.9125624
+            ],
+            [
+              77.6764777,
+              12.9125713
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "way-1071257248",
+        "source": "© OpenStreetMap contributors",
+        "name": "BN Specialty Hospital",
+        "road_node": "3148667896",
+        "snap_m": 14.488536199446854,
+        "service_assumption": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way-1193177992",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.6756114,
+              12.9157501
+            ],
+            [
+              77.6754751,
+              12.9156378
+            ],
+            [
+              77.675278,
+              12.9153904
+            ],
+            [
+              77.6752466,
+              12.9154066
+            ],
+            [
+              77.6747945,
+              12.91564
+            ],
+            [
+              77.6749527,
+              12.9159951
+            ],
+            [
+              77.6756114,
+              12.9157501
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "way-1193177992",
+        "source": "© OpenStreetMap contributors",
+        "name": "Cloud Nine",
+        "road_node": "4474487225",
+        "snap_m": 27.992866960143168,
+        "service_assumption": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way-1290198690",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.6672841,
+              12.9198055
+            ],
+            [
+              77.6675136,
+              12.9207377
+            ],
+            [
+              77.6676637,
+              12.9207097
+            ],
+            [
+              77.6674794,
+              12.9199349
+            ],
+            [
+              77.6674205,
+              12.9197342
+            ],
+            [
+              77.6672841,
+              12.9198055
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "way-1290198690",
+        "source": "© OpenStreetMap contributors",
+        "name": "Rainbow Childrens Hospital",
+        "road_node": "12690206052",
+        "snap_m": 53.56386263908794,
+        "service_assumption": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way-1362578786",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.6638713,
+              12.9090814
+            ],
+            [
+              77.6638578,
+              12.9090108
+            ],
+            [
+              77.6639115,
+              12.9090004
+            ],
+            [
+              77.6639222,
+              12.9090788
+            ],
+            [
+              77.6638713,
+              12.9090814
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "way-1362578786",
+        "source": "© OpenStreetMap contributors",
+        "name": "Klinik Guhen - Dental Clinic",
+        "road_node": "264129319",
+        "snap_m": 20.94640471070188,
+        "service_assumption": "unverified"
+      }
+    }
+  ],
+  "source": "© OpenStreetMap contributors",
+  "license": "https://www.openstreetmap.org/copyright",
+  "prepared_utc": "2026-12-16T10:29:14.680199+00:00",
+  "review": [
+    [
+      "node-4448133411",
+      "review distance or duplicate",
+      29.81873390022864
+    ]
+  ],
+  "source_dataset_version": "577ae755eee0b70d",
+  "dataset_version": "bellandur-healthcare-reference-v1",
+  "routing_enabled": false,
+  "warnings": [
+    "GIS reference only. Records may overlap, include specialist care or lack emergency services. Entrances and availability are unverified."
+  ]
+}

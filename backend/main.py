@@ -167,6 +167,18 @@ class CityOptimization(CityScenario):
     budget_inr: int = Field(ge=0)
 
 
+HEALTHCARE_REFERENCE = ROOT.parent / "data/processed/healthcare-reference.geojson"
+
+
+@app.get("/api/bellandur/healthcare-reference")
+def healthcare_reference():
+    """Return original OSM points and footprints for display only, separate from routing."""
+    try:
+        return json.loads(HEALTHCARE_REFERENCE.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise HTTPException(503, "Healthcare reference layer unavailable.") from exc
+
+
 @app.get("/api/bellandur/network")
 def city_network():
     _, data = map_and_model()
