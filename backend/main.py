@@ -1,8 +1,10 @@
 import json
 from pathlib import Path
+from copy import deepcopy
 from typing import Literal
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 ROOT = Path(__file__).resolve().parents[1] / "contracts"
@@ -55,7 +57,7 @@ class Optimization(Scenario):
 
 @app.get("/api/health")
 def health():
-    return dict(status="ok", mode="fixture", **VERSIONS)
+    return dict(status="ok", mode="engine" if getattr(app.state, "engine", None) is not None else "fixture", **VERSIONS)
 
 
 @app.get("/api/network")
@@ -77,3 +79,39 @@ def interventions():
 @app.post("/api/validate")
 def validate(request: Simulation | Optimization):
     return dict(**VERSIONS, input_snapshot=request.model_dump(), warnings=[WARNING])
+
+
+def run_case(operation, request):
+    """Accept an engine adapter or replay exactly one reviewed input per operation."""
+    snapshot = request.model_dump()
+    adapter = getattr(app.state, "engine", None)
+    if adapter is not None:
+        result = getattr(adapter, operation)(deepcopy(snapshot), deepcopy(NETWORK), deepcopy(OPTIONS))
+        return {**result, **validate(request), "example": False, "scenario_id": request.scenario_id}
+    example = json.loads((ROOT / f"{operation}.response.json").read_text())
+    if snapshot != example["input_snapshot"]:
+        raise HTTPException(503, f"Engine pending. Fixture mode accepts contracts/{operation}.request.json only.")
+    return example
+
+
+@app.post("/api/simulate")
+def simulate(request: Simulation):
+    return run_case("simulate", request)
+
+
+@app.post("/api/optimize")
+def optimize(request: Optimization):
+    return run_case("optimize", request)
+
+
+@app.get("/api/map/bellandur")
+def bellandur():
+    path = ROOT.parent / "data/processed/bellandur.json"
+    if not path.exists():
+        raise HTTPException(404, "Run python scripts/prepare_data.py first.")
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+dist = ROOT.parent / "frontend/dist"
+if (dist / "index.html").is_file():
+    app.mount("/", StaticFiles(directory=dist, html=True), name="dashboard")

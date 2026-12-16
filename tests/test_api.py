@@ -46,3 +46,26 @@ def test_override():
     result = client.post("/api/validate", json={"scenario_id": "compound", "storm_severity": 0})
     assert result.json()["input_snapshot"]["storm_severity"] == 0
     assert result.json()["input_snapshot"]["flood_severity"] == 1
+
+
+@pytest.mark.parametrize("operation", ["simulate", "optimize"])
+def test_replay_is_exact(operation):
+    request = json.loads((ROOT / f"{operation}.request.json").read_text())
+    result = client.post("/api/" + operation, json=request)
+    assert result.json() == json.loads((ROOT / f"{operation}.response.json").read_text())
+    request["access_threshold_min"] = 5
+    assert client.post("/api/" + operation, json=request).status_code == 503
+
+
+def test_adapter_isolation(monkeypatch):
+    class Adapter:
+        def simulate(self, snapshot, graph, options):
+            graph.clear()
+            options.clear()
+            return {"summary": {"accessibility_percent": 100}}
+
+    monkeypatch.setattr(app.state, "engine", Adapter(), raising=False)
+    response = client.post("/api/simulate", json={"scenario_id": "baseline"}).json()
+    assert response["example"] is False
+    assert client.get("/api/network").json()["roads"]["features"]
+    assert client.get("/api/interventions").json()["options"]
