@@ -78,12 +78,61 @@ def ox_node_point(graph, node):
     return Point(graph.nodes[node]["x"], graph.nodes[node]["y"])
 
 
+def load_hospitals():
+    import geopandas as gpd
+    import requests
+    from shapely.geometry import Point
+
+    west, south, east, north = BUFFER
+    bounds = f"({south},{west},{north},{east})"
+    query = (f'[out:json][timeout:25];(nwr["amenity"="hospital"]{bounds};'
+             f'nwr["healthcare"="hospital"]{bounds};);out center;')
+    cache = ROOT / "data/raw/bellandur-hospitals-v1.json"
+
+    def parse(payload):
+        if payload.get("remark"):
+            raise ValueError(payload["remark"])
+        rows = []
+        for element in payload["elements"]:
+            location = element.get("center", element)
+            rows.append(dict(kind=element["type"], number=element["id"],
+                             name=element.get("tags", {}).get("name", ""),
+                             geometry=Point(location["lon"], location["lat"])))
+        if not rows:
+            raise ValueError("No hospitals returned")
+        return gpd.GeoDataFrame(rows, crs=4326).set_index(["kind", "number"])
+
+    if cache.exists():
+        return parse(json.loads(cache.read_text(encoding="utf-8")))
+    for host in ("overpass.private.coffee", "overpass-api.de"):
+        print(f"Requesting hospital points from {host}", flush=True)
+        try:
+            response = requests.get(f"https://{host}/api/interpreter",
+                                    params={"data": query}, timeout=(8, 40))
+            response.raise_for_status()
+            payload = response.json()
+            hospitals = parse(payload)
+        except (requests.RequestException, ValueError, KeyError, TypeError) as exc:
+            print(f"{host}: {exc}", flush=True)
+            continue
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        temp = cache.with_suffix(".tmp")
+        temp.write_text(json.dumps(payload), encoding="utf-8")
+        temp.replace(cache)
+        return hospitals
+    raise SystemExit("Hospital download failed. Export raw JSON from Overpass Turbo to "
+                     f"{cache} and rerun. Query:\n{query}")
+
+
 def main():
     ox.settings.cache_folder = ROOT / "data/raw/osm-cache"
     ox.settings.requests_timeout = 60
+    print("Loading roads using the OSMnx cache", flush=True)
     graph = ox.graph_from_bbox(BUFFER, network_type="drive", retain_all=True)
-    hospitals = ox.features_from_bbox(BUFFER, TAGS)
+    print("Road graph ready", flush=True)
+    hospitals = load_hospitals()
     result = build(graph, hospitals)
+    result["hospital_geometry"] = "OSM nodes or bounding-box centers, not verified entrances"
     result["dataset_version"] = hashlib.sha256(json.dumps(result, sort_keys=True).encode()).hexdigest()[:16]
     result["prepared_utc"] = datetime.now(timezone.utc).isoformat()
     path = ROOT / "data/processed/bellandur.json"
