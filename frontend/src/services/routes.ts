@@ -1,3 +1,4 @@
+import { isZoneTimelyInSimulation } from '../services/apiNormalization'
 import type {
   GeoFeature,
   LineStringGeometry,
@@ -208,10 +209,15 @@ export function reconstructZoneRoute(params: {
     }
   }
 
+  const beforeWasTimely = beforeResult
+    ? isZoneTimelyInSimulation(beforeResult, zoneId)
+    : null
   const isRestored = Boolean(
     beforeResult &&
       currentAccess.status === 'timely' &&
-      (beforeAccess ? beforeAccess.status !== 'timely' : !beforeResult.summary.timely_zones.includes(zoneId)),
+      (beforeAccess
+        ? beforeAccess.status !== 'timely'
+        : beforeWasTimely === false),
   )
 
   let routeKind: Exclude<RouteVisualKind, 'disconnected'>

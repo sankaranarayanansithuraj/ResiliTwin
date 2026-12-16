@@ -1,15 +1,24 @@
-import { AlertTriangle, X } from 'lucide-react'
+import { AlertTriangle, BarChart3, X } from 'lucide-react'
 import { MotionConfig } from 'motion/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AssetInspector } from '../components/workspace/AssetInspector'
+import {
+  CascadeExplorer,
+  type CascadePlaybackMode,
+} from '../components/workspace/CascadeExplorer'
 import { MetricsBar } from '../components/workspace/MetricsBar'
+import { PortfolioComparison } from '../components/workspace/PortfolioComparison'
 import { ScenarioControls } from '../components/workspace/ScenarioControls'
 import { TwinMap } from '../components/workspace/TwinMap'
 import { WorkspaceHeader } from '../components/workspace/WorkspaceHeader'
-import { fetchJson } from '../services/api'
+import { useCascadePlayback } from '../hooks/useCascadePlayback'
+import { fetchJson, optimizeBellandurPortfolio } from '../services/api'
+import { normalizeZoneCount } from '../services/apiNormalization'
 import { loadBellandurBasemap, type LoadedBasemap } from '../services/basemap'
 import { useWorkspaceStore } from '../store/workspaceStore'
 import type { OptimizationResponse, SimulationResponse } from '../types/contracts'
+import { buildCascadeAnalysis } from '../utils/cascadeAnalysis'
+import { filterCascadeStepsForChain } from '../utils/cascadeLookup'
 
 interface WorkspaceProps {
   onBackToLanding: () => void
@@ -71,6 +80,8 @@ export function Workspace({ onBackToLanding }: WorkspaceProps) {
   }>()
 
   const chart = useRef<HTMLDialogElement>(null)
+  const portfolioDialogRef = useRef<HTMLDialogElement>(null)
+  const comparePortfoliosBtnRef = useRef<HTMLButtonElement>(null)
   type Point = {
     budget_inr: number
     accessibility_percent: number
@@ -99,6 +110,54 @@ export function Workspace({ onBackToLanding }: WorkspaceProps) {
   const [warningsOpen, setWarningsOpen] = useState(false)
   const [basemap, setBasemap] = useState<LoadedBasemap | null>(null)
   const [basemapLoaded, setBasemapLoaded] = useState(false)
+  const [cascadeExpanded, setCascadeExpanded] = useState(false)
+  const [cascadeMode, setCascadeMode] = useState<CascadePlaybackMode>('full')
+
+  const cascadeAnalysis = useMemo(
+    () => buildCascadeAnalysis(visible?.cascade_events ?? []),
+    [visible],
+  )
+
+  const selectedCascadeNode = selectedAsset
+    ? cascadeAnalysis.nodes.get(selectedAsset.id)
+    : undefined
+  const canFocusChain = Boolean(
+    selectedCascadeNode &&
+      (selectedCascadeNode.events.length > 0 ||
+        selectedCascadeNode.dependentIds.size > 0),
+  )
+  const effectiveCascadeMode: CascadePlaybackMode =
+    cascadeMode === 'focused' && canFocusChain ? 'focused' : 'full'
+  const focusedAssetId =
+    effectiveCascadeMode === 'focused' ? (selectedAsset?.id ?? null) : null
+
+  const cascadeSteps = useMemo(() => {
+    if (effectiveCascadeMode === 'focused' && focusedAssetId) {
+      return filterCascadeStepsForChain(cascadeAnalysis, focusedAssetId)
+    }
+    return cascadeAnalysis.steps
+  }, [cascadeAnalysis, effectiveCascadeMode, focusedAssetId])
+
+  const beforeSimulation =
+    displayPlan && visible === displayPlan.exact.simulation
+      ? displayPlan.no_action.simulation
+      : undefined
+  const viewVariant =
+    displayPlan && visible === displayPlan.exact.simulation
+      ? 'after'
+      : displayPlan && visible === displayPlan.no_action.simulation
+        ? 'before'
+        : matchedScenario?.result
+          ? 'sim'
+          : 'baseline'
+  const cascadeResetKey = JSON.stringify([
+    scenarioKey,
+    fullKey,
+    viewVariant,
+    effectiveCascadeMode,
+    focusedAssetId,
+  ])
+  const cascadePlayback = useCascadePlayback(cascadeSteps, cascadeResetKey)
 
   useEffect(() => {
     void loadDataset()
@@ -180,7 +239,7 @@ export function Workspace({ onBackToLanding }: WorkspaceProps) {
               ...scenario,
               selected_ids: [],
             })
-          : await fetchJson<OptimizationResponse>(path, investment)
+          : await optimizeBellandurPortfolio(investment)
       if (id !== generation.current) return
       if (response.dataset_version !== networkData?.dataset_version) {
         throw new Error('Dataset changed. Reload the page.')
@@ -394,80 +453,101 @@ export function Workspace({ onBackToLanding }: WorkspaceProps) {
                     </p>
                   )}
 
-                  {displayPlan && (
-                    <div className="p-2.5 rounded-sm border border-light-outline-variant bg-light-surface flex flex-col gap-1 text-[12px]">
-                      <div className="font-label font-semibold text-light-primary tabular-nums">
-                        {displayPlan.exact.simulation.summary.timely_zones.length -
-                          displayPlan.no_action.simulation.summary.timely_zones
-                            .length}{' '}
-                        additional timely zones · +
-                        {(
-                          displayPlan.optimized_accessibility -
-                          displayPlan.baseline_accessibility
-                        ).toFixed(1)}{' '}
-                        pp
-                      </div>
-                      <div className="font-body text-light-on-surface tabular-nums">
-                        {displayPlan.baseline_accessibility.toFixed(1)}% →{' '}
-                        {displayPlan.optimized_accessibility.toFixed(1)}% timely
-                      </div>
-                      <div className="font-body text-light-on-surface-variant">
-                        {displayPlan.selected_interventions.join(', ') ||
-                          'No upgrades'}{' '}
-                        · ₹{displayPlan.total_cost_inr.toLocaleString('en-IN')}
-                      </div>
-                      <div className="flex flex-wrap gap-3 pt-1 font-label text-label-sm">
+                  {displayPlan && (() => {
+                    const afterTimely = normalizeZoneCount(
+                      displayPlan.exact.simulation.summary.timely_zones,
+                    )
+                    const beforeTimely = normalizeZoneCount(
+                      displayPlan.no_action.simulation.summary.timely_zones,
+                    )
+                    const deltaLabel =
+                      afterTimely !== null && beforeTimely !== null
+                        ? `${afterTimely - beforeTimely} additional timely zones`
+                        : 'Timely zone delta unavailable'
+
+                    return (
+                      <div className="p-2.5 rounded-sm border border-light-outline-variant bg-light-surface flex flex-col gap-1.5 text-[12px]">
+                        <div className="font-label font-semibold text-light-primary tabular-nums">
+                          {deltaLabel} · +
+                          {(
+                            displayPlan.optimized_accessibility -
+                            displayPlan.baseline_accessibility
+                          ).toFixed(1)}{' '}
+                          pp
+                        </div>
+                        <div className="font-body text-light-on-surface tabular-nums">
+                          {displayPlan.baseline_accessibility.toFixed(1)}% →{' '}
+                          {displayPlan.optimized_accessibility.toFixed(1)}% timely
+                        </div>
+                        <div className="font-body text-light-on-surface-variant">
+                          {displayPlan.selected_interventions.join(', ') ||
+                            'No upgrades'}{' '}
+                          · ₹{displayPlan.total_cost_inr.toLocaleString('en-IN')}
+                        </div>
+                        <div className="flex flex-wrap gap-3 pt-0.5 font-label text-label-sm">
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() =>
+                              setRun({
+                                scenarioKey,
+                                fullKey,
+                                plan: displayPlan,
+                                result: displayPlan.no_action.simulation,
+                              })
+                            }
+                            className={`underline ${
+                              matchedScenario?.result ===
+                              displayPlan.no_action.simulation
+                                ? 'font-semibold text-light-primary'
+                                : 'text-light-on-surface-variant hover:text-light-primary'
+                            }`}
+                          >
+                            Before
+                          </button>
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() =>
+                              setRun({
+                                scenarioKey,
+                                fullKey,
+                                plan: displayPlan,
+                                result: displayPlan.exact.simulation,
+                              })
+                            }
+                            className={`underline ${
+                              matchedScenario?.result ===
+                              displayPlan.exact.simulation
+                                ? 'font-semibold text-light-primary'
+                                : 'text-light-on-surface-variant hover:text-light-primary'
+                            }`}
+                          >
+                            After
+                          </button>
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() => execute('report.pdf')}
+                            className="underline text-light-on-surface-variant hover:text-light-primary"
+                          >
+                            Download PDF
+                          </button>
+                        </div>
+
                         <button
+                          ref={comparePortfoliosBtnRef}
                           type="button"
                           disabled={busy}
-                          onClick={() =>
-                            setRun({
-                              scenarioKey,
-                              fullKey,
-                              plan: displayPlan,
-                              result: displayPlan.no_action.simulation,
-                            })
-                          }
-                          className={`underline ${
-                            matchedScenario?.result ===
-                            displayPlan.no_action.simulation
-                              ? 'font-semibold text-light-primary'
-                              : 'text-light-on-surface-variant hover:text-light-primary'
-                          }`}
+                          onClick={() => portfolioDialogRef.current?.showModal()}
+                          className="mt-1 w-full inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-sm border border-light-primary bg-light-secondary-container text-light-primary font-label text-label-sm font-semibold hover:bg-light-primary hover:text-white transition-colors duration-state-change ease-state-change disabled:opacity-50"
                         >
-                          Before
-                        </button>
-                        <button
-                          type="button"
-                          disabled={busy}
-                          onClick={() =>
-                            setRun({
-                              scenarioKey,
-                              fullKey,
-                              plan: displayPlan,
-                              result: displayPlan.exact.simulation,
-                            })
-                          }
-                          className={`underline ${
-                            matchedScenario?.result ===
-                            displayPlan.exact.simulation
-                              ? 'font-semibold text-light-primary'
-                              : 'text-light-on-surface-variant hover:text-light-primary'
-                          }`}
-                        >
-                          After
-                        </button>
-                        <button
-                          type="button"
-                          disabled={busy}
-                          onClick={() => execute('report.pdf')}
-                          className="underline text-light-on-surface-variant hover:text-light-primary"
-                        >
-                          Download PDF
+                          <BarChart3 className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>Compare portfolios</span>
                         </button>
                       </div>
-                    </div>
-                  )}
+                    )
+                  })()}
 
                   <div className="grid grid-cols-2 gap-1.5">
                     <button
@@ -543,43 +623,114 @@ export function Workspace({ onBackToLanding }: WorkspaceProps) {
                       Close
                     </button>
                   </dialog>
+
+                  <dialog
+                    ref={portfolioDialogRef}
+                    key={`portfolio-${fullKey}`}
+                    aria-label="Investment portfolio comparison"
+                    onClose={() => {
+                      comparePortfoliosBtnRef.current?.focus()
+                    }}
+                    onClick={(e) => {
+                      if (e.target === portfolioDialogRef.current) {
+                        portfolioDialogRef.current.close()
+                      }
+                    }}
+                    className="m-auto w-[min(980px,96vw)] max-h-[90dvh] rounded-md border border-light-outline-variant bg-light-surface-bright p-0 shadow-lg backdrop:bg-black/45"
+                  >
+                    <div className="flex flex-col max-h-[90dvh]">
+                      <div className="px-4 py-3 border-b border-light-outline-variant flex items-center justify-between gap-3 shrink-0">
+                        <div>
+                          <h2 className="font-headline text-title-lg text-light-on-surface">
+                            Portfolio Optimization Comparison
+                          </h2>
+                          <p className="font-body text-[12px] text-light-on-surface-variant">
+                            No action vs. greedy heuristic vs. exact budget-optimal portfolio
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          aria-label="Close portfolio comparison dialog"
+                          onClick={() => portfolioDialogRef.current?.close()}
+                          className="p-1.5 rounded-sm text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low"
+                        >
+                          <X className="w-4 h-4" aria-hidden="true" />
+                        </button>
+                      </div>
+
+                      <div className="flex-1 overflow-y-auto p-3 sm:p-4">
+                        <PortfolioComparison
+                          result={displayPlan}
+                          interventions={networkData?.interventions ?? []}
+                          loading={busy && !displayPlan}
+                        />
+                      </div>
+
+                      <div className="px-4 py-2.5 border-t border-light-outline-variant flex items-center justify-end gap-2 shrink-0 bg-light-surface">
+                        <button
+                          type="button"
+                          onClick={() => portfolioDialogRef.current?.close()}
+                          className="rounded-sm bg-forest text-white font-label text-label-sm px-4 py-1.5 hover:bg-evergreen"
+                        >
+                          Close
+                        </button>
+                      </div>
+                    </div>
+                  </dialog>
                 </>
               )}
             </div>
           </ScenarioControls>
 
-          <TwinMap
-            before={
-              displayPlan && visible === displayPlan.exact.simulation
-                ? displayPlan.no_action.simulation
-                : undefined
-            }
-            mapData={mapData}
-            networkData={networkData}
-            baselineData={visible}
-            normalBaselineData={baselineData}
-            basemap={basemap}
-            basemapLoaded={basemapLoaded}
-            indexes={indexes}
-            loading={loading}
-            error={error}
-            provenanceMode={provenanceMode}
-            layerVisibility={layerVisibility}
-            selectedAsset={selectedAsset}
-            mapExtentRequest={mapExtentRequest}
-            routeFitNonce={routeFitNonce}
-            showHistoricalRoute={showHistoricalRoute}
-            onToggleLayer={toggleLayer}
-            onToggleHistoricalRoute={() =>
-              setShowHistoricalRoute(!showHistoricalRoute)
-            }
-            onSelectAsset={selectAsset}
-            onRequestExtent={(mode) => requestMapReset(mode)}
-            onFitRoute={requestRouteFit}
-            onRetry={() => {
-              void loadDataset()
-            }}
-          />
+          <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
+            <TwinMap
+              before={beforeSimulation}
+              mapData={mapData}
+              networkData={networkData}
+              baselineData={visible}
+              normalBaselineData={baselineData}
+              basemap={basemap}
+              basemapLoaded={basemapLoaded}
+              indexes={indexes}
+              loading={loading}
+              error={error}
+              provenanceMode={provenanceMode}
+              layerVisibility={layerVisibility}
+              selectedAsset={selectedAsset}
+              mapExtentRequest={mapExtentRequest}
+              routeFitNonce={routeFitNonce}
+              showHistoricalRoute={showHistoricalRoute}
+              cascadeAnalysis={cascadeAnalysis}
+              cascadeSteps={cascadeSteps}
+              cascadeStepIndex={cascadePlayback.stepIndex}
+              onToggleLayer={toggleLayer}
+              onToggleHistoricalRoute={() =>
+                setShowHistoricalRoute(!showHistoricalRoute)
+              }
+              onSelectAsset={selectAsset}
+              onRequestExtent={(mode) => requestMapReset(mode)}
+              onFitRoute={requestRouteFit}
+              onRetry={() => {
+                void loadDataset()
+              }}
+            />
+
+            <CascadeExplorer
+              expanded={cascadeExpanded}
+              onToggleExpanded={() => setCascadeExpanded((prev) => !prev)}
+              simulation={visible}
+              playback={cascadePlayback}
+              steps={cascadeSteps}
+              mode={effectiveCascadeMode}
+              canFocusChain={canFocusChain}
+              focusedAssetId={focusedAssetId}
+              onModeChange={setCascadeMode}
+              indexes={indexes}
+              roadMetadata={basemap?.roadMetadata}
+              selectedAsset={selectedAsset}
+              onSelectAsset={selectAsset}
+            />
+          </div>
 
           {inspectorOpen && (
             <AssetInspector
@@ -588,13 +739,14 @@ export function Workspace({ onBackToLanding }: WorkspaceProps) {
               baselineData={visible}
               normalBaselineData={baselineData}
               postInvestmentData={displayPlan?.exact.simulation ?? null}
-              beforeData={
-                displayPlan && visible === displayPlan.exact.simulation
-                  ? displayPlan.no_action.simulation
-                  : undefined
-              }
+              beforeData={beforeSimulation}
+              cascadeAnalysis={cascadeAnalysis}
               onSelectAsset={selectAsset}
               onFitRoute={requestRouteFit}
+              onPlayCascadeChain={() => {
+                setCascadeMode('focused')
+                setCascadeExpanded(true)
+              }}
               onClose={() => setInspectorOpen(false)}
             />
           )}

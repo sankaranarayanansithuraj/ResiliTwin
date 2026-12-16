@@ -1,8 +1,12 @@
 import type {
   DataMode,
   DatasetVersionStatus,
+  GenericOptimizationRequest,
+  GenericOptimizationResponse,
   MapResponse,
   NetworkResponse,
+  OptimizationRequest,
+  OptimizationResponse,
   SimulationResponse,
 } from '../types/contracts'
 import { BELLANDUR_FIXTURES } from './fixtures'
@@ -98,6 +102,31 @@ export function evaluateDatasetCompatibility(
     baselineCompatible,
     note,
   }
+}
+
+/** Typed Bellandur budget-based optimization client (strict schema, never sends candidate_ids). */
+export function optimizeBellandurPortfolio(
+  request: OptimizationRequest,
+  signal?: AbortSignal,
+): Promise<OptimizationResponse> {
+  return fetchJson<OptimizationResponse>(
+    '/api/bellandur/optimize',
+    {
+      flood_severity: request.flood_severity,
+      storm_severity: request.storm_severity,
+      access_threshold_min: request.access_threshold_min,
+      budget_inr: request.budget_inr,
+    },
+    signal,
+  )
+}
+
+/** Typed synthetic/generic candidate-based optimization client (separate contract). */
+export function optimizeGenericPortfolio(
+  request: GenericOptimizationRequest,
+  signal?: AbortSignal,
+): Promise<GenericOptimizationResponse> {
+  return fetchJson<GenericOptimizationResponse>('/api/optimize', request, signal)
 }
 
 export async function loadBellandurDataset(

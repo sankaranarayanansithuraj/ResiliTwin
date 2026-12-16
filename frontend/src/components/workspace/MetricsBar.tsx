@@ -1,3 +1,4 @@
+import { normalizeZoneCount } from '../../services/apiNormalization'
 import type {
   DatasetProvenanceMode,
   SimulationResponse,
@@ -27,6 +28,21 @@ export function MetricsBar({
 }: MetricsBarProps) {
   const summary = baselineData?.summary
   const snap = baselineData?.input_snapshot
+  const timelyCount = summary ? normalizeZoneCount(summary.timely_zones) : null
+  const delayedCount = summary ? normalizeZoneCount(summary.delayed_zones) : null
+  const disconnectedCount = summary
+    ? normalizeZoneCount(summary.disconnected_zones)
+    : null
+  const accessPct =
+    summary &&
+    typeof summary.accessibility_percent === 'number' &&
+    Number.isFinite(summary.accessibility_percent)
+      ? summary.accessibility_percent
+      : null
+  const directCount = summary ? normalizeZoneCount(summary.direct_failures) : null
+  const cascadeCount = summary
+    ? normalizeZoneCount(summary.cascading_failures)
+    : null
 
   const accessLabel = isOptimizationResult
     ? 'Optimized Access'
@@ -58,7 +74,7 @@ export function MetricsBar({
                 {accessLabel}
               </span>
               <span className="font-headline text-title-md text-light-primary tabular-nums">
-                {summary.accessibility_percent.toFixed(1)}%
+                {accessPct !== null ? `${accessPct.toFixed(1)}%` : 'Unavailable'}
               </span>
             </div>
 
@@ -67,8 +83,8 @@ export function MetricsBar({
                 Zones (Timely / Delayed / Disconnected)
               </span>
               <span className="font-label text-label-lg text-light-on-surface tabular-nums">
-                {summary.timely_zones.length} / {summary.delayed_zones.length} /{' '}
-                {summary.disconnected_zones.length}
+                {timelyCount ?? '—'} / {delayedCount ?? '—'} /{' '}
+                {disconnectedCount ?? '—'}
               </span>
             </div>
 
@@ -86,7 +102,7 @@ export function MetricsBar({
                 Failures (Direct / Cascade)
               </span>
               <span className="font-label text-label-lg text-light-on-surface tabular-nums">
-                {summary.direct_failures} / {summary.cascading_failures}
+                {directCount ?? '—'} / {cascadeCount ?? '—'}
               </span>
             </div>
           </div>

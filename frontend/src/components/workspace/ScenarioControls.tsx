@@ -31,9 +31,10 @@ const SCENARIO_PRESETS = [
 ] as const
 
 const BUDGET_PRESETS = [
+  { label: '₹0', value: 0 },
   { label: '₹10L', value: 1000000 },
   { label: '₹25L', value: 2500000 },
-  { label: '₹40L', value: 4000000 },
+  { label: '₹35L', value: 3500000 },
 ] as const
 
 function formatInr(amount: number): string {
@@ -247,15 +248,31 @@ export function ScenarioControls({
               </span>
             </div>
             <input
+              id="budget-inr-slider"
+              aria-label="Capital Budget slider"
+              type="range"
+              min={0}
+              max={7500000}
+              step={100000}
+              value={Math.min(7500000, Math.max(0, budgetInr))}
+              onChange={(e) => onBudgetInrChange(Number(e.target.value))}
+              className="w-full accent-[#103D35] cursor-pointer"
+            />
+            <div className="flex justify-between font-label text-[11px] text-light-outline tabular-nums">
+              <span>₹0</span>
+              <span>₹75L</span>
+            </div>
+            <input
               id="budget-inr-input"
               type="number"
               min={0}
+              max={7500000}
               step={100000}
               value={budgetInr}
               onChange={(e) => onBudgetInrChange(Number(e.target.value))}
               className="w-full px-2.5 py-1 rounded-sm border border-light-outline-variant bg-light-surface font-body text-body-sm text-light-on-surface tabular-nums focus:border-light-primary focus:outline-none"
             />
-            <div className="grid grid-cols-3 gap-1">
+            <div className="grid grid-cols-4 gap-1">
               {BUDGET_PRESETS.map((preset) => (
                 <button
                   key={preset.value}

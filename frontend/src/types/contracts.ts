@@ -238,11 +238,13 @@ export interface ZoneAccessibility {
   status: ZoneAccessStatus
 }
 
+export type ZoneSummaryValue = number | readonly string[]
+
 export interface SimulationSummary {
   accessibility_percent: number
-  timely_zones: string[]
-  delayed_zones: string[]
-  disconnected_zones: string[]
+  timely_zones: ZoneSummaryValue
+  delayed_zones: ZoneSummaryValue
+  disconnected_zones: ZoneSummaryValue
   median_reachable_min: number | null
   direct_failures: number
   cascading_failures: number
@@ -333,6 +335,51 @@ export interface LayerVisibility {
   infrastructure: boolean
   utilities: boolean
 }
+
+export interface GenericOptimizationRequest {
+  scenario_id: 'baseline' | 'flood' | 'storm' | 'compound'
+  flood_severity: number
+  storm_severity: number
+  access_threshold_min: number
+  model_version: 'fixture-v1'
+  budget_inr: number
+  candidate_ids: string[]
+  objective: 'max_access'
+}
+
+export interface GenericOptimizationResponse {
+  schema_version?: string
+  model_version: string
+  dataset_version: string
+  scenario_id: string
+  selected_interventions: string[]
+  total_cost_inr: number
+  remaining_budget_inr: number
+  baseline_accessibility: number
+  optimized_accessibility: number
+  improvement_pp: number
+  evaluated_portfolios: number
+  greedy_comparison: {
+    selected_interventions: string[]
+    accessibility_percent: number
+    total_cost_inr: number
+  }
+  input_snapshot: {
+    scenario_id: string
+    flood_severity: number
+    storm_severity: number
+    access_threshold_min: number
+    budget_inr: number
+    candidate_ids: string[]
+    objective: 'max_access'
+  }
+  warnings?: string[]
+  explanation?: string
+}
+
+export type AnyOptimizationResponse =
+  | OptimizationResponse
+  | GenericOptimizationResponse
 
 export interface DatasetVersionStatus {
   mapVersion: string

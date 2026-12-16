@@ -333,7 +333,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
   setBudgetInr: (budgetInr) =>
     set({
       budgetInr: Number.isFinite(budgetInr)
-        ? Math.max(0, Math.round(budgetInr))
+        ? Math.min(7500000, Math.max(0, Math.round(budgetInr)))
         : 0,
     }),
 
