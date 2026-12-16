@@ -1,0 +1,166 @@
+@import "tailwindcss";
+
+@theme {
+  --color-forest: #103d35;
+  --color-evergreen: #176b56;
+  --color-surface: #f8f9f6;
+  --color-ink: #172522;
+  --color-muted: #60716b;
+  --color-line: #e2e8e3;
+  --color-water: #287ba8;
+  --color-warning: #b7791f;
+  --color-failure: #c13f3f;
+  --color-cascade: #7755a6;
+  --color-restored: #00877d;
+
+  --color-forest-green: #103d35;
+  --color-warm-ivory: #f8f9f6;
+  --color-light-primary: #103d35;
+  --color-light-on-primary: #ffffff;
+  --color-light-primary-container: #d5e6e0;
+  --color-light-on-primary-container: #08372f;
+  --color-light-secondary: #3a4a46;
+  --color-light-on-secondary: #ffffff;
+  --color-light-secondary-container: #e3f5ef;
+  --color-light-on-secondary-container: #0f1e1b;
+  --color-light-tertiary: #653c30;
+  --color-light-on-tertiary: #ffffff;
+  --color-light-surface: #f8f9f6;
+  --color-light-surface-bright: #fcfdfa;
+  --color-light-surface-container-low: #f0f1ee;
+  --color-light-surface-container: #e2e3e0;
+  --color-light-on-surface: #191c1b;
+  --color-light-on-surface-variant: #454745;
+  --color-light-outline: #757875;
+  --color-light-outline-variant: #c5c7c4;
+
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 16px;
+  --spacing-gutter-lg: 24px;
+  --spacing-gutter-xl: 32px;
+  --spacing-section-md: 64px;
+  --spacing-section-lg: 96px;
+  --spacing-page-margin: 64px;
+
+  --font-display: 'Manrope', 'Inter', system-ui, sans-serif;
+  --font-headline: 'Manrope', 'Inter', system-ui, sans-serif;
+  --font-title: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  --font-body: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  --font-label: 'Inter', 'Segoe UI', system-ui, sans-serif;
+
+  --text-display-lg: 56px;
+  --text-display-lg--line-height: 62px;
+  --text-display-lg--letter-spacing: -1.4px;
+  --text-display-lg--font-weight: 500;
+
+  --text-display-lg-mobile: 32px;
+  --text-display-lg-mobile--line-height: 38px;
+  --text-display-lg-mobile--letter-spacing: -0.6px;
+  --text-display-lg-mobile--font-weight: 500;
+
+  --text-headline-lg: 38px;
+  --text-headline-lg--line-height: 44px;
+  --text-headline-lg--letter-spacing: -0.8px;
+  --text-headline-lg--font-weight: 500;
+
+  --text-headline-lg-mobile: 28px;
+  --text-headline-lg-mobile--line-height: 34px;
+  --text-headline-lg-mobile--letter-spacing: -0.4px;
+  --text-headline-lg-mobile--font-weight: 500;
+
+  --text-headline-md: 24px;
+  --text-headline-md--line-height: 31px;
+  --text-headline-md--letter-spacing: -0.3px;
+  --text-headline-md--font-weight: 600;
+
+  --text-title-lg: 20px;
+  --text-title-lg--line-height: 28px;
+  --text-title-lg--letter-spacing: -0.2px;
+  --text-title-lg--font-weight: 600;
+
+  --text-title-md: 16px;
+  --text-title-md--line-height: 24px;
+  --text-title-md--letter-spacing: -0.1px;
+  --text-title-md--font-weight: 600;
+
+  --text-body-lg: 18px;
+  --text-body-lg--line-height: 28px;
+  --text-body-lg--letter-spacing: -0.1px;
+  --text-body-lg--font-weight: 400;
+
+  --text-body-md: 16px;
+  --text-body-md--line-height: 26px;
+  --text-body-md--letter-spacing: 0px;
+  --text-body-md--font-weight: 400;
+
+  --text-body-sm: 13px;
+  --text-body-sm--line-height: 20px;
+  --text-body-sm--letter-spacing: 0px;
+  --text-body-sm--font-weight: 400;
+
+  --text-label-lg: 14px;
+  --text-label-lg--line-height: 20px;
+  --text-label-lg--letter-spacing: 0.1px;
+  --text-label-lg--font-weight: 500;
+
+  --text-label-sm: 12px;
+  --text-label-sm--line-height: 16px;
+  --text-label-sm--letter-spacing: 0.4px;
+  --text-label-sm--font-weight: 500;
+
+  --ease-state-change: cubic-bezier(0.2, 0, 0, 1);
+  --ease-surface-enter: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@utility duration-state-change {
+  transition-duration: 150ms;
+}
+
+@utility duration-surface-enter {
+  transition-duration: 240ms;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+:root {
+  font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  color: #191c1b;
+  background: #f8f9f6;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+}
+
+#root {
+  width: 100%;
+  min-height: 100dvh;
+}
+
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid #103d35;
+  outline-offset: 3px;
+}
+
+::selection {
+  background: #d5e6e0;
+  color: #08372f;
+}

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" fill="none">
+  <rect width="960" height="540" fill="#FCFDFA"/>
+  <path d="M0 135 H960 M0 270 H960 M0 405 H960 M240 0 V540 M480 0 V540 M720 0 V540" stroke="#E2E3E0" stroke-width="0.75"/>
+
+  <!-- Contained Lake Basin Behind Reinforced Embankment -->
+  <path d="M0 330 C95 315, 195 345, 275 395 C345 438, 395 495, 425 540 L0 540 Z" fill="#D5E6E0"/>
+
+  <!-- Reinforced Forest-Green Lakefront Embankment -->
+  <path d="M0 328 C95 313, 195 343, 275 393 C345 436, 395 493, 425 538" stroke="#103D35" stroke-width="6" stroke-linecap="round"/>
+  <path d="M0 328 C95 313, 195 343, 275 393 C345 436, 395 493, 425 538" stroke="#E3F5EF" stroke-width="1.5" stroke-dasharray="4 4"/>
+
+  <!-- Neighbourhood Street Grid -->
+  <g stroke="#C5C7C4" stroke-width="1.5">
+    <path d="M220 90 L315 470"/>
+    <path d="M460 70 L530 480"/>
+    <path d="M680 80 L750 470"/>
+    <path d="M160 190 L860 155"/>
+    <path d="M180 395 L880 360"/>
+  </g>
+
+  <!-- Restored Hardened Arterial Corridor -->
+  <path d="M60 305 L360 285 L620 265 L900 245" stroke="#D5E6E0" stroke-width="9" stroke-linecap="round"/>
+  <path d="M60 305 L360 285 L620 265 L900 245" stroke="#103D35" stroke-width="3.25" stroke-linecap="round"/>
+
+  <!-- Building Footprints (Protected) -->
+  <g fill="#F0F1EE" stroke="#757875" stroke-width="0.9">
+    <rect x="265" y="210" width="44" height="26" rx="1"/>
+    <rect x="325" y="205" width="32" height="28" rx="1"/>
+    <rect x="375" y="320" width="48" height="26" rx="1"/>
+    <rect x="435" y="325" width="36" height="24" rx="1"/>
+    <rect x="555" y="195" width="52" height="28" rx="1"/>
+    <rect x="625" y="190" width="36" height="28" rx="1"/>
+    <rect x="575" y="305" width="48" height="28" rx="1"/>
+    <rect x="720" y="182" width="44" height="26" rx="1"/>
+    <rect x="740" y="295" width="50" height="28" rx="1"/>
+  </g>
+
+  <!-- Protected Substation Node -->
+  <g transform="translate(360, 285)">
+    <rect x="-13" y="-13" width="26" height="26" rx="2" fill="#E3F5EF" stroke="#103D35" stroke-width="1.75"/>
+    <path d="M2 -7 L-5 1 H0 L-2 7 L5 -1 H0 L2 -7 Z" fill="#103D35"/>
+  </g>
+
+  <!-- Accessible Regional Hospital Node -->
+  <g transform="translate(780, 254)">
+    <rect x="-13" y="-13" width="26" height="26" rx="2" fill="#103D35" stroke="#FCFDFA" stroke-width="1.5"/>
+    <path d="M0 -6 V6 M-6 0 H6" stroke="#FFFFFF" stroke-width="1.75" stroke-linecap="square"/>
+  </g>
+
+  <rect x="24" y="24" width="262" height="26" rx="2" fill="#FCFDFA" stroke="#103D35"/>
+  <text x="36" y="41" fill="#103D35" font-family="Inter, sans-serif" font-size="11" font-weight="500">03 · Reinforced Embankment &amp; Access</text>
+</svg>

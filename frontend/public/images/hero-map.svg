@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 810" width="1440" height="810" fill="none">
+  <rect width="1440" height="810" fill="#F8F9F6"/>
+  <defs>
+    <pattern id="grid-fine" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" stroke="#E2E3E0" stroke-width="0.6" stroke-opacity="0.7"/>
+    </pattern>
+    <pattern id="lake-hatch" width="16" height="10" patternUnits="userSpaceOnUse">
+      <path d="M0 5 Q4 3 8 5 T16 5" stroke="#103D35" stroke-width="0.6" stroke-opacity="0.14" fill="none"/>
+    </pattern>
+  </defs>
+  <rect width="1440" height="810" fill="url(#grid-fine)"/>
+
+  <!-- Topographic Elevation Bands -->
+  <path d="M-20 120 C210 95, 420 155, 650 115 C880 75, 1120 135, 1460 85 L1460 0 L-20 0 Z" fill="#F0F1EE" fill-opacity="0.7"/>
+  <path d="M-20 710 C220 670, 480 735, 760 690 C1020 650, 1240 685, 1460 640 L1460 810 L-20 810 Z" fill="#F0F1EE" fill-opacity="0.65"/>
+
+  <!-- Bellandur Lake Basin & Hydrological Channels -->
+  <path d="M695 265 C765 215, 920 205, 1020 255 C1095 292, 1120 375, 1060 430 C985 495, 830 505, 735 460 C655 422, 635 315, 695 265 Z" fill="#E3F5EF" stroke="#9CB5AD" stroke-width="1.25"/>
+  <path d="M725 285 C785 245, 905 238, 985 278 C1045 308, 1062 368, 1012 410 C950 462, 835 468, 760 432 C698 402, 682 320, 725 285 Z" fill="#D5E6E0"/>
+  <path d="M725 285 C785 245, 905 238, 985 278 C1045 308, 1062 368, 1012 410 C950 462, 835 468, 760 432 C698 402, 682 320, 725 285 Z" fill="url(#lake-hatch)"/>
+
+  <!-- Feeder Channels (West inflow & East outflow) -->
+  <path d="M0 535 C180 515, 340 505, 515 485 C605 475, 665 445, 710 415" stroke="#9CB5AD" stroke-width="8" stroke-linecap="round" stroke-opacity="0.45"/>
+  <path d="M1070 330 C1180 310, 1300 285, 1440 275" stroke="#9CB5AD" stroke-width="7" stroke-linecap="round" stroke-opacity="0.45"/>
+
+  <!-- Contour Isolines -->
+  <path d="M-20 250 C200 215, 390 275, 590 230 C770 190, 960 155, 1220 210 C1330 232, 1400 215, 1460 195" stroke="#C5C7C4" stroke-width="1" stroke-opacity="0.7"/>
+  <path d="M-20 315 C190 285, 370 340, 560 295 C720 255, 890 205, 1170 255 C1300 278, 1390 260, 1460 245" stroke="#C5C7C4" stroke-width="0.9" stroke-opacity="0.55"/>
+  <path d="M-20 620 C240 590, 480 645, 730 600 C960 560, 1180 600, 1460 555" stroke="#C5C7C4" stroke-width="1" stroke-opacity="0.7"/>
+  <path d="M80 760 C320 715, 580 765, 860 720 C1100 680, 1280 710, 1460 680" stroke="#C5C7C4" stroke-width="0.9" stroke-opacity="0.5"/>
+
+  <!-- Secondary Urban Street Grid (West & East Neighbourhoods) -->
+  <g stroke="#C5C7C4" stroke-width="1.25">
+    <path d="M120 380 L430 330 M140 440 L445 390 M180 610 L520 555 M240 670 L585 615"/>
+    <path d="M230 320 L275 680 M320 300 L365 650 M495 250 L535 585"/>
+    <path d="M980 480 L1320 435 M1020 550 L1350 505 M1060 180 L1360 140 M1090 245 L1380 205"/>
+    <path d="M1120 130 L1185 590 M1240 110 L1305 560"/>
+  </g>
+
+  <!-- Urban Building Footprints -->
+  <g fill="#E2E3E0" stroke="#C5C7C4" stroke-width="0.75">
+    <!-- West cluster -->
+    <rect x="250" y="375" width="38" height="22" rx="1"/>
+    <rect x="296" y="368" width="20" height="28" rx="1"/>
+    <rect x="260" y="452" width="44" height="26" rx="1"/>
+    <rect x="342" y="438" width="30" height="22" rx="1"/>
+    <rect x="348" y="510" width="40" height="26" rx="1"/>
+    <rect x="405" y="520" width="28" height="22" rx="1"/>
+    <rect x="285" y="575" width="48" height="28" rx="1"/>
+    <rect x="355" y="588" width="36" height="24" rx="1"/>
+    <rect x="475" y="340" width="34" height="22" rx="1"/>
+    <rect x="520" y="330" width="26" height="28" rx="1"/>
+    <!-- North cluster -->
+    <rect x="650" y="135" width="42" height="24" rx="1"/>
+    <rect x="705" y="128" width="32" height="28" rx="1"/>
+    <rect x="755" y="140" width="46" height="22" rx="1"/>
+    <!-- East cluster -->
+    <rect x="1030" y="490" width="40" height="24" rx="1"/>
+    <rect x="1085" y="482" width="32" height="28" rx="1"/>
+    <rect x="1145" y="472" width="44" height="24" rx="1"/>
+    <rect x="1150" y="195" width="42" height="26" rx="1"/>
+    <rect x="1205" y="188" width="30" height="28" rx="1"/>
+    <rect x="1258" y="315" width="38" height="24" rx="1"/>
+    <rect x="1268" y="352" width="44" height="26" rx="1"/>
+    <rect x="1185" y="530" width="48" height="24" rx="1"/>
+  </g>
+</svg>
