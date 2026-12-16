@@ -9,6 +9,7 @@ import {
   RotateCcw,
 } from 'lucide-react'
 import {
+  Popup,
   LngLatBounds,
   Map as MapLibreMap,
   setWorkerUrl,
@@ -120,6 +121,7 @@ export function TwinMap({
   const containerWrapperRef = useRef<HTMLDivElement | null>(null)
   const mapContainerRef = useRef<HTMLDivElement | null>(null)
   const mapRef = useRef<MapLibreMap | null>(null)
+  const popupRef = useRef<Popup | null>(null)
   const [mapReady, setMapReady] = useState(false)
   const [mapRuntimeError, setMapRuntimeError] = useState<string | null>(null)
   const [isFullscreen, setIsFullscreen] = useState(false)
@@ -436,6 +438,20 @@ export function TwinMap({
         },
       })
 
+      map.addSource('health-ref', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
+      map.addLayer({
+        id: 'health-area', type: 'fill', source: 'health-ref',
+        filter: ['==', ['geometry-type'], 'Polygon'],
+        paint: { 'fill-color': '#9333ea', 'fill-opacity': 0.32, 'fill-outline-color': '#581c87' },
+      }, 'facilities-selected')
+      map.addLayer({
+        id: 'health-point', type: 'circle', source: 'health-ref',
+        filter: ['==', ['geometry-type'], 'Point'],
+        paint: { 'circle-color': '#7e22ce', 'circle-radius': 5, 'circle-stroke-width': 2, 'circle-stroke-color': '#fff' },
+      }, 'facilities-selected')
+      const popup = new Popup({ closeOnClick: false, maxWidth: '245px' })
+      popupRef.current = popup
+
       const interactiveLayers: Array<{
         layerId: string
         kind: SelectedAssetRef['kind']
@@ -457,9 +473,24 @@ export function TwinMap({
 
       map.on('click', (event: MapMouseEvent) => {
         const hits = map.queryRenderedFeatures(event.point, {
-          layers: interactiveLayers.map((l) => l.layerId),
+          layers: [...interactiveLayers.map((l) => l.layerId), 'health-point', 'health-area'],
         }) as MapGeoJSONFeature[]
 
+        popup.remove()
+        const ref = hits.find(hit => hit.source === 'health-ref')
+        if (ref && hits[0]?.source === 'health-ref') {
+          const info = ref.properties
+          const card = document.createElement('div')
+          card.style.cssText = 'color:#33164b;padding:5px;line-height:1.5'
+          const title = document.createElement('strong')
+          title.textContent = info.name
+          card.append(title, document.createElement('br'),
+            'Reference only · Services unverified', document.createElement('br'),
+            'Distance to road node: ' + Number(info.snap_m).toFixed(1) + ' m',
+            document.createElement('br'), info.source)
+          popup.setLngLat(event.lngLat).setDOMContent(card).addTo(map)
+          return
+        }
         if (!hits.length) {
           onSelectAssetRef.current(null)
           return
@@ -492,6 +523,33 @@ export function TwinMap({
   }, [])
 
   const live = !!mapData && !isSyntheticDemo
+  const [reference, setReference] = useState<'off' | 'loading' | 'failed' | number>('off')
+  const enabled = reference === 'loading' || typeof reference === 'number'
+  useEffect(() => {
+    const map = mapRef.current
+    if (!live || !mapReady || !map || !enabled) return
+    const controller = new AbortController()
+    const source = map.getSource('health-ref') as GeoJSONSource
+    async function loadReference() {
+      try {
+        const response = await fetch('/api/bellandur/healthcare-reference', { signal: controller.signal })
+        if (!response.ok) throw new Error()
+        const data = await response.json()
+        if (data.routing_enabled !== false || data.type !== 'FeatureCollection' || !Array.isArray(data.features)) throw new Error()
+        if (controller.signal.aborted) return
+        source.setData(data)
+        setReference(data.features.length)
+      } catch {
+        if (!controller.signal.aborted) setReference('failed')
+      }
+    }
+    void loadReference()
+    return () => {
+      controller.abort()
+      popupRef.current?.remove()
+      if (mapRef.current && map.getSource('health-ref')) source.setData({ type: 'FeatureCollection', features: [] })
+    }
+  }, [live, mapReady, enabled])
   useEffect(() => {
     const map = mapRef.current
     if (!map || !mapReady || !live) return
@@ -619,7 +677,7 @@ export function TwinMap({
     { key: 'zones', label: 'Zones', count: geoCollections.zones.features.length },
     {
       key: 'facilities',
-      label: 'Facilities',
+      label: live ? 'Emergency sites' : 'Facilities',
       count: geoCollections.facilities.features.length,
     },
     { key: 'pumps', label: 'Pumps', count: geoCollections.pumps.features.length },
@@ -662,6 +720,12 @@ export function TwinMap({
               </button>
             )
           })}
+          {live && <button type="button" aria-pressed={enabled}
+            className="rounded-sm px-2.5 py-1 text-xs text-purple-900 hover:bg-purple-50 aria-pressed:bg-purple-100"
+            onClick={() => setReference(enabled ? 'off' : 'loading')}>
+            {reference === 'failed' ? 'Healthcare unavailable · Retry' : 'Healthcare reference'}
+            {reference === 'loading' ? ' …' : typeof reference === 'number' ? ' (' + reference + ')' : ''}
+          </button>}
         </div>
 
         {isSyntheticDemo && (
@@ -718,6 +782,9 @@ export function TwinMap({
           {!!baselineData?.input_snapshot.flood_severity && <span className="text-blue-700"> · 400 m stress areas</span>}
         </div>}
         {before && <div className="bg-white text-xs text-[#7139ce] p-2">● Reopened roads &amp; newly timely zones</div>}
+        {live && typeof reference === 'number' && <div className="mb-1 rounded bg-white/95 p-2 text-xs text-purple-900">
+          ● Site · ▧ Footprint · Reference only<br />Services unverified · Excluded from routing
+        </div>}
         <MapLegend />
       </div>
 
