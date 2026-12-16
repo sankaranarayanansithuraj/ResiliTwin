@@ -1,0 +1,4 @@
+event_id,date,place,evidence_type,source_url,spatial_limit
+bengaluru-2022-09-05,2022-09-05,Bellandur Outer Ring Road,reported waterlogging,https://www.indiatoday.in/cities/bengaluru/story/wettest-september-day-bengaluru-police-commuters-avoid-outer-ring-road-bellandur-1996528-2022-09-05,Corridor-level photograph and caption without verified segment boundaries
+bengaluru-2022-09-05,2022-09-05,Outer Ring Road near Ecospace,police traffic advisory reported in press,https://www.thenewsminute.com/article/bengaluru-flooded-after-rains-traffic-advisory-issued-people-asked-to-stay-home-167536,Traffic impact can come from adjoining flooding
+bengaluru-2022-09-05,2022-09-05,Yemalur Main Road,police traffic advisory reported in press,https://www.thenewsminute.com/article/bengaluru-flooded-after-rains-traffic-advisory-issued-people-asked-to-stay-home-167536,No confirmed inundation extent
