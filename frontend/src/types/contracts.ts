@@ -54,6 +54,7 @@ export interface RoadGeoProperties {
 
 export interface ZoneGeoProperties {
   id: string
+  name?: string
   source: string
   road_node: string
   weight: number
@@ -327,6 +328,7 @@ export interface LayerVisibility {
   greenery: boolean
   water: boolean
   roads: boolean
+  routes: boolean
   labels: boolean
   infrastructure: boolean
   utilities: boolean

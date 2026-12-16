@@ -35,6 +35,8 @@ export function Workspace({ onBackToLanding }: WorkspaceProps) {
     selectedAsset,
     inspectorOpen,
     mapExtentRequest,
+    routeFitNonce,
+    showHistoricalRoute,
     loadDataset,
     setDataMode,
     setHazardFocus,
@@ -43,9 +45,11 @@ export function Workspace({ onBackToLanding }: WorkspaceProps) {
     setAccessThresholdMin,
     setBudgetInr,
     toggleLayer,
+    setShowHistoricalRoute,
     selectAsset,
     setInspectorOpen,
     requestMapReset,
+    requestRouteFit,
   } = useWorkspaceStore()
 
   const scenario = {
@@ -553,6 +557,7 @@ export function Workspace({ onBackToLanding }: WorkspaceProps) {
             mapData={mapData}
             networkData={networkData}
             baselineData={visible}
+            normalBaselineData={baselineData}
             basemap={basemap}
             basemapLoaded={basemapLoaded}
             indexes={indexes}
@@ -562,9 +567,15 @@ export function Workspace({ onBackToLanding }: WorkspaceProps) {
             layerVisibility={layerVisibility}
             selectedAsset={selectedAsset}
             mapExtentRequest={mapExtentRequest}
+            routeFitNonce={routeFitNonce}
+            showHistoricalRoute={showHistoricalRoute}
             onToggleLayer={toggleLayer}
+            onToggleHistoricalRoute={() =>
+              setShowHistoricalRoute(!showHistoricalRoute)
+            }
             onSelectAsset={selectAsset}
             onRequestExtent={(mode) => requestMapReset(mode)}
+            onFitRoute={requestRouteFit}
             onRetry={() => {
               void loadDataset()
             }}
@@ -575,7 +586,15 @@ export function Workspace({ onBackToLanding }: WorkspaceProps) {
               selectedAsset={selectedAsset}
               indexes={indexes}
               baselineData={visible}
+              normalBaselineData={baselineData}
+              postInvestmentData={displayPlan?.exact.simulation ?? null}
+              beforeData={
+                displayPlan && visible === displayPlan.exact.simulation
+                  ? displayPlan.no_action.simulation
+                  : undefined
+              }
               onSelectAsset={selectAsset}
+              onFitRoute={requestRouteFit}
               onClose={() => setInspectorOpen(false)}
             />
           )}

@@ -3,12 +3,17 @@ import {
   ChevronDown,
   Crosshair,
   Expand,
+  Eye,
+  EyeOff,
   Layers,
   Loader2,
   Maximize2,
   Minimize2,
   Minus,
+  Navigation,
   Plus,
+  Route,
+  X,
 } from 'lucide-react'
 import {
   LngLatBounds,
@@ -32,6 +37,12 @@ import {
   type RoadHierarchyClass,
   type WaterGeometry,
 } from '../../services/basemap'
+import {
+  collectRouteBoundsCoordinates,
+  reconstructZoneRoute,
+  type ReconstructedRoute,
+  type RouteVisualKind,
+} from '../../services/routes'
 import type { JoinedIndexes } from '../../store/workspaceStore'
 import type {
   DatasetProvenanceMode,
@@ -58,6 +69,7 @@ interface TwinMapProps {
   mapData: MapResponse | null
   networkData: NetworkResponse | null
   baselineData: SimulationResponse | null
+  normalBaselineData: SimulationResponse | null
   basemap: LoadedBasemap | null
   basemapLoaded: boolean
   indexes: JoinedIndexes
@@ -67,9 +79,13 @@ interface TwinMapProps {
   layerVisibility: LayerVisibility
   selectedAsset: SelectedAssetRef | null
   mapExtentRequest: { mode: 'core' | 'full'; nonce: number }
+  routeFitNonce: number
+  showHistoricalRoute: boolean
   onToggleLayer: (layer: keyof LayerVisibility) => void
+  onToggleHistoricalRoute: () => void
   onSelectAsset: (asset: SelectedAssetRef | null) => void
   onRequestExtent: (mode: 'core' | 'full') => void
+  onFitRoute: () => void
   onRetry: () => void
 }
 
@@ -309,6 +325,44 @@ function classifyFacilityCategory(
   return 'emergency_directory'
 }
 
+const ROUTE_COLORS: Record<Exclude<RouteVisualKind, 'disconnected'>, string> = {
+  baseline: '#3B6E8C',
+  timely: '#00877D',
+  delayed: '#D97706',
+  restored: '#7139CE',
+}
+
+const ROUTE_KIND_META: Record<
+  RouteVisualKind,
+  { label: string; dotClass: string; badgeClass: string }
+> = {
+  baseline: {
+    label: 'Baseline route',
+    dotClass: 'bg-[#3B6E8C]',
+    badgeClass: 'border-[#3B6E8C]/40 bg-[#EDF4F7] text-[#285068]',
+  },
+  timely: {
+    label: 'Accessible route',
+    dotClass: 'bg-[#00877D]',
+    badgeClass: 'border-[#00877D]/40 bg-[#E3F5EF] text-[#08372F]',
+  },
+  delayed: {
+    label: 'Delayed route',
+    dotClass: 'bg-[#D97706]',
+    badgeClass: 'border-[#D97706]/40 bg-[#FEF7EC] text-[#92400E]',
+  },
+  restored: {
+    label: 'Restored route',
+    dotClass: 'bg-[#7139CE]',
+    badgeClass: 'border-[#7139CE]/40 bg-[#F5F0FC] text-[#5B21B6]',
+  },
+  disconnected: {
+    label: 'Disconnected',
+    dotClass: 'bg-[#C13F3F]',
+    badgeClass: 'border-[#C13F3F]/45 bg-[#FDF2F2] text-[#9B2C2C]',
+  },
+}
+
 const FACILITY_CATEGORY_LABEL: Record<FacilityCategory, string> = {
   emergency_osm: 'Emergency Hospital · OSM Footprint',
   emergency_directory: 'Emergency Hospital · Directory Record',
@@ -323,6 +377,42 @@ function registerMapIcons(map: MapLibreMap): void {
     'baseline_unavailable',
     'restored',
   ]
+
+  // Disconnected selected residential origin symbol (red circle + white X)
+  const discZoneId = 'zone-disconnected'
+  if (!map.hasImage(discZoneId)) {
+    const size = 44
+    const canvas = document.createElement('canvas')
+    canvas.width = size
+    canvas.height = size
+    const ctx = canvas.getContext('2d')
+    if (ctx) {
+      const c = size / 2
+      ctx.beginPath()
+      ctx.arc(c, c, 17, 0, Math.PI * 2)
+      ctx.fillStyle = '#FFFFFF'
+      ctx.fill()
+
+      ctx.beginPath()
+      ctx.arc(c, c, 14, 0, Math.PI * 2)
+      ctx.fillStyle = '#C13F3F'
+      ctx.fill()
+
+      ctx.beginPath()
+      ctx.moveTo(c - 5.5, c - 5.5)
+      ctx.lineTo(c + 5.5, c + 5.5)
+      ctx.moveTo(c + 5.5, c - 5.5)
+      ctx.lineTo(c - 5.5, c + 5.5)
+      ctx.lineWidth = 3
+      ctx.lineCap = 'round'
+      ctx.strokeStyle = '#FFFFFF'
+      ctx.stroke()
+
+      map.addImage(discZoneId, ctx.getImageData(0, 0, size, size), {
+        pixelRatio: 2,
+      })
+    }
+  }
 
   // Reference-only non-simulation healthcare marker (hollow muted slate cross)
   const refId = 'facility-ref'
@@ -659,6 +749,7 @@ export function TwinMap({
   mapData,
   networkData,
   baselineData,
+  normalBaselineData,
   basemap,
   basemapLoaded,
   indexes,
@@ -668,9 +759,13 @@ export function TwinMap({
   layerVisibility,
   selectedAsset,
   mapExtentRequest,
+  routeFitNonce,
+  showHistoricalRoute,
   onToggleLayer,
+  onToggleHistoricalRoute,
   onSelectAsset,
   onRequestExtent,
+  onFitRoute,
   onRetry,
 }: TwinMapProps) {
   const prefersReducedMotion = useReducedMotion()
@@ -699,6 +794,7 @@ export function TwinMap({
   } | null>(null)
   const fittedDatasetKeyRef = useRef<string>('')
   const handledExtentNonceRef = useRef<number>(0)
+  const handledRouteFitNonceRef = useRef<number>(0)
   const focusedSelectionKeyRef = useRef<string>('')
 
   const onSelectAssetRef = useRef(onSelectAsset)
@@ -1313,6 +1409,14 @@ export function TwinMap({
         data: { type: 'FeatureCollection', features: [] },
         promoteId: 'edge_uid',
       })
+      map.addSource('route-historical', {
+        type: 'geojson',
+        data: { type: 'FeatureCollection', features: [] },
+      })
+      map.addSource('route-current', {
+        type: 'geojson',
+        data: { type: 'FeatureCollection', features: [] },
+      })
       map.addSource('zones', {
         type: 'geojson',
         data: { type: 'FeatureCollection', features: [] },
@@ -1418,6 +1522,81 @@ export function TwinMap({
         },
       })
 
+      // 9b. Dedicated Healthcare Accessibility Route Layers (no full road rebuild on selection)
+      map.addLayer({
+        id: 'route-historical-casing',
+        type: 'line',
+        source: 'route-historical',
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: {
+          'line-color': '#FFFFFF',
+          'line-opacity': 0.72,
+          'line-width': ['interpolate', ['linear'], ['zoom'], 11, 4.2, 15, 6.2],
+        },
+      })
+
+      map.addLayer({
+        id: 'route-historical-line',
+        type: 'line',
+        source: 'route-historical',
+        layout: { 'line-cap': 'butt', 'line-join': 'round' },
+        paint: {
+          'line-color': '#5B7B8C',
+          'line-opacity': 0.72,
+          'line-dasharray': [2, 2.5],
+          'line-width': ['interpolate', ['linear'], ['zoom'], 11, 2.4, 15, 3.8],
+        },
+      })
+
+      map.addLayer({
+        id: 'route-current-casing',
+        type: 'line',
+        source: 'route-current',
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: {
+          'line-color': '#FFFFFF',
+          'line-opacity': 0.96,
+          'line-width': ['interpolate', ['linear'], ['zoom'], 11, 5.5, 15, 8.5],
+        },
+      })
+
+      map.addLayer({
+        id: 'route-current-baseline-line',
+        type: 'line',
+        source: 'route-current',
+        filter: ['==', ['get', 'route_kind'], 'baseline'],
+        layout: { 'line-cap': 'butt', 'line-join': 'round' },
+        paint: {
+          'line-color': ROUTE_COLORS.baseline,
+          'line-opacity': 0.92,
+          'line-dasharray': [2.5, 2],
+          'line-width': ['interpolate', ['linear'], ['zoom'], 11, 3.0, 15, 5.0],
+        },
+      })
+
+      map.addLayer({
+        id: 'route-current-line',
+        type: 'line',
+        source: 'route-current',
+        filter: ['!=', ['get', 'route_kind'], 'baseline'],
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: {
+          'line-color': [
+            'match',
+            ['get', 'route_kind'],
+            'timely',
+            ROUTE_COLORS.timely,
+            'delayed',
+            ROUTE_COLORS.delayed,
+            'restored',
+            ROUTE_COLORS.restored,
+            ROUTE_COLORS.timely,
+          ],
+          'line-opacity': 0.96,
+          'line-width': ['interpolate', ['linear'], ['zoom'], 11, 3.4, 15, 5.4],
+        },
+      })
+
       // 10. Infrastructure Markers (zones, supplies, pumps, facilities)
       map.addLayer({
         id: 'zones-selected',
@@ -1425,9 +1604,12 @@ export function TwinMap({
         source: 'zones',
         filter: ['==', ['get', 'feature_id'], ''],
         paint: {
-          'circle-radius': 12,
+          'circle-radius': 13,
           'circle-color': '#103D35',
           'circle-opacity': 0.22,
+          'circle-stroke-width': 2,
+          'circle-stroke-color': '#103D35',
+          'circle-stroke-opacity': 0.65,
         },
       })
 
@@ -1450,6 +1632,19 @@ export function TwinMap({
           'circle-color': '#FCFDFA',
           'circle-stroke-width': 2.25,
           'circle-stroke-color': STATUS_COLOR_MATCH,
+        },
+      })
+
+      map.addLayer({
+        id: 'zones-disconnected-selected',
+        type: 'symbol',
+        source: 'zones',
+        filter: ['==', ['get', 'feature_id'], ''],
+        layout: {
+          'icon-image': 'zone-disconnected',
+          'icon-size': ['interpolate', ['linear'], ['zoom'], 11, 0.72, 15, 0.94],
+          'icon-allow-overlap': true,
+          'icon-ignore-placement': true,
         },
       })
 
@@ -1546,6 +1741,20 @@ export function TwinMap({
           ],
           'icon-allow-overlap': true,
           'icon-ignore-placement': true,
+        },
+      })
+
+      map.addLayer({
+        id: 'facilities-route-target',
+        type: 'circle',
+        source: 'facilities',
+        filter: ['==', ['get', 'feature_id'], ''],
+        paint: {
+          'circle-radius': 23,
+          'circle-color': '#00877D',
+          'circle-opacity': 0.2,
+          'circle-stroke-width': 2.5,
+          'circle-stroke-color': '#00877D',
         },
       })
 
@@ -2123,6 +2332,13 @@ export function TwinMap({
     setVis('roads-hazard', layerVisibility.roads)
     setVis('roads-selected', layerVisibility.roads)
 
+    setVis('route-historical-casing', layerVisibility.routes)
+    setVis('route-historical-line', layerVisibility.routes)
+    setVis('route-current-casing', layerVisibility.routes)
+    setVis('route-current-baseline-line', layerVisibility.routes)
+    setVis('route-current-line', layerVisibility.routes)
+    setVis('facilities-route-target', layerVisibility.routes && layerVisibility.infrastructure)
+
     setVis('road-labels-layer', useOsmBasemap && layerVisibility.labels)
     setVis('lake-label-layer', useOsmBasemap && layerVisibility.labels)
     setVis('localities-layer', useOsmBasemap && layerVisibility.labels)
@@ -2130,6 +2346,7 @@ export function TwinMap({
 
     setVis('zones-layer', layerVisibility.infrastructure)
     setVis('zones-selected', layerVisibility.infrastructure)
+    setVis('zones-disconnected-selected', layerVisibility.infrastructure)
     setVis('reference-facilities-layer', layerVisibility.infrastructure)
     setVis('reference-facilities-selected', layerVisibility.infrastructure)
     setVis('facilities-layer', layerVisibility.infrastructure)
@@ -2144,7 +2361,146 @@ export function TwinMap({
     setVis('utility-grid-links', layerVisibility.utilities)
   }, [layerVisibility, mapReady, useOsmBasemap])
 
-  // Sync selection highlight & smooth focus transition (preserve zoom when simulation updates)
+  // Reconstruct route exclusively for the selected residential zone without rebuilding roads
+  const activeRoute: ReconstructedRoute | null = useMemo(() => {
+    if (!selectedAsset || selectedAsset.kind !== 'zone' || !mapData) return null
+    return reconstructZoneRoute({
+      zoneId: selectedAsset.id,
+      roadFeaturesById: indexes.roadFeaturesById,
+      currentResult: baselineData,
+      baselineResult: normalBaselineData,
+      beforeResult: before,
+    })
+  }, [
+    baselineData,
+    before,
+    indexes.roadFeaturesById,
+    mapData,
+    normalBaselineData,
+    selectedAsset,
+  ])
+
+  // Sync dedicated route GeoJSON sources & destination/disconnected highlights
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !mapReady) return
+
+    const emptyFc = { type: 'FeatureCollection' as const, features: [] }
+    const currentSource = map.getSource('route-current') as GeoJSONSource | undefined
+    const historicalSource = map.getSource('route-historical') as
+      | GeoJSONSource
+      | undefined
+
+    if (!activeRoute || !layerVisibility.routes) {
+      currentSource?.setData(emptyFc)
+      historicalSource?.setData(emptyFc)
+    } else {
+      currentSource?.setData({
+        type: 'FeatureCollection',
+        features: activeRoute.features,
+      })
+      historicalSource?.setData({
+        type: 'FeatureCollection',
+        features:
+          showHistoricalRoute && activeRoute.routeKind === 'disconnected'
+            ? activeRoute.historicalFallbackFeatures
+            : [],
+      })
+    }
+
+    if (map.getLayer('facilities-route-target')) {
+      const targetFacId = activeRoute?.facilityId ?? ''
+      map.setFilter('facilities-route-target', [
+        '==',
+        ['get', 'feature_id'],
+        targetFacId,
+      ])
+      if (activeRoute && activeRoute.routeKind !== 'disconnected') {
+        const targetColor = ROUTE_COLORS[activeRoute.routeKind]
+        map.setPaintProperty(
+          'facilities-route-target',
+          'circle-color',
+          targetColor,
+        )
+        map.setPaintProperty(
+          'facilities-route-target',
+          'circle-stroke-color',
+          targetColor,
+        )
+      }
+    }
+
+    if (map.getLayer('zones-disconnected-selected')) {
+      const discId =
+        activeRoute?.routeKind === 'disconnected' ? activeRoute.zoneId : ''
+      map.setFilter('zones-disconnected-selected', [
+        '==',
+        ['get', 'feature_id'],
+        discId,
+      ])
+    }
+  }, [activeRoute, layerVisibility.routes, mapReady, showHistoricalRoute])
+
+  // Escape key clears active selection (unless modal dialog is open)
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented) return
+      if (document.querySelector('dialog[open]')) return
+      if (selectedAsset) {
+        onSelectAssetRef.current(null)
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [selectedAsset])
+
+  // Explicit Fit Route action from toolbar or Inspector
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !mapReady || !activeRoute) return
+    if (handledRouteFitNonceRef.current === routeFitNonce) return
+    handledRouteFitNonceRef.current = routeFitNonce
+
+    const zoneCoord =
+      indexes.zoneFeaturesById[activeRoute.zoneId]?.geometry.coordinates ?? null
+    const targetFacId =
+      activeRoute.facilityId ??
+      (showHistoricalRoute ? activeRoute.historicalFacilityId : null)
+    const facilityCoord = targetFacId
+      ? (indexes.facilityFeaturesById[targetFacId]?.geometry.coordinates ?? null)
+      : null
+
+    const coords = collectRouteBoundsCoordinates(
+      activeRoute,
+      isValidCoordinatePair(zoneCoord) ? zoneCoord : null,
+      isValidCoordinatePair(facilityCoord) ? facilityCoord : null,
+    )
+    if (coords.length === 0) return
+
+    const bounds = new LngLatBounds()
+    for (const pt of coords) {
+      if (isValidCoordinatePair(pt)) bounds.extend(pt)
+    }
+    if (!bounds.isEmpty()) {
+      map.fitBounds(bounds, {
+        padding: 72,
+        maxZoom: 15.8,
+        duration: prefersReducedMotion ? 0 : 320,
+      })
+    }
+  }, [
+    activeRoute,
+    indexes.facilityFeaturesById,
+    indexes.zoneFeaturesById,
+    mapReady,
+    prefersReducedMotion,
+    routeFitNonce,
+    showHistoricalRoute,
+  ])
+
+  // Sync selection highlight & focus transition (preserve zoom for residential zones & simulation updates)
   useEffect(() => {
     const map = mapRef.current
     if (!map || !mapReady) return
@@ -2173,6 +2529,18 @@ export function TwinMap({
     }
     focusedSelectionKeyRef.current = selKey
 
+    if (selectedAsset?.kind === 'zone') {
+      // Preserve user's existing zoom on zone click; only pan gently if outside viewport
+      const zoneCoord =
+        indexes.zoneFeaturesById[selectedAsset.id]?.geometry.coordinates ?? null
+      if (isValidCoordinatePair(zoneCoord) && !map.getBounds().contains(zoneCoord)) {
+        map.panTo(zoneCoord, {
+          duration: prefersReducedMotion ? 0 : 280,
+        })
+      }
+      return
+    }
+
     if (selectedAsset?.kind === 'road') {
       const roadFeature = indexes.roadFeaturesById[selectedAsset.id]
       if (roadFeature && roadFeature.geometry.coordinates.length >= 2) {
@@ -2192,10 +2560,7 @@ export function TwinMap({
     }
 
     let targetCoord: [number, number] | null = null
-    if (selectedAsset?.kind === 'zone') {
-      targetCoord =
-        indexes.zoneFeaturesById[selectedAsset.id]?.geometry.coordinates ?? null
-    } else if (selectedAsset?.kind === 'facility') {
+    if (selectedAsset?.kind === 'facility') {
       targetCoord =
         indexes.facilityFeaturesById[selectedAsset.id]?.geometry.coordinates ??
         null
@@ -2295,6 +2660,7 @@ export function TwinMap({
     { key: 'greenery', label: 'Greenery', basemapOnly: true },
     { key: 'water', label: 'Water', basemapOnly: true },
     { key: 'roads', label: 'Road network' },
+    { key: 'routes', label: 'Healthcare routes' },
     { key: 'labels', label: 'Locality labels', osmLabelsOnly: true },
     { key: 'infrastructure', label: 'Infrastructure' },
     { key: 'utilities', label: 'Grid links & stress', liveOnly: true },
@@ -2319,9 +2685,9 @@ export function TwinMap({
         aria-label="Interactive infrastructure network map"
       />
 
-      {/* Top-Left Compact Expandable Layers Control */}
-      <div className="absolute top-3 left-3 z-10 flex flex-col items-start gap-1.5">
-        <div className="flex items-center gap-2">
+      {/* Top-Left Compact Expandable Layers Control + Active Route Bar */}
+      <div className="absolute top-3 left-3 right-16 z-10 flex flex-col items-start gap-1.5 pointer-events-none">
+        <div className="flex flex-wrap items-center gap-2 pointer-events-auto">
           <button
             type="button"
             aria-expanded={layersOpen}
@@ -2345,8 +2711,87 @@ export function TwinMap({
             />
           </button>
 
+          {activeRoute && (
+            <div
+              role="region"
+              aria-label="Selected residential route controls"
+              className="inline-flex flex-wrap items-center gap-1.5 bg-light-surface-bright border border-light-outline-variant rounded-sm px-2 py-1"
+            >
+              <span
+                className={`inline-flex items-center gap-1.5 px-1.5 py-0.5 rounded-sm border font-label text-[11px] tabular-nums ${ROUTE_KIND_META[activeRoute.routeKind].badgeClass}`}
+              >
+                <span
+                  className={`w-2 h-2 rounded-full ${ROUTE_KIND_META[activeRoute.routeKind].dotClass}`}
+                  aria-hidden="true"
+                />
+                {ROUTE_KIND_META[activeRoute.routeKind].label}
+                {activeRoute.travelMin !== null &&
+                  ` · ${activeRoute.travelMin.toFixed(1)} min`}
+              </span>
+
+              <button
+                type="button"
+                aria-pressed={layerVisibility.routes}
+                onClick={() => onToggleLayer('routes')}
+                title={layerVisibility.routes ? 'Hide route' : 'Show route'}
+                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm border border-light-outline-variant text-light-on-surface-variant hover:text-light-primary hover:border-light-primary font-label text-[11px]"
+              >
+                {layerVisibility.routes ? (
+                  <Eye className="w-3 h-3" aria-hidden="true" />
+                ) : (
+                  <EyeOff className="w-3 h-3" aria-hidden="true" />
+                )}
+                <span>{layerVisibility.routes ? 'Hide route' : 'Show route'}</span>
+              </button>
+
+              {activeRoute.routeKind === 'disconnected' &&
+                activeRoute.historicalFallbackFeatures.length > 0 && (
+                  <button
+                    type="button"
+                    aria-pressed={showHistoricalRoute}
+                    onClick={onToggleHistoricalRoute}
+                    title="Show or hide historical normal baseline route (blocked under current hazard)"
+                    className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm border font-label text-[11px] ${
+                      showHistoricalRoute
+                        ? 'border-[#5B7B8C]/45 bg-[#EDF4F7] text-[#285068]'
+                        : 'border-light-outline-variant text-light-on-surface-variant hover:border-light-primary'
+                    }`}
+                  >
+                    <Route className="w-3 h-3" aria-hidden="true" />
+                    <span>Baseline ref (blocked)</span>
+                  </button>
+                )}
+
+              <button
+                type="button"
+                disabled={
+                  !layerVisibility.routes ||
+                  (activeRoute.features.length === 0 &&
+                    (!showHistoricalRoute ||
+                      activeRoute.historicalFallbackFeatures.length === 0))
+                }
+                onClick={onFitRoute}
+                title="Zoom to fit selected route"
+                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm border border-light-outline-variant text-light-on-surface-variant hover:text-light-primary hover:border-light-primary font-label text-[11px] disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                <Navigation className="w-3 h-3" aria-hidden="true" />
+                <span>Fit route</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onSelectAsset(null)}
+                title="Clear selection (Escape)"
+                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm border border-light-outline-variant text-light-on-surface-variant hover:text-[#9B2C2C] hover:border-[#C13F3F]/40 font-label text-[11px]"
+              >
+                <X className="w-3 h-3" aria-hidden="true" />
+                <span>Clear</span>
+              </button>
+            </div>
+          )}
+
           <div
-            className={`md:hidden px-2.5 py-1 rounded-sm border font-label text-label-sm ${
+            className={`sm:hidden px-2.5 py-1 rounded-sm border font-label text-label-sm ${
               provenanceMode === 'synthetic_demo'
                 ? 'border-[#B7791F]/40 bg-[#FEF7EC] text-[#8A5A12]'
                 : 'border-[#176B56]/35 bg-[#E3F5EF] text-[#103D35]'
@@ -2362,7 +2807,7 @@ export function TwinMap({
           <div
             role="group"
             aria-label="Map layer visibility"
-            className="w-52 bg-light-surface-bright border border-light-outline-variant rounded-sm p-2 flex flex-col gap-1"
+            className="pointer-events-auto w-52 bg-light-surface-bright border border-light-outline-variant rounded-sm p-2 flex flex-col gap-1"
           >
             {layerToggles.map((layer) => {
               const unavailable =

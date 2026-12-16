@@ -181,6 +181,8 @@ interface WorkspaceState {
   selectedAsset: SelectedAssetRef | null
   inspectorOpen: boolean
   mapExtentRequest: { mode: 'core' | 'full'; nonce: number }
+  routeFitNonce: number
+  showHistoricalRoute: boolean
 
   loadDataset: (mode?: DataMode) => Promise<void>
   setDataMode: (mode: DataMode) => Promise<void>
@@ -190,9 +192,11 @@ interface WorkspaceState {
   setAccessThresholdMin: (value: number) => void
   setBudgetInr: (value: number) => void
   toggleLayer: (layer: keyof LayerVisibility) => void
+  setShowHistoricalRoute: (show: boolean) => void
   selectAsset: (asset: SelectedAssetRef | null) => void
   setInspectorOpen: (open: boolean) => void
   requestMapReset: (mode?: 'core' | 'full') => void
+  requestRouteFit: () => void
 }
 
 export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
@@ -218,6 +222,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
     greenery: true,
     water: true,
     roads: true,
+    routes: true,
     labels: true,
     infrastructure: true,
     utilities: true,
@@ -225,6 +230,8 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
   selectedAsset: null,
   inspectorOpen: false,
   mapExtentRequest: { mode: 'core', nonce: 0 },
+  routeFitNonce: 0,
+  showHistoricalRoute: true,
 
   loadDataset: async (requestedMode) => {
     const mode = requestedMode ?? get().dataMode
@@ -338,6 +345,8 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
       },
     })),
 
+  setShowHistoricalRoute: (showHistoricalRoute) => set({ showHistoricalRoute }),
+
   selectAsset: (selectedAsset) =>
     set((state) => ({
       selectedAsset,
@@ -352,5 +361,10 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
         mode,
         nonce: state.mapExtentRequest.nonce + 1,
       },
+    })),
+
+  requestRouteFit: () =>
+    set((state) => ({
+      routeFitNonce: state.routeFitNonce + 1,
     })),
 }))
