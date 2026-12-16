@@ -1,0 +1,17 @@
+{
+  "focus": "======================== 9 passed, 2 warnings in 19.11s ========================",
+  "suite": "233 passed, 2 warnings in 36.04s",
+  "build": "\u2713 built in 609ms",
+  "pip_check": "No broken requirements found.",
+  "npm_ci": "289 packages",
+  "lint": "passed",
+  "frontend_test_script": null,
+  "chromium": "158.0.8127.0",
+  "browser_pass": 13,
+  "p0_pass": 3,
+  "production_bundle": true,
+  "network_policy": "Loopback only for browser HTTP(S)",
+  "budget_replays": 24,
+  "pdf_text_checks": 8,
+  "tested": "35f2f2ceba6b1fc6c4b8bb041ad76fa66a424100"
+}

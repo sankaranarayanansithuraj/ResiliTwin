@@ -1,0 +1,98 @@
+[
+  {
+    "budget_inr": 0,
+    "total_cost_inr": 0,
+    "selected_interventions": [],
+    "accessibility_percent": 66.66666666666667,
+    "closed_road_count": 268,
+    "no_action": 66.66666666666667,
+    "greedy_comparison": 66.66666666666667,
+    "exact": 66.66666666666667
+  },
+  {
+    "budget_inr": 500000,
+    "total_cost_inr": 0,
+    "selected_interventions": [],
+    "accessibility_percent": 66.66666666666667,
+    "closed_road_count": 268,
+    "no_action": 66.66666666666667,
+    "greedy_comparison": 66.66666666666667,
+    "exact": 66.66666666666667
+  },
+  {
+    "budget_inr": 1000000,
+    "total_cost_inr": 1000000,
+    "selected_interventions": [
+      "pump-0-backup"
+    ],
+    "accessibility_percent": 80.0,
+    "closed_road_count": 164,
+    "no_action": 66.66666666666667,
+    "greedy_comparison": 80.0,
+    "exact": 80.0
+  },
+  {
+    "budget_inr": 1500000,
+    "total_cost_inr": 1000000,
+    "selected_interventions": [
+      "pump-0-backup"
+    ],
+    "accessibility_percent": 80.0,
+    "closed_road_count": 164,
+    "no_action": 66.66666666666667,
+    "greedy_comparison": 80.0,
+    "exact": 80.0
+  },
+  {
+    "budget_inr": 2000000,
+    "total_cost_inr": 1000000,
+    "selected_interventions": [
+      "pump-0-backup"
+    ],
+    "accessibility_percent": 80.0,
+    "closed_road_count": 164,
+    "no_action": 66.66666666666667,
+    "greedy_comparison": 80.0,
+    "exact": 80.0
+  },
+  {
+    "budget_inr": 2500000,
+    "total_cost_inr": 2500000,
+    "selected_interventions": [
+      "pump-1-backup",
+      "pump-1-protection"
+    ],
+    "accessibility_percent": 86.66666666666667,
+    "closed_road_count": 174,
+    "no_action": 66.66666666666667,
+    "greedy_comparison": 80.0,
+    "exact": 86.66666666666667
+  },
+  {
+    "budget_inr": 3000000,
+    "total_cost_inr": 2500000,
+    "selected_interventions": [
+      "pump-1-backup",
+      "pump-1-protection"
+    ],
+    "accessibility_percent": 86.66666666666667,
+    "closed_road_count": 174,
+    "no_action": 66.66666666666667,
+    "greedy_comparison": 80.0,
+    "exact": 86.66666666666667
+  },
+  {
+    "budget_inr": 3500000,
+    "total_cost_inr": 3500000,
+    "selected_interventions": [
+      "pump-0-backup",
+      "pump-1-backup",
+      "pump-1-protection"
+    ],
+    "accessibility_percent": 100.0,
+    "closed_road_count": 70,
+    "no_action": 66.66666666666667,
+    "greedy_comparison": 80.0,
+    "exact": 100.0
+  }
+]

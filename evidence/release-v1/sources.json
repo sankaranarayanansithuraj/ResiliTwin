@@ -1,0 +1,80 @@
+{
+  "tested": "35f2f2ceba6b1fc6c4b8bb041ad76fa66a424100",
+  "tree": "4c59e36c5678a26917b8667fce7b201b1373eb59",
+  "parents": [
+    "5bde148dc9e3551d46c879e1a4b76a6aabbf7ada",
+    "8f6225eca2a6861c620f34947af55f9fe0bf144e",
+    "82d359b4af61480a24843a94e0e3f076028ecb64",
+    "a91cee726c58fce6fa13d9c05c49e827bfd92f41"
+  ],
+  "ancestors": [
+    "c4aba1f15e6768294ea6f2f16ee83f94008793ce",
+    "45325fd97c661fa3523572197ea54910e0ff740b",
+    "5bde148dc9e3551d46c879e1a4b76a6aabbf7ada",
+    "8f6225eca2a6861c620f34947af55f9fe0bf144e",
+    "82d359b4af61480a24843a94e0e3f076028ecb64",
+    "a91cee726c58fce6fa13d9c05c49e827bfd92f41"
+  ],
+  "additional_evidence_only_excluded": "2ee5bd296345a8fc86e156328c5328516ac365b5",
+  "contributions": {
+    "8f6225e": [
+      "backend/bellandur.py",
+      "backend/main.py",
+      "docs/backend-cache-stabilization.md",
+      "docs/offline.md",
+      "evidence/cache-stabilization/benchmark.json",
+      "evidence/cache-stabilization/verification.json",
+      "tests/test_cache_correctness.py"
+    ],
+    "82d359b": [
+      "data/raw/flood_history/observations/events.csv",
+      "data/raw/flood_history/observations/reviewed_road_labels.csv",
+      "docs/bellandur-site.md",
+      "docs/flood-validation-v2.md",
+      "docs/historical-flood-calibration.md",
+      "docs/multifactor-screen.md",
+      "evidence/bellandur/additional_leads.csv",
+      "scripts/calibrate_flood.py",
+      "scripts/check_bellandur_site.py",
+      "scripts/flood_validation.py",
+      "scripts/history_map.html",
+      "scripts/match_flood_roads.py",
+      "scripts/review_history.py",
+      "scripts/screen_multifactor.py",
+      "tests/test_bellandur_site.py",
+      "tests/test_evidence_sync.py",
+      "tests/test_flood_calibration.py",
+      "tests/test_flood_validation.py",
+      "tests/test_match_flood_roads.py",
+      "tests/test_review_history.py",
+      "tests/test_screen_multifactor.py"
+    ],
+    "a91cee7": [
+      "docs/demo.md",
+      "frontend/src/components/workspace/AssetInspector.tsx",
+      "frontend/src/components/workspace/CascadeExplorer.tsx",
+      "frontend/src/components/workspace/MetricsBar.tsx",
+      "frontend/src/components/workspace/PortfolioComparison.tsx",
+      "frontend/src/components/workspace/ScenarioControls.tsx",
+      "frontend/src/components/workspace/SensitivityPanel.tsx",
+      "frontend/src/components/workspace/TwinMap.tsx",
+      "frontend/src/components/workspace/WorkspaceHeader.tsx",
+      "frontend/src/pages/Workspace.tsx",
+      "frontend/src/services/api.ts",
+      "frontend/src/services/apiNormalization.ts",
+      "frontend/src/services/routes.ts",
+      "frontend/src/services/sensitivityData.ts",
+      "frontend/src/store/workspaceStore.ts",
+      "frontend/src/types/contracts.ts",
+      "frontend/src/utils/cascadeLookup.ts",
+      "frontend/src/utils/portfolioAnalysis.ts",
+      "frontend/vite.config.ts"
+    ]
+  },
+  "sha256": {
+    "data/processed/sensitivity.json": "9912d6c2b2d71d6fc67e2b3d074028c97f7dc4a78327dd7d92d3d091a10bba2a",
+    "data/processed/network.json": "f324698ab5587ce3663ae565673dcf843aa7b4f861944be135142dc807a619a6",
+    "data/processed/emergency-sites.json": "a5bd9ee87afe4e0b3e755aa77eeab42a61772ed2b8d81d035a2e14bc8923ea45",
+    "data/processed/bellandur.json": "b620dec1dff983bf8616f5a1c816147ca3f8740989462ba7083d4d8303a43aaa"
+  }
+}

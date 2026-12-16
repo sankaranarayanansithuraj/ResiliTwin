@@ -1,0 +1,214 @@
+{
+  "base_url": "http://127.0.0.1:8010",
+  "combined_head": "35f2f2ceba6b1fc6c4b8bb041ad76fa66a424100",
+  "combined_tree": "4c59e36c5678a26917b8667fce7b201b1373eb59",
+  "frontend_checkpoint": "a91cee726c58fce6fa13d9c05c49e827bfd92f41",
+  "cases": {
+    "bellandur_normal": {
+      "passed": true,
+      "emergency_destinations": 2,
+      "footer_text": "Baseline Access\n100.0%\nZones (Timely / Delayed / Disconnected)\n15 / 0 / 0\nMedian Reachable\n4.34 min\nFailures (Direct / Cascade)\n0 / 0\nUncertainty: mixed\nModel: stress-v1\nMapped geography \u00b7 Simulated hazards"
+    },
+    "healthcare_reference_26": {
+      "passed": true,
+      "count": 26
+    },
+    "bellandur_compound_25L": {
+      "passed": true,
+      "before": 66.66666666666667,
+      "after": 86.66666666666667,
+      "improvement_pp": 20.0,
+      "selected": [
+        "pump-1-backup",
+        "pump-1-protection"
+      ],
+      "total_cost_inr": 2500000,
+      "remaining_budget_inr": 0,
+      "replay_accessibility": 86.66666666666667
+    },
+    "report_json_and_pdf": {
+      "passed": true,
+      "json_file": "Bellandur-report.json",
+      "pdf_file": "Bellandur-report.pdf",
+      "pdf_bytes": 2656
+    },
+    "budget_comparison": {
+      "passed": true
+    },
+    "advanced_cascade_explorer": {
+      "passed": true,
+      "full_sequence": true,
+      "focused_chain": true,
+      "inspector_synchronized": true,
+      "chain_controls_present": 11
+    },
+    "three_way_portfolio_comparison": {
+      "passed": true,
+      "bellandur_25L_verified": true,
+      "bellandur_35L_verified": true
+    },
+    "bellandur_compound_35L": {
+      "passed": true,
+      "before": 66.66666666666667,
+      "after": 100.0,
+      "improvement_pp": 33.33333333333333,
+      "selected": [
+        "pump-0-backup",
+        "pump-1-backup",
+        "pump-1-protection"
+      ],
+      "total_cost_inr": 3500000,
+      "remaining_budget_inr": 0,
+      "evaluated_portfolios": 32,
+      "timely_zones": 15,
+      "delayed_zones": 0,
+      "disconnected_zones": 0,
+      "replay_accessibility": 100.0
+    },
+    "http_503_and_no_stale_plan": {
+      "passed": true,
+      "checks": {
+        "simulate_detail_503": {
+          "passed": true,
+          "alert_text": "HTTP 503 - Bellandur inputs locked during validation. Restore files and restart the backend.",
+          "download_triggered": false
+        },
+        "optimize_proxy_503": {
+          "passed": true,
+          "alert_text": "HTTP 503 - Retry the request. If Bellandur inputs changed or are unavailable, restore validated files and restart the backend.",
+          "download_triggered": false
+        },
+        "budgets_plain_503": {
+          "passed": true,
+          "alert_text": "HTTP 503 - Service temporarily unavailable - Retry the request. If Bellandur inputs changed or are unavailable, restore validated files and restart the backend.",
+          "download_triggered": false
+        },
+        "report_json_503": {
+          "passed": true,
+          "alert_text": "HTTP 503 - Dataset version mismatch - Retry the request. If Bellandur inputs changed or are unavailable, restore validated files and restart the backend.",
+          "download_triggered": false
+        },
+        "report_pdf_503": {
+          "passed": true,
+          "alert_text": "HTTP 503 - Upstream gateway timeout - Retry the request. If Bellandur inputs changed or are unavailable, restore validated files and restart the backend.",
+          "download_triggered": false
+        }
+      }
+    },
+    "sensitivity_9_configs": {
+      "passed": true,
+      "count": 9
+    },
+    "synthetic_compound": {
+      "passed": true,
+      "before": 33.333333333333336,
+      "after": 100.0,
+      "selected": [
+        "backup",
+        "pump_upgrade"
+      ],
+      "route": "AJ \u2192 JH"
+    },
+    "backend_stop_restart_recovery": {
+      "passed": true,
+      "stopped_alert_text": "Failed to fetch"
+    },
+    "responsive_overflow_px": {
+      "1366x768": 0,
+      "1920x1080": 0,
+      "390x844": 0
+    }
+  },
+  "release_corrections": {
+    "stale_recommendations": {
+      "passed": true,
+      "old_plan_invalidated_on_budget_edit": true,
+      "pending_25L_blocked_after_midflight_edit_to_35L": true,
+      "fresh_35L_optimized_accessibility": 100.0
+    },
+    "asynchronous_recovery": {
+      "passed": true,
+      "superseded_aborted_slow_did_not_overwrite_newer": true,
+      "footer_after_race": "Baseline Access\n100.0%\nZones (Timely / Delayed / Disconnected)\n15 / 0 / 0\nMedian Reachable\n4.34 min\nFailures (Direct / Cascade)\n0 / 0\nUncertainty: mixed\nModel: stress-v1\nMapped geography \u00b7 Simulated hazards",
+      "controls_recovered_unlocked": true,
+      "failed_503_recovered_on_retry": true
+    },
+    "http_503_and_restart_recovery": {
+      "simulated_503": {
+        "simulate_detail_503": {
+          "passed": true,
+          "alert_text": "HTTP 503 - Bellandur inputs locked during validation. Restore files and restart the backend.",
+          "download_triggered": false
+        },
+        "optimize_proxy_503": {
+          "passed": true,
+          "alert_text": "HTTP 503 - Retry the request. If Bellandur inputs changed or are unavailable, restore validated files and restart the backend.",
+          "download_triggered": false
+        },
+        "budgets_plain_503": {
+          "passed": true,
+          "alert_text": "HTTP 503 - Service temporarily unavailable - Retry the request. If Bellandur inputs changed or are unavailable, restore validated files and restart the backend.",
+          "download_triggered": false
+        },
+        "report_json_503": {
+          "passed": true,
+          "alert_text": "HTTP 503 - Dataset version mismatch - Retry the request. If Bellandur inputs changed or are unavailable, restore validated files and restart the backend.",
+          "download_triggered": false
+        },
+        "report_pdf_503": {
+          "passed": true,
+          "alert_text": "HTTP 503 - Upstream gateway timeout - Retry the request. If Bellandur inputs changed or are unavailable, restore validated files and restart the backend.",
+          "download_triggered": false
+        }
+      },
+      "real_backend_stop_restart": {
+        "passed": true,
+        "stopped_alert_text": "Failed to fetch"
+      }
+    }
+  },
+  "mode_isolation": {
+    "passed": true,
+    "offline_to_synthetic_to_live_clean": true,
+    "cascade_playback_reset_on_switch": true,
+    "inspector_reset_on_switch": true,
+    "no_synthetic_leak_into_live": true
+  },
+  "regression_surface": {
+    "landing_page": true,
+    "basemap_and_layers": true,
+    "route_highlighting_and_before_after": true,
+    "console_error_count": 0,
+    "page_error_count": 0,
+    "unexpected_http_error_count": 0
+  },
+  "offline_readiness": {
+    "external_requests_blocked": [],
+    "local_production_bundle_offline_verified": true
+  },
+  "console_errors": [],
+  "page_errors": [],
+  "unexpected_http_errors": [],
+  "screenshots": [
+    "00-landing-page.png",
+    "01-bellandur-normal-1366x768.png",
+    "02-bellandur-compound-25L.png",
+    "03-portfolio-comparison-25L.png",
+    "04-budget-comparison.png",
+    "05-cascade-explorer-full.png",
+    "06-cascade-focused-chain.png",
+    "07-correction-a-stale-invalidated.png",
+    "08-bellandur-compound-35L.png",
+    "09-portfolio-comparison-35L.png",
+    "10-http-503-error-guidance.png",
+    "11-sensitivity-dialog-9-cases.png",
+    "12-offline-fixtures-mode.png",
+    "13-synthetic-compound-before.png",
+    "14-synthetic-portfolio-comparison.png",
+    "15-synthetic-compound-applied.png",
+    "16-real-backend-stopped-error.png",
+    "17-real-backend-restarted-recovered.png",
+    "18-bellandur-1920x1080.png",
+    "19-bellandur-390x844.png"
+  ]
+}
