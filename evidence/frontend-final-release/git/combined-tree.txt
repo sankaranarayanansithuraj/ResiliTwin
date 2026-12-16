@@ -1,0 +1,7 @@
+﻿Combined Isolated Checkout: C:\Users\NANDU\OneDrive\Desktop\ResiliTwin-Acceptance
+Reconstruction Method: Detached HEAD at origin/feat/gis-final (a91cee7) + octopus merge of 8f6225e and 82d359b
+Combined HEAD: 4c9d06bb2ccb6baddabdf1810634448d7d2d657b
+Combined PARENTS: a91cee726c58fce6fa13d9c05c49e827bfd92f41 8f6225eca2a6861c620f34947af55f9fe0bf144e 82d359b4af61480a24843a94e0e3f076028ecb64
+Combined TREE: 4c59e36c5678a26917b8667fce7b201b1373eb59
+Conflicts: 0
+Working Tree Status: 

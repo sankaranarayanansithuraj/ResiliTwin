@@ -1,0 +1,108 @@
+[
+  {
+    "config": "5/0.4",
+    "minutes": 5,
+    "protection": 0.4,
+    "expected_best": 33.333333333333336,
+    "displayed_match": true,
+    "selected": [
+      "pump-2-backup",
+      "pump-2-protection"
+    ],
+    "status": "PASS"
+  },
+  {
+    "config": "5/0.5",
+    "minutes": 5,
+    "protection": 0.5,
+    "expected_best": 33.333333333333336,
+    "displayed_match": true,
+    "selected": [
+      "pump-2-backup",
+      "pump-2-protection"
+    ],
+    "status": "PASS"
+  },
+  {
+    "config": "5/0.6",
+    "minutes": 5,
+    "protection": 0.6,
+    "expected_best": 33.333333333333336,
+    "displayed_match": true,
+    "selected": [
+      "pump-2-backup",
+      "pump-2-protection"
+    ],
+    "status": "PASS"
+  },
+  {
+    "config": "10/0.4",
+    "minutes": 10,
+    "protection": 0.4,
+    "expected_best": 73.33333333333333,
+    "displayed_match": true,
+    "selected": [
+      "pump-0-backup"
+    ],
+    "status": "PASS"
+  },
+  {
+    "config": "10/0.5",
+    "minutes": 10,
+    "protection": 0.5,
+    "expected_best": 80.0,
+    "displayed_match": true,
+    "selected": [
+      "pump-1-backup",
+      "pump-1-protection"
+    ],
+    "status": "PASS"
+  },
+  {
+    "config": "10/0.6",
+    "minutes": 10,
+    "protection": 0.6,
+    "expected_best": 80.0,
+    "displayed_match": true,
+    "selected": [
+      "pump-1-backup",
+      "pump-1-protection"
+    ],
+    "status": "PASS"
+  },
+  {
+    "config": "15/0.4",
+    "minutes": 15,
+    "protection": 0.4,
+    "expected_best": 80.0,
+    "displayed_match": true,
+    "selected": [
+      "pump-0-backup"
+    ],
+    "status": "PASS"
+  },
+  {
+    "config": "15/0.5",
+    "minutes": 15,
+    "protection": 0.5,
+    "expected_best": 86.66666666666667,
+    "displayed_match": true,
+    "selected": [
+      "pump-1-backup",
+      "pump-1-protection"
+    ],
+    "status": "PASS"
+  },
+  {
+    "config": "15/0.6",
+    "minutes": 15,
+    "protection": 0.6,
+    "expected_best": 86.66666666666667,
+    "displayed_match": true,
+    "selected": [
+      "pump-1-backup",
+      "pump-1-protection"
+    ],
+    "status": "PASS"
+  }
+]

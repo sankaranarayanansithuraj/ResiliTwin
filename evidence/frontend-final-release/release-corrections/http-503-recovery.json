@@ -1,0 +1,33 @@
+{
+  "simulated_503": {
+    "simulate_detail_503": {
+      "passed": true,
+      "alert_text": "HTTP 503 - Bellandur inputs locked during validation. Restore files and restart the backend.",
+      "download_triggered": false
+    },
+    "optimize_proxy_503": {
+      "passed": true,
+      "alert_text": "HTTP 503 - Retry the request. If Bellandur inputs changed or are unavailable, restore validated files and restart the backend.",
+      "download_triggered": false
+    },
+    "budgets_plain_503": {
+      "passed": true,
+      "alert_text": "HTTP 503 - Service temporarily unavailable - Retry the request. If Bellandur inputs changed or are unavailable, restore validated files and restart the backend.",
+      "download_triggered": false
+    },
+    "report_json_503": {
+      "passed": true,
+      "alert_text": "HTTP 503 - Dataset version mismatch - Retry the request. If Bellandur inputs changed or are unavailable, restore validated files and restart the backend.",
+      "download_triggered": false
+    },
+    "report_pdf_503": {
+      "passed": true,
+      "alert_text": "HTTP 503 - Upstream gateway timeout - Retry the request. If Bellandur inputs changed or are unavailable, restore validated files and restart the backend.",
+      "download_triggered": false
+    }
+  },
+  "real_backend_stop_restart": {
+    "passed": true,
+    "stopped_alert_text": "Failed to fetch"
+  }
+}

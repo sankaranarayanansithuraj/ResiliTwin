@@ -1,0 +1,10 @@
+{
+  "flood_severity": 1.0,
+  "storm_severity": 1.0,
+  "access_threshold_min": 15.0,
+  "selected_ids": [
+    "pump-0-backup",
+    "pump-1-backup",
+    "pump-1-protection"
+  ]
+}
