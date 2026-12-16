@@ -1,0 +1,5 @@
+# Bellandur demo
+
+With Python 3.12 in .venv, run .\.venv\Scripts\python.exe -m pip install -r requirements.txt from the root. Once the GIS frontend is integrated, run npm ci and npm run build inside frontend with its lockfile. Bundle the map styles, fonts and other assets locally. Return to the root and run .\Start-ResiliTwin.ps1. Open http://127.0.0.1:8000 and test with Wi-Fi disabled. The launcher checks for a built dashboard before starting. For API-only operation run .\.venv\Scripts\python.exe -m uvicorn backend.main:app.
+
+POST /api/bellandur/report.pdf takes the report JSON request and returns application/pdf. Use response.blob() to download. POST /api/bellandur/budgets accepts flood_severity, storm_severity, access_threshold_min and budgets_inr (1–32 whole nonnegative INR amounts). Use points in ascending unique budget order for charts. Each point contains budget_inr, total_cost_inr, accessibility_percent, selected_interventions and closed_road_count. Preserve warnings. Repeated report and optimization requests share an in-process cache of three recent inputs. Restart after replacing model or map files.

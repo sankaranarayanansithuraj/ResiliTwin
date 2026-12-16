@@ -1,4 +1,8 @@
 import json
+from functools import lru_cache
+from fastapi import Response
+from .export import decision_pdf
+from .engine.optimize import evaluate_portfolios, best_ids
 from pathlib import Path
 from copy import deepcopy
 from typing import Literal
@@ -109,6 +113,12 @@ def bellandur():
     path = ROOT.parent / "data/processed/bellandur.json"
     if not path.exists():
         raise HTTPException(404, "Run python scripts/prepare_data.py first.")
+    stat = path.stat()
+    return read_map(path, stat.st_mtime_ns, stat.st_size)
+
+
+@lru_cache(maxsize=1)
+def read_map(path, modified, size):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
@@ -135,8 +145,21 @@ class CityOptimization(CityScenario):
 
 @app.get("/api/bellandur/network")
 def city_network():
-    data = city_model.prepare(bellandur())
+    source = bellandur()
+    return prepared_network(source["dataset_version"], bellandur)
+
+
+@lru_cache(maxsize=1)
+def prepared_network(version, loader):
+    data = city_model.prepare(loader())
     return {**data, "warnings": [city_model.WARNING]}
+
+
+@lru_cache(maxsize=3)
+def cached_optimization(version, flood, storm, threshold, budget, loader):
+    scenario = dict(scenario_id="bellandur-custom", flood_severity=flood,
+                    storm_severity=storm, access_threshold_min=threshold)
+    return run_optimization(loader(), scenario, budget)
 
 
 def city_run(request):
@@ -145,7 +168,9 @@ def city_run(request):
     scenario["scenario_id"] = "bellandur-custom"
     try:
         if isinstance(request, CityOptimization):
-            result = run_optimization(data, scenario, request.budget_inr)
+            result = cached_optimization(data["dataset_version"], request.flood_severity,
+                                         request.storm_severity, request.access_threshold_min,
+                                         request.budget_inr, city_network)
         else:
             result = run_simulation(data, scenario, request.selected_ids)
     except ValueError as exc:
@@ -183,6 +208,36 @@ def city_report(request: CityOptimization):
             "closed_road_count": len(portfolio["simulation"]["closed_road_ids"]),
         }
     return report
+
+
+@app.post("/api/bellandur/report.pdf", response_class=Response,
+          responses={200: {"content": {"application/pdf": {}}}})
+def download_report(request: CityOptimization):
+    return Response(decision_pdf(city_report(request)), media_type="application/pdf",
+                    headers={"Content-Disposition": 'attachment; filename="Bellandur-report.pdf"'})
+
+
+class BudgetComparison(CityScenario):
+    budgets_inr: list[int] = Field(min_length=1, max_length=32)
+
+
+@app.post("/api/bellandur/budgets")
+def compare_budgets(request: BudgetComparison):
+    budgets = sorted(set(request.budgets_inr))
+    if budgets[0] < 0:
+        raise HTTPException(422, "Budgets must be nonnegative")
+    data = city_network()
+    scenario = request.model_dump(exclude={"budgets_inr"})
+    scenario["scenario_id"] = "bellandur-custom"
+    evaluated = evaluate_portfolios(data, scenario, budgets[-1])
+    points = []
+    for budget in budgets:
+        ids = best_ids(evaluated, budget)
+        access, cost, result = evaluated[ids]
+        points.append(dict(budget_inr=budget, total_cost_inr=cost, selected_interventions=list(ids),
+                           accessibility_percent=access, closed_road_count=len(result["closed_road_ids"])))
+    return dict(points=points, dataset_version=data["dataset_version"], model_version="stress-v1",
+                input_snapshot=request.model_dump(), warnings=data["warnings"])
 
 
 dist = ROOT.parent / "frontend/dist"

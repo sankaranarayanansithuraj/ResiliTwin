@@ -3,7 +3,7 @@ from itertools import combinations
 from .simulation import simulate
 
 
-def optimize(dataset, scenario, budget_inr, candidate_ids=None):
+def evaluate_portfolios(dataset, scenario, budget_inr, candidate_ids=None):
     if type(budget_inr) is not int or budget_inr < 0:
         raise ValueError("Budget must be a nonnegative whole INR amount")
     catalog = {item["id"]: item for item in dataset["interventions"]}
@@ -27,7 +27,18 @@ def optimize(dataset, scenario, budget_inr, candidate_ids=None):
             access = result["summary"]["accessibility_percent"]
             evaluated[ids] = (access, cost, result)
 
-    exact = min(evaluated, key=lambda ids: (-evaluated[ids][0], evaluated[ids][1], ids))
+    return evaluated
+
+
+def best_ids(evaluated, budget):
+    feasible = (ids for ids, entry in evaluated.items() if entry[1] <= budget)
+    return min(feasible, key=lambda ids: (-evaluated[ids][0], evaluated[ids][1], ids))
+
+
+def optimize(dataset, scenario, budget_inr, candidate_ids=None):
+    evaluated = evaluate_portfolios(dataset, scenario, budget_inr, candidate_ids)
+    candidates = sorted({item for ids in evaluated for item in ids})
+    exact = best_ids(evaluated, budget_inr)
     greedy = ()
     while True:
         choices = []
