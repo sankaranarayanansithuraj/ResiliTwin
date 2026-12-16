@@ -278,7 +278,7 @@ export function Workspace({ onBackToLanding }: WorkspaceProps) {
   }, [])
 
   async function execute(
-    action: 'budgets' | 'simulate' | 'optimize' | 'report.pdf',
+    action: 'budgets' | 'simulate' | 'optimize' | 'report.pdf' | 'report',
   ) {
     return withRequest(async (signal) => {
       if (dataMode === 'synthetic') {
@@ -380,7 +380,7 @@ export function Workspace({ onBackToLanding }: WorkspaceProps) {
         chart.current.showModal()
         return
       }
-      if (action === 'report.pdf') {
+      if (action === 'report.pdf' || action === 'report') {
         const response = await fetch(path, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -388,11 +388,13 @@ export function Workspace({ onBackToLanding }: WorkspaceProps) {
           signal,
         })
         if (!response.ok) throw await parseApiError(response, path)
-        const blob = await response.blob()
+        const blob = action === 'report'
+          ? new Blob([JSON.stringify(await response.json(), null, 2)], { type: 'application/json' })
+          : await response.blob()
         if (signal.aborted) return
         const link = document.createElement('a')
         link.href = URL.createObjectURL(blob)
-        link.download = 'Bellandur-report.pdf'
+        link.download = action === 'report' ? 'Bellandur-report.json' : 'Bellandur-report.pdf'
         link.click()
         setTimeout(() => URL.revokeObjectURL(link.href), 10000)
         return
@@ -900,6 +902,10 @@ export function Workspace({ onBackToLanding }: WorkspaceProps) {
                           className="underline text-light-on-surface-variant hover:text-light-primary"
                         >
                           Download PDF
+                        </button>
+                        <button type='button' disabled={busy} onClick={() => execute('report')}
+                          className='underline text-light-on-surface-variant hover:text-light-primary'>
+                          Download JSON
                         </button>
                       </div>
                       <button
