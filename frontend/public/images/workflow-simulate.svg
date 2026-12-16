@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" fill="none">
+  <rect width="960" height="540" fill="#FCFDFA"/>
+  <defs>
+    <pattern id="sim-hatch" width="8" height="8" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#103D35" stroke-width="1" stroke-opacity="0.28"/>
+    </pattern>
+  </defs>
+
+  <!-- Subtle Grid -->
+  <path d="M0 135 H960 M0 270 H960 M0 405 H960 M240 0 V540 M480 0 V540 M720 0 V540" stroke="#E2E3E0" stroke-width="0.75"/>
+
+  <!-- Lake Edge (Bottom-Left) -->
+  <path d="M0 330 C95 315, 195 345, 275 395 C345 438, 395 495, 425 540 L0 540 Z" fill="#D5E6E0" stroke="#103D35" stroke-width="1.25" stroke-opacity="0.5"/>
+
+  <!-- Encroaching Floodwater Zone -->
+  <path d="M0 250 C125 235, 255 255, 360 305 C455 350, 520 420, 565 540 L425 540 C395 495, 345 438, 275 395 C195 345, 95 315, 0 330 Z" fill="#E3F5EF" stroke="#103D35" stroke-width="1.25" stroke-dasharray="5 3"/>
+  <path d="M0 250 C125 235, 255 255, 360 305 C455 350, 520 420, 565 540 L425 540 C395 495, 345 438, 275 395 C195 345, 95 315, 0 330 Z" fill="url(#sim-hatch)"/>
+
+  <!-- Topographic Contours -->
+  <path d="M80 120 C280 95, 490 155, 720 110 C820 90, 900 105, 960 95" stroke="#C5C7C4" stroke-width="1"/>
+  <path d="M120 175 C320 150, 530 215, 760 170 C850 152, 910 165, 960 155" stroke="#C5C7C4" stroke-width="1"/>
+
+  <!-- Neighbourhood Street Grid & Arterial Corridor -->
+  <g stroke="#C5C7C4" stroke-width="1.5">
+    <path d="M220 90 L315 470"/>
+    <path d="M460 70 L530 480"/>
+    <path d="M680 80 L750 470"/>
+    <path d="M160 190 L860 155"/>
+    <path d="M180 395 L880 360"/>
+  </g>
+  <!-- Primary Arterial + Bridge Approach -->
+  <path d="M60 305 L360 285 L620 265 L900 245" stroke="#103D35" stroke-width="3"/>
+
+  <!-- Building Footprints (Lower & Upper Blocks) -->
+  <g fill="#F0F1EE" stroke="#757875" stroke-width="0.9">
+    <rect x="265" y="210" width="44" height="26" rx="1"/>
+    <rect x="325" y="205" width="32" height="28" rx="1"/>
+    <rect x="375" y="320" width="48" height="26" rx="1" fill="#D5E6E0" stroke="#103D35"/>
+    <rect x="435" y="325" width="36" height="24" rx="1" fill="#D5E6E0" stroke="#103D35"/>
+    <rect x="555" y="195" width="52" height="28" rx="1"/>
+    <rect x="625" y="190" width="36" height="28" rx="1"/>
+    <rect x="575" y="305" width="48" height="28" rx="1"/>
+    <rect x="720" y="182" width="44" height="26" rx="1"/>
+    <rect x="740" y="295" width="50" height="28" rx="1"/>
+  </g>
+
+  <!-- Map Legend Tag -->
+  <rect x="24" y="24" width="218" height="26" rx="2" fill="#FCFDFA" stroke="#C5C7C4"/>
+  <text x="36" y="41" fill="#191C1B" font-family="Inter, sans-serif" font-size="11" font-weight="500">01 · Flood Inundation Extent</text>
+</svg>
