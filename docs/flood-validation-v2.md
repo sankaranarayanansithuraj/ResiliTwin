@@ -1,0 +1,17 @@
+# Bellandur historical validation and research replay
+
+From the project root at 80342b7 run python -m scripts.flood_validation. Use --output with a fresh directory for subsequent runs. The default data/processed/validation/history_v2 contains report.json and review.geojson. Open the latter in QGIS and inspect the event, source URL, road_id, matched ways and original geometry. Multiple reports can share one geometry. Historical context includes 5 September 2022 and 9 June 2025. The ramp lead is imported from match_flood_roads.py. The 88 report links are leads only.
+
+## Collect observations
+
+Use data/raw/flood_history/observations/events.csv for one storm ID per independent event, including any additional storms. Use the existing reviewed_road_labels.csv schema for manually verified observations. Avoid aliases for one storm. Assign entire events to train or holdout before examining outcomes. Sample beyond reported corridors and include directly observed dry roads in the same time window. Avoid choosing dry examples from high terrain or from an absence of reports.
+
+For each observation record event_id, split (train or holdout), dataset_version (04fd2b9c5d3f0093), road_id, label (flooded or dry), source_url and evidence. Quote evidence containing commas. Give observation time and timezone, exact location and direction, extent, image or record reference, reviewer and justification. Confirm the historical geometry and carriageway. Exclude ambiguous ramps, partial coverage, mixed conditions, time mismatches and traffic delays alone. Preserve unknowns outside the labels file. The program checks metadata, not the truth of a human judgement. It rejects exact context URLs, unregistered events, source reuse across splits and contradictory duplicate labels. Reverse geometries with matching nodes collapse per event. Spatial overlap across events is possible.
+
+## Interpretation
+
+Both splits need both classes. The 12 rules combine relative height below zero and proximity to any lake, drain or channel at 50/100/200 m with slope limits 2/3/5 degrees or unrestricted. Maximize training balanced accuracy, breaking ties by smaller radius then stricter slope. Selected is [radius_m, slope_deg], null slope means unrestricted. Holdout compares against the fixed 100 m lake-only rule. Metrics are pooled fractions per event and deduplicated road. Positive means flooded. Accuracy is correct / total, precision is TP / predicted wet, recall is TP / observed wet, specificity is TN / observed dry, F1 is 2TP / (2TP + FP + FN), balanced accuracy averages recall and specificity. Undefined ratios are null. Do not retune on the holdout. Two storms and small samples cannot demonstrate generalization.
+
+## Isolated scenario
+
+--research-replay requests an in-memory flood-only simulation at severity 1, storm 0 and threshold 15 minutes. It runs only with complete class coverage and holdout balanced accuracy above 0.5. This illustrative guard does not establish statistical significance or release readiness. Exposure is a binary stress assumption (flagged 1, other 0), never depth, probability or observed closure. Existing tolerance, pump protections and dependencies remain synthetic. The overlay hash identifies the scenario. No live model, map, cache, API, network file or original CSV is modified. A null simulation means no replay. Run python -m pytest -q -rs for regressions. The synthetic replay test does not supply real-world evidence.
