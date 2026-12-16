@@ -1,8 +1,14 @@
 import { ChevronDown, SlidersHorizontal } from 'lucide-react'
 import { useState } from 'react'
-import type { HazardFocus, Intervention } from '../../types/contracts'
+import type {
+  DataMode,
+  HazardFocus,
+  Intervention,
+  SyntheticScenarioPreset,
+} from '../../types/contracts'
 
 interface ScenarioControlsProps {
+  dataMode: DataMode
   hazardFocus: HazardFocus
   onHazardFocusChange: (focus: HazardFocus) => void
   floodSeverity: number
@@ -14,6 +20,10 @@ interface ScenarioControlsProps {
   budgetInr: number
   onBudgetInrChange: (value: number) => void
   interventions: Intervention[]
+  syntheticScenarios?: SyntheticScenarioPreset[]
+  selectedInterventionIds?: string[]
+  onToggleIntervention?: (id: string) => void
+  onClearInterventions?: () => void
   children: React.ReactNode
 }
 
@@ -44,7 +54,16 @@ function formatInr(amount: number): string {
   }).format(amount)
 }
 
+function formatScenarioLabel(scenarioId: string): string {
+  if (scenarioId === 'baseline') return 'Baseline'
+  if (scenarioId === 'flood') return 'Flood'
+  if (scenarioId === 'storm') return 'Storm'
+  if (scenarioId === 'compound') return 'Compound'
+  return scenarioId
+}
+
 export function ScenarioControls({
+  dataMode,
   hazardFocus,
   onHazardFocusChange,
   floodSeverity,
@@ -56,14 +75,45 @@ export function ScenarioControls({
   budgetInr,
   onBudgetInrChange,
   interventions,
+  syntheticScenarios = [],
+  selectedInterventionIds = [],
+  onToggleIntervention,
+  onClearInterventions,
   children,
 }: ScenarioControlsProps) {
   const floodDisabled = hazardFocus === 'storm'
   const stormDisabled = hazardFocus === 'flood'
   const [upgradesOpen, setUpgradesOpen] = useState(false)
+  const isSyntheticMode = dataMode === 'synthetic'
 
   const effectiveFlood = floodDisabled ? 0 : floodSeverity
   const effectiveStorm = stormDisabled ? 0 : stormSeverity
+
+  const activePresets =
+    isSyntheticMode && syntheticScenarios.length > 0
+      ? syntheticScenarios.map((p) => ({
+          label: formatScenarioLabel(p.scenario_id),
+          flood: p.flood_severity,
+          storm: p.storm_severity,
+          threshold: p.access_threshold_min,
+        }))
+      : SCENARIO_PRESETS.map((p) => ({
+          label: p.label,
+          flood: p.flood,
+          storm: p.storm,
+          threshold: undefined as number | undefined,
+        }))
+
+  const selectedCostInr = interventions
+    .filter((item) => selectedInterventionIds.includes(item.id))
+    .reduce((sum, item) => sum + item.cost_inr, 0)
+
+  const modeBadgeLabel =
+    dataMode === 'synthetic'
+      ? 'Synthetic Fixture'
+      : dataMode === 'fixture'
+        ? 'Offline Fixture'
+        : 'Bellandur'
 
   return (
     <aside
@@ -81,7 +131,7 @@ export function ScenarioControls({
           </h2>
         </div>
         <span className="font-label text-label-sm text-light-on-surface-variant">
-          Bellandur
+          {modeBadgeLabel}
         </span>
       </div>
 
@@ -92,7 +142,7 @@ export function ScenarioControls({
             Scenario Presets
           </span>
           <div className="grid grid-cols-2 gap-1.5">
-            {SCENARIO_PRESETS.map((preset) => {
+            {activePresets.map((preset) => {
               const active =
                 hazardFocus === 'combined' &&
                 Math.abs(effectiveFlood - preset.flood) < 0.01 &&
@@ -106,6 +156,9 @@ export function ScenarioControls({
                     onHazardFocusChange('combined')
                     onFloodSeverityChange(preset.flood)
                     onStormSeverityChange(preset.storm)
+                    if (preset.threshold !== undefined) {
+                      onAccessThresholdChange(preset.threshold)
+                    }
                   }}
                   className={`px-2 py-1.5 rounded-sm border font-label text-label-sm transition-colors duration-state-change ease-state-change ${
                     active
@@ -274,58 +327,139 @@ export function ScenarioControls({
           </div>
         </div>
 
-        {/* Collapsible Candidate Upgrades to keep actions visible on 1366x768 */}
-        <div className="pt-2 border-t border-light-outline-variant">
-          <button
-            type="button"
-            aria-expanded={upgradesOpen}
-            onClick={() => setUpgradesOpen((prev) => !prev)}
-            className="w-full flex items-center justify-between py-1 text-left text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change ease-state-change"
-          >
-            <span className="font-label text-label-sm uppercase tracking-wider">
-              Candidate Upgrades ({interventions.length})
-            </span>
-            <ChevronDown
-              className={`w-3.5 h-3.5 transition-transform duration-state-change ${
-                upgradesOpen ? 'rotate-180' : ''
-              }`}
-              aria-hidden="true"
-            />
-          </button>
-
-          {upgradesOpen && (
-            <div className="mt-2">
-              {interventions.length === 0 ? (
-                <p className="font-body text-body-sm text-light-on-surface-variant">
-                  No interventions loaded.
-                </p>
-              ) : (
-                <ul className="flex flex-col gap-1.5">
-                  {interventions.map((item) => (
-                    <li
-                      key={item.id}
-                      className="px-2.5 py-1.5 rounded-sm border border-light-outline-variant bg-light-surface flex flex-col gap-0.5"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-label text-label-sm text-light-on-surface truncate">
-                          {item.id}
-                        </span>
-                        <span className="font-label text-label-sm text-light-primary tabular-nums shrink-0">
-                          {formatInr(item.cost_inr)}
-                        </span>
-                      </div>
-                      <div className="font-body text-[12px] leading-4 text-light-on-surface-variant">
-                        {item.changes
-                          .map((c) => `${c.target_id}.${c.field} = ${String(c.value)}`)
-                          .join(', ')}
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              )}
+        {/* Interactive Intervention Selection in Synthetic Mode; Collapsible Candidate Upgrades otherwise */}
+        {isSyntheticMode ? (
+          <div className="pt-2 border-t border-light-outline-variant flex flex-col gap-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant">
+                Interventions ({interventions.length})
+              </span>
+              <div className="flex items-center gap-2">
+                {selectedInterventionIds.length > 0 && onClearInterventions && (
+                  <button
+                    type="button"
+                    onClick={onClearInterventions}
+                    className="font-label text-[11px] text-light-primary hover:underline"
+                  >
+                    Clear ({selectedInterventionIds.length})
+                  </button>
+                )}
+              </div>
             </div>
-          )}
-        </div>
+
+            {interventions.length === 0 ? (
+              <p className="font-body text-body-sm text-light-on-surface-variant">
+                No interventions loaded.
+              </p>
+            ) : (
+              <ul className="flex flex-col gap-1.5">
+                {interventions.map((item) => {
+                  const checked = selectedInterventionIds.includes(item.id)
+                  return (
+                    <li key={item.id}>
+                      <label
+                        className={`px-2.5 py-1.5 rounded-sm border flex flex-col gap-0.5 cursor-pointer transition-colors duration-state-change ease-state-change ${
+                          checked
+                            ? 'border-light-primary bg-light-secondary-container/70'
+                            : 'border-light-outline-variant bg-light-surface hover:border-light-primary'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-2 min-w-0">
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() => onToggleIntervention?.(item.id)}
+                              className="accent-[#103D35] shrink-0"
+                            />
+                            <span className="font-label text-label-sm text-light-on-surface truncate">
+                              {item.name ?? item.id}
+                            </span>
+                          </span>
+                          <span className="font-label text-label-sm text-light-primary tabular-nums shrink-0">
+                            {formatInr(item.cost_inr)}
+                          </span>
+                        </div>
+                        <div className="pl-5 font-body text-[11px] leading-4 text-light-on-surface-variant">
+                          <code>{item.id}</code> ·{' '}
+                          {item.changes
+                            .map((c) => `${c.target_id}.${c.field} = ${String(c.value)}`)
+                            .join(', ')}
+                        </div>
+                      </label>
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+
+            <div className="flex items-center justify-between font-label text-[11px] text-light-on-surface-variant tabular-nums">
+              <span>Selected cost</span>
+              <span
+                className={
+                  selectedCostInr > budgetInr
+                    ? 'text-[#9B2C2C] font-semibold'
+                    : 'text-light-primary font-semibold'
+                }
+              >
+                {formatInr(selectedCostInr)}
+                {selectedCostInr > budgetInr ? ' (over budget)' : ''}
+              </span>
+            </div>
+          </div>
+        ) : (
+          <div className="pt-2 border-t border-light-outline-variant">
+            <button
+              type="button"
+              aria-expanded={upgradesOpen}
+              onClick={() => setUpgradesOpen((prev) => !prev)}
+              className="w-full flex items-center justify-between py-1 text-left text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change ease-state-change"
+            >
+              <span className="font-label text-label-sm uppercase tracking-wider">
+                Candidate Upgrades ({interventions.length})
+              </span>
+              <ChevronDown
+                className={`w-3.5 h-3.5 transition-transform duration-state-change ${
+                  upgradesOpen ? 'rotate-180' : ''
+                }`}
+                aria-hidden="true"
+              />
+            </button>
+
+            {upgradesOpen && (
+              <div className="mt-2">
+                {interventions.length === 0 ? (
+                  <p className="font-body text-body-sm text-light-on-surface-variant">
+                    No interventions loaded.
+                  </p>
+                ) : (
+                  <ul className="flex flex-col gap-1.5">
+                    {interventions.map((item) => (
+                      <li
+                        key={item.id}
+                        className="px-2.5 py-1.5 rounded-sm border border-light-outline-variant bg-light-surface flex flex-col gap-0.5"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-label text-label-sm text-light-on-surface truncate">
+                            {item.id}
+                          </span>
+                          <span className="font-label text-label-sm text-light-primary tabular-nums shrink-0">
+                            {formatInr(item.cost_inr)}
+                          </span>
+                        </div>
+                        <div className="font-body text-[12px] leading-4 text-light-on-surface-variant">
+                          {item.changes
+                            .map((c) => `${c.target_id}.${c.field} = ${String(c.value)}`)
+                            .join(', ')}
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {children}

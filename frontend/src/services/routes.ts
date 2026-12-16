@@ -1,3 +1,4 @@
+import { isZoneTimelyInSimulation } from './apiNormalization'
 import type {
   GeoFeature,
   LineStringGeometry,
@@ -153,10 +154,12 @@ export function isNormalBaselineResult(
 ): boolean {
   if (!sim || beforeResult) return false
   const snap = sim.input_snapshot
+  const selectedCount =
+    sim.selected_interventions?.length ?? snap.selected_ids?.length ?? 0
   return (
     snap.flood_severity === 0 &&
     snap.storm_severity === 0 &&
-    (sim.selected_interventions?.length ?? 0) === 0
+    selectedCount === 0
   )
 }
 
@@ -208,10 +211,15 @@ export function reconstructZoneRoute(params: {
     }
   }
 
+  const beforeWasTimely = beforeResult
+    ? isZoneTimelyInSimulation(beforeResult, zoneId)
+    : null
   const isRestored = Boolean(
     beforeResult &&
       currentAccess.status === 'timely' &&
-      (beforeAccess ? beforeAccess.status !== 'timely' : !beforeResult.summary.timely_zones.includes(zoneId)),
+      (beforeAccess
+        ? beforeAccess.status !== 'timely'
+        : beforeWasTimely === false),
   )
 
   let routeKind: Exclude<RouteVisualKind, 'disconnected'>

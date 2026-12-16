@@ -1,9 +1,15 @@
+import {
+  normalizeNonNegativeFinite,
+  normalizeZoneCount,
+} from '../../services/apiNormalization'
 import type {
+  DataMode,
   DatasetProvenanceMode,
   SimulationResponse,
 } from '../../types/contracts'
 
 interface MetricsBarProps {
+  dataMode?: DataMode
   baselineData: SimulationResponse | null
   provenanceMode: DatasetProvenanceMode
   loading: boolean
@@ -18,7 +24,15 @@ function formatMedianMinutes(minutes: number | null): string {
     : `${minutes.toFixed(2)} min`
 }
 
+function formatAccessPercent(value: number, dataMode?: DataMode): string {
+  if (dataMode === 'synthetic') {
+    return Number.isInteger(value) ? `${value}%` : `${value.toFixed(2)}%`
+  }
+  return `${value.toFixed(1)}%`
+}
+
 export function MetricsBar({
+  dataMode,
   baselineData,
   provenanceMode,
   loading,
@@ -27,12 +41,40 @@ export function MetricsBar({
 }: MetricsBarProps) {
   const summary = baselineData?.summary
   const snap = baselineData?.input_snapshot
+  const accessPct = summary
+    ? normalizeNonNegativeFinite(summary.accessibility_percent, 100)
+    : null
+  const timelyCount = summary ? normalizeZoneCount(summary.timely_zones) : null
+  const delayedCount = summary ? normalizeZoneCount(summary.delayed_zones) : null
+  const disconnectedCount = summary
+    ? normalizeZoneCount(summary.disconnected_zones)
+    : null
+  const directCount = summary ? normalizeZoneCount(summary.direct_failures) : null
+  const cascadeCount = summary
+    ? normalizeZoneCount(summary.cascading_failures)
+    : null
 
   const accessLabel = isOptimizationResult
     ? 'Optimized Access'
     : snap && (snap.flood_severity > 0 || snap.storm_severity > 0)
       ? 'Scenario Access'
       : 'Baseline Access'
+
+  const loadingText =
+    dataMode === 'synthetic'
+      ? 'Loading synthetic simulation metrics…'
+      : dataMode === 'fixture'
+        ? 'Loading offline fixture metrics…'
+        : 'Loading Bellandur simulation metrics…'
+
+  const provenanceText =
+    dataMode === 'fixture'
+      ? 'Offline fixture (static)'
+      : dataMode === 'synthetic'
+        ? 'Synthetic API (interactive)'
+        : provenanceMode === 'synthetic_demo'
+          ? 'Synthetic demo'
+          : 'Mapped geography · Simulated hazards'
 
   return (
     <footer
@@ -42,7 +84,7 @@ export function MetricsBar({
       <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-1">
         {loading ? (
           <span className="font-body text-body-sm text-light-on-surface-variant">
-            Loading Bellandur simulation metrics…
+            {loadingText}
           </span>
         ) : summary ? (
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
@@ -58,7 +100,7 @@ export function MetricsBar({
                 {accessLabel}
               </span>
               <span className="font-headline text-title-md text-light-primary tabular-nums">
-                {summary.accessibility_percent.toFixed(1)}%
+                {accessPct !== null ? formatAccessPercent(accessPct, dataMode) : 'Unavailable'}
               </span>
             </div>
 
@@ -67,8 +109,8 @@ export function MetricsBar({
                 Zones (Timely / Delayed / Disconnected)
               </span>
               <span className="font-label text-label-lg text-light-on-surface tabular-nums">
-                {summary.timely_zones.length} / {summary.delayed_zones.length} /{' '}
-                {summary.disconnected_zones.length}
+                {timelyCount ?? '—'} / {delayedCount ?? '—'} /{' '}
+                {disconnectedCount ?? '—'}
               </span>
             </div>
 
@@ -86,7 +128,7 @@ export function MetricsBar({
                 Failures (Direct / Cascade)
               </span>
               <span className="font-label text-label-lg text-light-on-surface tabular-nums">
-                {summary.direct_failures} / {summary.cascading_failures}
+                {directCount ?? '—'} / {cascadeCount ?? '—'}
               </span>
             </div>
           </div>
@@ -103,11 +145,7 @@ export function MetricsBar({
           {baselineData?.model_version && (
             <span>Model: {baselineData.model_version}</span>
           )}
-          <span>
-            {provenanceMode === 'synthetic_demo'
-              ? 'Synthetic demo'
-              : 'Mapped geography · Simulated hazards'}
-          </span>
+          <span>{provenanceText}</span>
         </div>
       </div>
     </footer>

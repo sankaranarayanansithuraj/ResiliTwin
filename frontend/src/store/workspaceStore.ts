@@ -19,6 +19,8 @@ import type {
   SelectedAssetRef,
   SimulationResponse,
   SupplyAsset,
+  SyntheticInterventionOption,
+  SyntheticScenarioPreset,
   ZoneGeoProperties,
 } from '../types/contracts'
 
@@ -141,7 +143,7 @@ function resolveProvenanceMode(
   map: MapResponse | null,
   network: NetworkResponse | null,
 ): DatasetProvenanceMode {
-  if (mode === 'fixture') {
+  if (mode === 'fixture' || mode === 'synthetic') {
     return 'synthetic_demo'
   }
   const versionIsSynthetic =
@@ -170,6 +172,9 @@ interface WorkspaceState {
   indexes: JoinedIndexes
   isSyntheticDemo: boolean
   provenanceMode: DatasetProvenanceMode
+  syntheticScenarios: SyntheticScenarioPreset[]
+  syntheticInterventions: SyntheticInterventionOption[]
+  selectedInterventionIds: string[]
 
   hazardFocus: HazardFocus
   floodSeverity: number
@@ -191,6 +196,9 @@ interface WorkspaceState {
   setStormSeverity: (value: number) => void
   setAccessThresholdMin: (value: number) => void
   setBudgetInr: (value: number) => void
+  toggleIntervention: (id: string) => void
+  setSelectedInterventionIds: (ids: string[]) => void
+  clearSelectedInterventions: () => void
   toggleLayer: (layer: keyof LayerVisibility) => void
   setShowHistoricalRoute: (show: boolean) => void
   selectAsset: (asset: SelectedAssetRef | null) => void
@@ -210,6 +218,9 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
   indexes: EMPTY_INDEXES,
   isSyntheticDemo: false,
   provenanceMode: 'mixed_live',
+  syntheticScenarios: [],
+  syntheticInterventions: [],
+  selectedInterventionIds: [],
 
   hazardFocus: 'combined',
   floodSeverity: 0,
@@ -234,7 +245,9 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
   showHistoricalRoute: true,
 
   loadDataset: async (requestedMode) => {
-    const mode = requestedMode ?? get().dataMode
+    const prevMode = get().dataMode
+    const mode = requestedMode ?? prevMode
+    const switchingModes = requestedMode !== undefined && requestedMode !== prevMode
 
     if (activeRequestController) {
       activeRequestController.abort()
@@ -243,7 +256,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
     activeRequestController = controller
     const requestSeq = ++activeRequestSeq
 
-    set({
+    set((state) => ({
       loading: true,
       error: null,
       dataMode: mode,
@@ -252,11 +265,33 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
       baselineData: null,
       versionStatus: null,
       indexes: EMPTY_INDEXES,
+      syntheticScenarios: [],
+      syntheticInterventions: [],
+      selectedInterventionIds: [],
       selectedAsset: null,
       inspectorOpen: false,
-      isSyntheticDemo: mode === 'fixture',
-      provenanceMode: mode === 'fixture' ? 'synthetic_demo' : 'mixed_live',
-    })
+      isSyntheticDemo: mode === 'fixture' || mode === 'synthetic',
+      provenanceMode:
+        mode === 'fixture' || mode === 'synthetic'
+          ? 'synthetic_demo'
+          : 'mixed_live',
+      ...(switchingModes
+        ? {
+            hazardFocus: 'combined' as const,
+            floodSeverity: 0,
+            stormSeverity: 0,
+            accessThresholdMin: 15,
+            budgetInr: 2500000,
+            showHistoricalRoute: true,
+          }
+        : {
+            hazardFocus: state.hazardFocus,
+            floodSeverity: state.floodSeverity,
+            stormSeverity: state.stormSeverity,
+            accessThresholdMin: state.accessThresholdMin,
+            budgetInr: state.budgetInr,
+          }),
+    }))
 
     try {
       const loaded = await loadBellandurDataset(mode, controller.signal)
@@ -271,7 +306,8 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
       )
       const isSyntheticDemo =
         provenanceMode === 'synthetic_demo' ||
-        (mode === 'fixture' && detectSyntheticDataset(loaded.map, loaded.network))
+        ((mode === 'fixture' || mode === 'synthetic') &&
+          detectSyntheticDataset(loaded.map, loaded.network))
 
       set((state) => ({
         loading: false,
@@ -282,6 +318,9 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
         baselineData: loaded.baseline,
         versionStatus: loaded.versionStatus,
         indexes,
+        syntheticScenarios: loaded.syntheticScenarios,
+        syntheticInterventions: loaded.syntheticInterventions,
+        selectedInterventionIds: [],
         isSyntheticDemo,
         provenanceMode,
         selectedAsset: null,
@@ -309,6 +348,9 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
         baselineData: null,
         versionStatus: null,
         indexes: EMPTY_INDEXES,
+        syntheticScenarios: [],
+        syntheticInterventions: [],
+        selectedInterventionIds: [],
         selectedAsset: null,
         inspectorOpen: false,
       })
@@ -336,6 +378,41 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
         ? Math.max(0, Math.round(budgetInr))
         : 0,
     }),
+
+  toggleIntervention: (id) =>
+    set((state) => {
+      const validIds = new Set(
+        (state.networkData?.interventions ?? []).map((item) => item.id),
+      )
+      if (!validIds.has(id)) return state
+      const exists = state.selectedInterventionIds.includes(id)
+      if (exists) {
+        return {
+          selectedInterventionIds: state.selectedInterventionIds.filter(
+            (item) => item !== id,
+          ),
+        }
+      }
+      const option = state.networkData?.interventions.find((item) => item.id === id)
+      const excluded = new Set(option?.exclusions ?? [])
+      const next = state.selectedInterventionIds.filter((item) => {
+        if (excluded.has(item)) return false
+        const itemOpt = state.networkData?.interventions.find((o) => o.id === item)
+        return !(itemOpt?.exclusions ?? []).includes(id)
+      })
+      return { selectedInterventionIds: [...next, id] }
+    }),
+
+  setSelectedInterventionIds: (ids) =>
+    set((state) => {
+      const validIds = new Set(
+        (state.networkData?.interventions ?? []).map((item) => item.id),
+      )
+      const unique = Array.from(new Set(ids)).filter((id) => validIds.has(id))
+      return { selectedInterventionIds: unique }
+    }),
+
+  clearSelectedInterventions: () => set({ selectedInterventionIds: [] }),
 
   toggleLayer: (layer) =>
     set((state) => ({

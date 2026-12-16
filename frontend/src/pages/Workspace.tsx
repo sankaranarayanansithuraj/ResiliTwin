@@ -1,15 +1,27 @@
-import { AlertTriangle, X } from 'lucide-react'
+import { AlertTriangle, BarChart3, X } from 'lucide-react'
 import { MotionConfig } from 'motion/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AssetInspector } from '../components/workspace/AssetInspector'
 import { MetricsBar } from '../components/workspace/MetricsBar'
 import { ScenarioControls } from '../components/workspace/ScenarioControls'
+import { SensitivityPanel } from '../components/workspace/SensitivityPanel'
 import { TwinMap } from '../components/workspace/TwinMap'
 import { WorkspaceHeader } from '../components/workspace/WorkspaceHeader'
-import { fetchJson } from '../services/api'
+import {
+  fetchJson,
+  optimizeBellandurPortfolio,
+  optimizeGenericPortfolio,
+  simulateSynthetic,
+} from '../services/api'
+import { normalizeZoneCount } from '../services/apiNormalization'
 import { loadBellandurBasemap, type LoadedBasemap } from '../services/basemap'
 import { useWorkspaceStore } from '../store/workspaceStore'
-import type { OptimizationResponse, SimulationResponse } from '../types/contracts'
+import type {
+  GenericOptimizationResponse,
+  OptimizationResponse,
+  SimulationResponse,
+  SyntheticScenarioId,
+} from '../types/contracts'
 
 interface WorkspaceProps {
   onBackToLanding: () => void
@@ -26,6 +38,9 @@ export function Workspace({ onBackToLanding }: WorkspaceProps) {
     versionStatus,
     indexes,
     provenanceMode,
+    syntheticScenarios,
+    syntheticInterventions,
+    selectedInterventionIds,
     hazardFocus,
     floodSeverity,
     stormSeverity,
@@ -44,6 +59,9 @@ export function Workspace({ onBackToLanding }: WorkspaceProps) {
     setStormSeverity,
     setAccessThresholdMin,
     setBudgetInr,
+    toggleIntervention,
+    setSelectedInterventionIds,
+    clearSelectedInterventions,
     toggleLayer,
     setShowHistoricalRoute,
     selectAsset,
@@ -57,20 +75,41 @@ export function Workspace({ onBackToLanding }: WorkspaceProps) {
     storm_severity: hazardFocus === 'flood' ? 0 : stormSeverity,
     access_threshold_min: accessThresholdMin,
   }
+  const syntheticScenarioId: SyntheticScenarioId =
+    scenario.flood_severity > 0 && scenario.storm_severity > 0
+      ? 'compound'
+      : scenario.flood_severity > 0
+        ? 'flood'
+        : scenario.storm_severity > 0
+          ? 'storm'
+          : 'baseline'
   const investment = { ...scenario, budget_inr: budgetInr }
   const scenarioKey = JSON.stringify([dataMode, networkData?.dataset_version, scenario])
+  const simKey = JSON.stringify([
+    dataMode,
+    networkData?.dataset_version,
+    scenario,
+    dataMode === 'synthetic' ? [...selectedInterventionIds].sort() : [],
+  ])
   const fullKey = JSON.stringify([dataMode, networkData?.dataset_version, investment])
 
   const [run, setRun] = useState<{
     scenarioKey: string
+    simKey: string
     fullKey: string
     result?: SimulationResponse
+    beforeResult?: SimulationResponse
+    afterResult?: SimulationResponse
     plan?: OptimizationResponse
+    syntheticPlan?: GenericOptimizationResponse
     message?: string
     pending?: boolean
   }>()
 
   const chart = useRef<HTMLDialogElement>(null)
+  const sensitivityDialogRef = useRef<HTMLDialogElement>(null)
+  const sensitivityBtnRef = useRef<HTMLButtonElement>(null)
+  const [sensitivityOpen, setSensitivityOpen] = useState(false)
   type Point = {
     budget_inr: number
     accessibility_percent: number
@@ -81,18 +120,44 @@ export function Workspace({ onBackToLanding }: WorkspaceProps) {
 
   // Keep simulation valid when only budget changes, and optimize valid when fullKey matches
   const matchedScenario = run?.scenarioKey === scenarioKey ? run : undefined
+  const matchedSimulation = run?.simKey === simKey ? run : undefined
   const displayPlan = run?.fullKey === fullKey ? run?.plan : undefined
-  const visible = matchedScenario?.result ?? baselineData
+  const displaySyntheticPlan =
+    run?.fullKey === fullKey ? run?.syntheticPlan : undefined
+  const visible =
+    dataMode === 'synthetic'
+      ? (matchedSimulation?.result ?? matchedScenario?.result ?? baselineData)
+      : (matchedScenario?.result ?? baselineData)
+  const beforeSimulation =
+    dataMode === 'synthetic'
+      ? displaySyntheticPlan &&
+        matchedScenario?.beforeResult &&
+        visible === matchedScenario.afterResult
+        ? matchedScenario.beforeResult
+        : undefined
+      : displayPlan && visible === displayPlan.exact.simulation
+        ? displayPlan.no_action.simulation
+        : undefined
   const budgetChangedSincePlan = Boolean(
-    matchedScenario?.plan && run?.fullKey !== fullKey,
+    (matchedScenario?.plan || matchedScenario?.syntheticPlan) &&
+      run?.fullKey !== fullKey,
   )
 
   const isDefaultBaseline =
     scenario.flood_severity === 0 &&
     scenario.storm_severity === 0 &&
-    scenario.access_threshold_min === 15
+    scenario.access_threshold_min === 15 &&
+    (dataMode !== 'synthetic' || selectedInterventionIds.length === 0)
   const hasUnappliedScenario =
-    dataMode === 'live' && !matchedScenario?.result && !isDefaultBaseline
+    (dataMode === 'live' && !matchedScenario?.result && !isDefaultBaseline) ||
+    (dataMode === 'synthetic' &&
+      !matchedSimulation?.result &&
+      !(
+        matchedScenario?.beforeResult &&
+        visible === matchedScenario.beforeResult &&
+        matchedScenario.afterResult
+      ) &&
+      !isDefaultBaseline)
   const busy = loading || run?.pending || !networkData
 
   // Collapse Disclosures by default so the GIS map keeps maximum viewport area
@@ -121,15 +186,100 @@ export function Workspace({ onBackToLanding }: WorkspaceProps) {
     action: 'budgets' | 'simulate' | 'optimize' | 'report.pdf',
   ) {
     const id = ++generation.current
-    const path = `/api/bellandur/${action}`
     setRun((prev) => ({
       ...(prev?.scenarioKey === scenarioKey ? prev : {}),
       scenarioKey,
+      simKey,
       fullKey,
       pending: true,
       message: undefined,
     }))
     try {
+      if (dataMode === 'synthetic') {
+        if (action === 'simulate') {
+          const reqIds = [...selectedInterventionIds]
+          const response = await simulateSynthetic({
+            scenario_id: syntheticScenarioId,
+            flood_severity: scenario.flood_severity,
+            storm_severity: scenario.storm_severity,
+            access_threshold_min: scenario.access_threshold_min,
+            model_version: 'fixture-v1',
+            selected_ids: reqIds,
+          })
+          if (id !== generation.current) return
+          if (response.dataset_version !== networkData?.dataset_version) {
+            throw new Error('Dataset changed. Reload the page.')
+          }
+          setRun((prev) => {
+            const sameScenario = prev?.scenarioKey === scenarioKey ? prev : undefined
+            return {
+              scenarioKey,
+              simKey,
+              fullKey,
+              syntheticPlan:
+                sameScenario?.fullKey === fullKey
+                  ? sameScenario.syntheticPlan
+                  : undefined,
+              beforeResult:
+                reqIds.length === 0 ? response : sameScenario?.beforeResult,
+              afterResult: sameScenario?.afterResult,
+              result: response,
+            }
+          })
+          return
+        }
+
+        if (action === 'optimize') {
+          const candidateIds = syntheticInterventions.map((opt) => opt.id)
+          if (candidateIds.length === 0) {
+            throw new Error('Synthetic intervention catalog is empty.')
+          }
+          const needBefore =
+            run?.scenarioKey !== scenarioKey || !run?.beforeResult
+          const [plan, fetchedBefore] = await Promise.all([
+            optimizeGenericPortfolio({
+              scenario_id: syntheticScenarioId,
+              flood_severity: scenario.flood_severity,
+              storm_severity: scenario.storm_severity,
+              access_threshold_min: scenario.access_threshold_min,
+              model_version: 'fixture-v1',
+              budget_inr: Math.round(budgetInr),
+              candidate_ids: candidateIds,
+              objective: 'max_access',
+            }),
+            needBefore
+              ? simulateSynthetic({
+                  scenario_id: syntheticScenarioId,
+                  flood_severity: scenario.flood_severity,
+                  storm_severity: scenario.storm_severity,
+                  access_threshold_min: scenario.access_threshold_min,
+                  model_version: 'fixture-v1',
+                  selected_ids: [],
+                })
+              : Promise.resolve(run?.beforeResult),
+          ])
+          if (id !== generation.current) return
+          if (plan.dataset_version !== networkData?.dataset_version) {
+            throw new Error('Dataset changed. Reload the page.')
+          }
+          setRun((prev) => {
+            const sameScenario = prev?.scenarioKey === scenarioKey ? prev : undefined
+            return {
+              scenarioKey,
+              simKey: sameScenario?.simKey ?? simKey,
+              fullKey,
+              syntheticPlan: plan,
+              beforeResult: fetchedBefore ?? sameScenario?.beforeResult,
+              result: sameScenario?.result ?? fetchedBefore,
+            }
+          })
+          return
+        }
+
+        return
+      }
+
+      const path = `/api/bellandur/${action}`
       if (action === 'budgets') {
         const comparison = await fetchJson<{ points: Point[] }>(path, {
           ...scenario,
@@ -146,6 +296,7 @@ export function Workspace({ onBackToLanding }: WorkspaceProps) {
         setRun((prev) => ({
           ...(prev?.scenarioKey === scenarioKey ? prev : {}),
           scenarioKey,
+          simKey,
           fullKey,
           pending: false,
         }))
@@ -169,6 +320,7 @@ export function Workspace({ onBackToLanding }: WorkspaceProps) {
         setRun((prev) => ({
           ...(prev?.scenarioKey === scenarioKey ? prev : {}),
           scenarioKey,
+          simKey,
           fullKey,
           pending: false,
         }))
@@ -180,7 +332,7 @@ export function Workspace({ onBackToLanding }: WorkspaceProps) {
               ...scenario,
               selected_ids: [],
             })
-          : await fetchJson<OptimizationResponse>(path, investment)
+          : await optimizeBellandurPortfolio(investment)
       if (id !== generation.current) return
       if (response.dataset_version !== networkData?.dataset_version) {
         throw new Error('Dataset changed. Reload the page.')
@@ -188,20 +340,103 @@ export function Workspace({ onBackToLanding }: WorkspaceProps) {
       if ('exact' in response) {
         setRun({
           scenarioKey,
+          simKey,
           fullKey,
           plan: response,
           result: response.exact.simulation,
         })
       } else {
-        setRun({ scenarioKey, fullKey, result: response })
+        setRun({ scenarioKey, simKey, fullKey, result: response })
       }
     } catch (err) {
       if (id === generation.current) {
         setRun({
           scenarioKey,
+          simKey,
           fullKey,
           message: err instanceof Error ? err.message : String(err),
         })
+      }
+    }
+  }
+
+  async function applySyntheticRecommendation() {
+    if (dataMode !== 'synthetic' || !displaySyntheticPlan) return
+    const plan = displaySyntheticPlan
+    const snap = plan.input_snapshot
+    const recommendedIds = [...plan.selected_interventions]
+    const id = ++generation.current
+
+    setSelectedInterventionIds(recommendedIds)
+
+    const appliedSimKey = JSON.stringify([
+      dataMode,
+      networkData?.dataset_version,
+      {
+        flood_severity: snap.flood_severity,
+        storm_severity: snap.storm_severity,
+        access_threshold_min: snap.access_threshold_min,
+      },
+      [...recommendedIds].sort(),
+    ])
+
+    setRun((prev) => ({
+      ...(prev?.scenarioKey === scenarioKey ? prev : {}),
+      scenarioKey,
+      simKey: appliedSimKey,
+      fullKey,
+      syntheticPlan: plan,
+      pending: true,
+      message: undefined,
+    }))
+
+    try {
+      const needBefore =
+        run?.scenarioKey !== scenarioKey || !run?.beforeResult
+      const [replayedAfter, ensuredBefore] = await Promise.all([
+        simulateSynthetic({
+          scenario_id: snap.scenario_id,
+          flood_severity: snap.flood_severity,
+          storm_severity: snap.storm_severity,
+          access_threshold_min: snap.access_threshold_min,
+          model_version: 'fixture-v1',
+          selected_ids: recommendedIds,
+        }),
+        needBefore
+          ? simulateSynthetic({
+              scenario_id: snap.scenario_id,
+              flood_severity: snap.flood_severity,
+              storm_severity: snap.storm_severity,
+              access_threshold_min: snap.access_threshold_min,
+              model_version: 'fixture-v1',
+              selected_ids: [],
+            })
+          : Promise.resolve(run?.beforeResult),
+      ])
+      if (id !== generation.current) return
+      if (replayedAfter.dataset_version !== networkData?.dataset_version) {
+        throw new Error('Dataset changed. Reload the page.')
+      }
+      setRun({
+        scenarioKey,
+        simKey: appliedSimKey,
+        fullKey,
+        syntheticPlan: plan,
+        beforeResult: ensuredBefore,
+        afterResult: replayedAfter,
+        result: replayedAfter,
+      })
+    } catch (err) {
+      if (id === generation.current) {
+        setRun((prev) => ({
+          ...(prev?.scenarioKey === scenarioKey ? prev : {}),
+          scenarioKey,
+          simKey: appliedSimKey,
+          fullKey,
+          syntheticPlan: plan,
+          pending: false,
+          message: err instanceof Error ? err.message : String(err),
+        }))
       }
     }
   }
@@ -230,6 +465,12 @@ export function Workspace({ onBackToLanding }: WorkspaceProps) {
           dataMode={dataMode}
           onModeChange={(mode) => {
             generation.current++
+            if (chart.current?.open) chart.current.close()
+            if (sensitivityDialogRef.current?.open) {
+              sensitivityDialogRef.current.close()
+            }
+            setSensitivityOpen(false)
+            setPoints([])
             setRun(undefined)
             void setDataMode(mode)
           }}
@@ -323,6 +564,7 @@ export function Workspace({ onBackToLanding }: WorkspaceProps) {
 
         <div className="flex-1 min-h-0 flex flex-col lg:flex-row lg:overflow-hidden">
           <ScenarioControls
+            dataMode={dataMode}
             hazardFocus={hazardFocus}
             onHazardFocusChange={setHazardFocus}
             floodSeverity={floodSeverity}
@@ -334,6 +576,10 @@ export function Workspace({ onBackToLanding }: WorkspaceProps) {
             budgetInr={budgetInr}
             onBudgetInrChange={setBudgetInr}
             interventions={networkData?.interventions ?? []}
+            syntheticScenarios={syntheticScenarios}
+            selectedInterventionIds={selectedInterventionIds}
+            onToggleIntervention={toggleIntervention}
+            onClearInterventions={clearSelectedInterventions}
           >
             <div
               className="p-3.5 border-t border-light-outline-variant bg-light-surface-bright flex flex-col gap-2 shrink-0"
@@ -341,8 +587,9 @@ export function Workspace({ onBackToLanding }: WorkspaceProps) {
             >
               {dataMode === 'fixture' ? (
                 <p className="font-body text-body-sm text-light-on-surface-variant">
-                  Sample fixture baseline. Switch to <strong>Live API</strong> in the
-                  header to run simulations and portfolio optimization.
+                  Static offline fixture baseline (no API calls). Switch to{' '}
+                  <strong>Synthetic API</strong> or <strong>Bellandur Live</strong>{' '}
+                  in the header to run simulations and optimization.
                 </p>
               ) : (
                 <>
@@ -354,9 +601,18 @@ export function Workspace({ onBackToLanding }: WorkspaceProps) {
                       <strong>Unapplied scenario edits</strong> (Flood{' '}
                       {scenario.flood_severity.toFixed(2)}, Storm{' '}
                       {scenario.storm_severity.toFixed(2)},{' '}
-                      {scenario.access_threshold_min} min). Map &amp; metrics still
-                      show <strong>Baseline (0.00 / 0.00)</strong> until you run
-                      below.
+                      {scenario.access_threshold_min} min
+                      {dataMode === 'synthetic' &&
+                      selectedInterventionIds.length > 0
+                        ? ` · ${selectedInterventionIds.length} selected`
+                        : ''}
+                      ). Map &amp; metrics still show{' '}
+                      <strong>
+                        {visible?.input_snapshot
+                          ? `F ${visible.input_snapshot.flood_severity.toFixed(2)} / S ${visible.input_snapshot.storm_severity.toFixed(2)}`
+                          : 'Baseline (0.00 / 0.00)'}
+                      </strong>{' '}
+                      until you run below.
                     </div>
                   )}
 
@@ -374,14 +630,22 @@ export function Workspace({ onBackToLanding }: WorkspaceProps) {
                     <p className="font-label text-label-sm text-light-on-surface-variant">
                       {run?.pending
                         ? 'Calculating network & routing…'
-                        : matchedScenario?.result
-                          ? displayPlan
-                            ? matchedScenario.result ===
-                              displayPlan.exact.simulation
-                              ? 'Showing: After investment (Optimized)'
-                              : 'Showing: Before investment (No action)'
-                            : `Showing: Flood ${scenario.flood_severity.toFixed(2)} · Storm ${scenario.storm_severity.toFixed(2)}`
-                          : 'Showing: Live baseline (0.00 / 0.00 · 15 min)'}
+                        : dataMode === 'synthetic' &&
+                            displaySyntheticPlan &&
+                            matchedScenario?.afterResult
+                          ? visible === matchedScenario.afterResult
+                            ? 'Showing: After recommendation (Replayed)'
+                            : 'Showing: Before recommendation (No action)'
+                          : matchedScenario?.result
+                            ? displayPlan
+                              ? matchedScenario.result ===
+                                displayPlan.exact.simulation
+                                ? 'Showing: After investment (Optimized)'
+                                : 'Showing: Before investment (No action)'
+                              : `Showing: Flood ${scenario.flood_severity.toFixed(2)} · Storm ${scenario.storm_severity.toFixed(2)}`
+                            : dataMode === 'synthetic'
+                              ? 'Showing: Synthetic baseline (0.00 / 0.00 · 15 min)'
+                              : 'Showing: Live baseline (0.00 / 0.00 · 15 min)'}
                     </p>
                   )}
 
@@ -394,12 +658,121 @@ export function Workspace({ onBackToLanding }: WorkspaceProps) {
                     </p>
                   )}
 
-                  {displayPlan && (
+                  {displaySyntheticPlan && dataMode === 'synthetic' && (
+                    <div className="p-2.5 rounded-sm border border-light-outline-variant bg-light-surface flex flex-col gap-1.5 text-[12px]">
+                      <div className="font-label font-semibold text-light-primary tabular-nums">
+                        {displaySyntheticPlan.baseline_accessibility.toFixed(2)}% →{' '}
+                        {Number.isInteger(
+                          displaySyntheticPlan.optimized_accessibility,
+                        )
+                          ? `${displaySyntheticPlan.optimized_accessibility}%`
+                          : `${displaySyntheticPlan.optimized_accessibility.toFixed(2)}%`}{' '}
+                        (+{displaySyntheticPlan.improvement_pp.toFixed(2)} pp)
+                      </div>
+                      <div className="font-body text-light-on-surface">
+                        Recommended:{' '}
+                        <strong>
+                          {displaySyntheticPlan.selected_interventions.join(
+                            ', ',
+                          ) || 'No upgrades'}
+                        </strong>
+                      </div>
+                      <div className="font-body text-light-on-surface-variant tabular-nums">
+                        Cost ₹
+                        {displaySyntheticPlan.total_cost_inr.toLocaleString(
+                          'en-IN',
+                        )}{' '}
+                        · Remaining ₹
+                        {displaySyntheticPlan.remaining_budget_inr.toLocaleString(
+                          'en-IN',
+                        )}{' '}
+                        · {displaySyntheticPlan.evaluated_portfolios} portfolios
+                      </div>
+                      {displaySyntheticPlan.report &&
+                        displaySyntheticPlan.report.newly_timely_zone_ids.length >
+                          0 && (
+                          <div className="font-body text-[#08372F]">
+                            Newly timely zones:{' '}
+                            {displaySyntheticPlan.report.newly_timely_zone_ids.join(
+                              ', ',
+                            )}
+                          </div>
+                        )}
+                      <div className="font-body text-[11px] text-light-on-surface-variant tabular-nums">
+                        Greedy:{' '}
+                        {displaySyntheticPlan.greedy_comparison.accessibility_percent.toFixed(
+                          2,
+                        )}
+                        % (
+                        {displaySyntheticPlan.greedy_comparison.selected_interventions.join(
+                          ', ',
+                        ) || 'No upgrades'}
+                        )
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2 pt-1">
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => void applySyntheticRecommendation()}
+                          className="px-2.5 py-1 rounded-sm bg-light-primary text-light-on-primary font-label text-label-sm hover:bg-light-on-primary-container disabled:opacity-50"
+                        >
+                          Apply Recommendation
+                        </button>
+                        {matchedScenario?.beforeResult &&
+                          matchedScenario?.afterResult && (
+                            <>
+                              <button
+                                type="button"
+                                disabled={busy}
+                                onClick={() =>
+                                  setRun((prev) =>
+                                    prev
+                                      ? { ...prev, result: matchedScenario.beforeResult }
+                                      : prev,
+                                  )
+                                }
+                                className={`underline font-label text-label-sm ${
+                                  visible === matchedScenario.beforeResult
+                                    ? 'font-semibold text-light-primary'
+                                    : 'text-light-on-surface-variant hover:text-light-primary'
+                                }`}
+                              >
+                                Before
+                              </button>
+                              <button
+                                type="button"
+                                disabled={busy}
+                                onClick={() =>
+                                  setRun((prev) =>
+                                    prev
+                                      ? { ...prev, result: matchedScenario.afterResult }
+                                      : prev,
+                                  )
+                                }
+                                className={`underline font-label text-label-sm ${
+                                  visible === matchedScenario.afterResult
+                                    ? 'font-semibold text-light-primary'
+                                    : 'text-light-on-surface-variant hover:text-light-primary'
+                                }`}
+                              >
+                                After
+                              </button>
+                            </>
+                          )}
+                      </div>
+                    </div>
+                  )}
+
+                  {displayPlan && dataMode === 'live' && (
                     <div className="p-2.5 rounded-sm border border-light-outline-variant bg-light-surface flex flex-col gap-1 text-[12px]">
                       <div className="font-label font-semibold text-light-primary tabular-nums">
-                        {displayPlan.exact.simulation.summary.timely_zones.length -
-                          displayPlan.no_action.simulation.summary.timely_zones
-                            .length}{' '}
+                        {(normalizeZoneCount(
+                          displayPlan.exact.simulation.summary.timely_zones,
+                        ) ?? 0) -
+                          (normalizeZoneCount(
+                            displayPlan.no_action.simulation.summary
+                              .timely_zones,
+                          ) ?? 0)}{' '}
                         additional timely zones · +
                         {(
                           displayPlan.optimized_accessibility -
@@ -423,6 +796,7 @@ export function Workspace({ onBackToLanding }: WorkspaceProps) {
                           onClick={() =>
                             setRun({
                               scenarioKey,
+                              simKey,
                               fullKey,
                               plan: displayPlan,
                               result: displayPlan.no_action.simulation,
@@ -443,6 +817,7 @@ export function Workspace({ onBackToLanding }: WorkspaceProps) {
                           onClick={() =>
                             setRun({
                               scenarioKey,
+                              simKey,
                               fullKey,
                               plan: displayPlan,
                               result: displayPlan.exact.simulation,
@@ -492,14 +867,104 @@ export function Workspace({ onBackToLanding }: WorkspaceProps) {
                     </button>
                   </div>
 
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => execute('budgets')}
-                    className="w-full py-1.5 rounded-sm font-label text-label-sm text-light-primary hover:underline disabled:opacity-50"
-                  >
-                    Compare budgets
-                  </button>
+                  {dataMode === 'live' && (
+                    <div className="flex flex-col gap-1.5">
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => execute('budgets')}
+                        className="w-full py-1.5 rounded-sm font-label text-label-sm text-light-primary hover:underline disabled:opacity-50"
+                      >
+                        Compare budgets
+                      </button>
+                      <button
+                        ref={sensitivityBtnRef}
+                        type="button"
+                        aria-haspopup="dialog"
+                        aria-expanded={sensitivityOpen}
+                        onClick={() => {
+                          setSensitivityOpen(true)
+                          sensitivityDialogRef.current?.showModal()
+                        }}
+                        className="w-full inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-sm border border-light-primary/35 bg-light-secondary-container/60 text-light-primary font-label text-label-sm hover:bg-light-secondary-container transition-colors duration-state-change ease-state-change"
+                      >
+                        <BarChart3 className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Sensitivity Analysis</span>
+                      </button>
+                    </div>
+                  )}
+
+                  {dataMode === 'live' && (
+                    <dialog
+                      ref={sensitivityDialogRef}
+                      aria-labelledby="sensitivity-dialog-title"
+                      aria-describedby="sensitivity-dialog-desc"
+                      onClose={() => {
+                        setSensitivityOpen(false)
+                        sensitivityBtnRef.current?.focus()
+                      }}
+                      onClick={(e) => {
+                        if (e.target === e.currentTarget) {
+                          e.currentTarget.close()
+                        }
+                      }}
+                      className="m-auto w-[min(920px,94vw)] max-h-[88dvh] rounded-md border border-light-outline-variant bg-light-surface-bright p-0 text-light-on-surface shadow-xl backdrop:bg-black/45 overflow-hidden"
+                    >
+                      <div className="flex flex-col max-h-[88dvh]">
+                        <div className="shrink-0 px-4 sm:px-5 py-3 border-b border-light-outline-variant bg-light-surface-bright flex items-start justify-between gap-4">
+                          <div>
+                            <h2
+                              id="sensitivity-dialog-title"
+                              className="font-headline text-title-lg text-light-on-surface"
+                            >
+                              Bellandur Sensitivity Analysis
+                            </h2>
+                            <p
+                              id="sensitivity-dialog-desc"
+                              className="font-body text-body-sm text-light-on-surface-variant"
+                            >
+                              Precomputed experiments under documented assumptions · Independent of active scenario sliders
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            aria-label="Close sensitivity analysis"
+                            onClick={() => sensitivityDialogRef.current?.close()}
+                            className="p-1.5 rounded-sm border border-light-outline-variant text-light-on-surface-variant hover:text-light-primary hover:border-light-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-water"
+                          >
+                            <X className="w-4 h-4" aria-hidden="true" />
+                          </button>
+                        </div>
+
+                        <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 space-y-3 bg-light-surface">
+                          <div
+                            role="note"
+                            className="px-3 py-2 rounded-sm border border-[#3B6E8C]/35 bg-[#EDF4F7] text-[#285068] font-body text-[12px] leading-4"
+                          >
+                            <strong>Precomputed offline sweep:</strong> These nine experiments evaluate documented fixed assumptions (₹25,00,000 budget, Flood 1.0, Storm 1.0) and do not change when you adjust the workspace sliders.
+                          </div>
+                          <SensitivityPanel
+                            key={networkData?.dataset_version ?? 'none'}
+                            networkVersion={networkData?.dataset_version ?? null}
+                          />
+                        </div>
+
+                        <div className="shrink-0 px-4 sm:px-5 py-2.5 border-t border-light-outline-variant bg-light-surface-bright flex items-center justify-between gap-3">
+                          <span className="font-label text-[11px] text-light-on-surface-variant">
+                            Active network:{' '}
+                            <code>{networkData?.dataset_version ?? 'unavailable'}</code>
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => sensitivityDialogRef.current?.close()}
+                            className="rounded-sm bg-forest text-white font-label text-label-sm px-4 py-1.5 hover:bg-evergreen focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-water"
+                          >
+                            Close
+                          </button>
+                        </div>
+                      </div>
+                    </dialog>
+                  )}
 
                   <dialog
                     data-scenario={fullKey}
@@ -549,11 +1014,8 @@ export function Workspace({ onBackToLanding }: WorkspaceProps) {
           </ScenarioControls>
 
           <TwinMap
-            before={
-              displayPlan && visible === displayPlan.exact.simulation
-                ? displayPlan.no_action.simulation
-                : undefined
-            }
+            dataMode={dataMode}
+            before={beforeSimulation}
             mapData={mapData}
             networkData={networkData}
             baselineData={visible}
@@ -583,16 +1045,13 @@ export function Workspace({ onBackToLanding }: WorkspaceProps) {
 
           {inspectorOpen && (
             <AssetInspector
+              dataMode={dataMode}
               selectedAsset={selectedAsset}
               indexes={indexes}
               baselineData={visible}
               normalBaselineData={baselineData}
-              postInvestmentData={displayPlan?.exact.simulation ?? null}
-              beforeData={
-                displayPlan && visible === displayPlan.exact.simulation
-                  ? displayPlan.no_action.simulation
-                  : undefined
-              }
+              postInvestmentData={displayPlan?.exact.simulation ?? matchedScenario?.afterResult ?? null}
+              beforeData={beforeSimulation}
               onSelectAsset={selectAsset}
               onFitRoute={requestRouteFit}
               onClose={() => setInspectorOpen(false)}
@@ -601,12 +1060,16 @@ export function Workspace({ onBackToLanding }: WorkspaceProps) {
         </div>
 
         <MetricsBar
+          dataMode={dataMode}
           baselineData={visible}
           provenanceMode={provenanceMode}
           loading={loading}
           hasUnappliedChanges={hasUnappliedScenario || budgetChangedSincePlan}
           isOptimizationResult={Boolean(
-            displayPlan && visible === displayPlan.exact.simulation,
+            (displayPlan && visible === displayPlan.exact.simulation) ||
+              (displaySyntheticPlan &&
+                matchedScenario?.afterResult &&
+                visible === matchedScenario.afterResult),
           )}
         />
       </div>

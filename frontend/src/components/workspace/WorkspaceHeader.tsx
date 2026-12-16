@@ -32,17 +32,25 @@ export function WorkspaceHeader({
   onToggleInspector,
 }: WorkspaceHeaderProps) {
   const provenanceLabel =
-    provenanceMode === 'synthetic_demo'
-      ? 'Synthetic Demo'
-      : 'Mapped geography · Simulated hazards'
+    dataMode === 'fixture'
+      ? 'Offline Fixtures · Static'
+      : dataMode === 'synthetic'
+        ? 'Synthetic API · Interactive'
+        : provenanceMode === 'synthetic_demo'
+          ? 'Synthetic Demo'
+          : 'Mapped geography · Simulated hazards'
 
   const provenanceBadgeClass =
-    provenanceMode === 'synthetic_demo'
+    dataMode === 'fixture'
       ? 'border-[#B7791F]/40 bg-[#FEF7EC] text-[#8A5A12]'
-      : 'border-[#176B56]/35 bg-[#E3F5EF] text-[#103D35]'
+      : dataMode === 'synthetic'
+        ? 'border-[#3B6E8C]/40 bg-[#EDF4F7] text-[#285068]'
+        : provenanceMode === 'synthetic_demo'
+          ? 'border-[#B7791F]/40 bg-[#FEF7EC] text-[#8A5A12]'
+          : 'border-[#176B56]/35 bg-[#E3F5EF] text-[#103D35]'
 
   return (
-    <header className="h-14 shrink-0 w-full border-b border-light-outline-variant bg-light-surface-bright px-3 sm:px-5 flex items-center justify-between gap-3">
+    <header className="min-h-14 sm:h-14 shrink-0 w-full border-b border-light-outline-variant bg-light-surface-bright px-3 py-2 sm:py-0 sm:px-5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 sm:gap-3">
       <div className="flex items-center gap-3 min-w-0">
         <button
           type="button"
@@ -89,37 +97,50 @@ export function WorkspaceHeader({
         </span>
       </div>
 
-      <div className="flex items-center gap-2 shrink-0">
+      <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0 max-w-full sm:shrink-0">
         <div
           role="group"
           aria-label="Data source mode"
-          className="inline-flex items-center border border-light-outline-variant rounded-sm bg-light-surface p-0.5"
+          className="inline-flex flex-wrap items-center border border-light-outline-variant rounded-sm bg-light-surface p-0.5 max-w-full"
         >
           <button
             type="button"
             disabled={loading}
             aria-pressed={dataMode === 'fixture'}
             onClick={() => onModeChange('fixture')}
-            className={`px-2.5 py-1 rounded-sm font-label text-label-sm transition-colors duration-state-change ease-state-change disabled:opacity-60 ${
+            className={`px-2 sm:px-2.5 py-1 rounded-sm font-label text-label-sm transition-colors duration-state-change ease-state-change disabled:opacity-60 ${
               dataMode === 'fixture'
                 ? 'bg-light-primary text-light-on-primary'
                 : 'text-light-on-surface-variant hover:text-light-on-surface'
             }`}
           >
-            Fixtures
+            Offline Fixtures
+          </button>
+          <button
+            type="button"
+            disabled={loading}
+            aria-pressed={dataMode === 'synthetic'}
+            onClick={() => onModeChange('synthetic')}
+            className={`px-2 sm:px-2.5 py-1 rounded-sm font-label text-label-sm transition-colors duration-state-change ease-state-change disabled:opacity-60 ${
+              dataMode === 'synthetic'
+                ? 'bg-light-primary text-light-on-primary'
+                : 'text-light-on-surface-variant hover:text-light-on-surface'
+            }`}
+          >
+            Synthetic API
           </button>
           <button
             type="button"
             disabled={loading}
             aria-pressed={dataMode === 'live'}
             onClick={() => onModeChange('live')}
-            className={`px-2.5 py-1 rounded-sm font-label text-label-sm transition-colors duration-state-change ease-state-change disabled:opacity-60 ${
+            className={`px-2 sm:px-2.5 py-1 rounded-sm font-label text-label-sm transition-colors duration-state-change ease-state-change disabled:opacity-60 ${
               dataMode === 'live'
                 ? 'bg-light-primary text-light-on-primary'
                 : 'text-light-on-surface-variant hover:text-light-on-surface'
             }`}
           >
-            Live API
+            Bellandur Live
           </button>
         </div>
 

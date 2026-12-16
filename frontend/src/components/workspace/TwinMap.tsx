@@ -31,6 +31,10 @@ import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import { useReducedMotion } from 'motion/react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
+  isZoneTimelyInSimulation,
+  resolveAssetStatus,
+} from '../../services/apiNormalization'
+import {
   resolveRoadMetadata,
   type AreaGeometry,
   type LoadedBasemap,
@@ -45,6 +49,7 @@ import {
 } from '../../services/routes'
 import type { JoinedIndexes } from '../../store/workspaceStore'
 import type {
+  DataMode,
   DatasetProvenanceMode,
   FacilityCategory,
   FacilityGeoProperties,
@@ -65,6 +70,7 @@ import {
 } from './contextMap'
 
 interface TwinMapProps {
+  dataMode: DataMode
   before?: SimulationResponse
   mapData: MapResponse | null
   networkData: NetworkResponse | null
@@ -745,6 +751,7 @@ function escapeHtml(text: string): string {
 }
 
 export function TwinMap({
+  dataMode,
   before,
   mapData,
   networkData,
@@ -780,6 +787,7 @@ export function TwinMap({
 
   const appliedBasemapKeyRef = useRef<string>('')
   const appliedDynamicRef = useRef<{
+    mode: DataMode
     map: MapResponse | null
     net: NetworkResponse | null
     base: SimulationResponse | null
@@ -802,10 +810,10 @@ export function TwinMap({
     onSelectAssetRef.current = onSelectAsset
   }, [onSelectAsset])
 
-  const useLiveGeo = provenanceMode === 'mixed_live'
+  const useLiveGeo = dataMode === 'live' && provenanceMode === 'mixed_live'
   const inventoryPopupRef = useRef<Popup | null>(null)
   const [inventory, setInventory] = useState<'off' | 'loading' | 'failed' | number>('off')
-  const showInventory = inventory === 'loading' || typeof inventory === 'number'
+  const showInventory = useLiveGeo && (inventory === 'loading' || typeof inventory === 'number')
   useEffect(() => {
     const map = mapRef.current
     if (!mapReady || !map || !useLiveGeo || !showInventory) return
@@ -839,14 +847,7 @@ export function TwinMap({
     useLiveGeo && basemapLoaded && !useOsmBasemap
 
   const resolveStatus = useCallback(
-    (id: string): RenderedAssetStatus => {
-      if (!baselineData) return 'baseline_unavailable'
-      return (
-        baselineData.asset_states[id] ??
-        baselineData.facility_states[id] ??
-        'baseline_unavailable'
-      )
-    },
+    (id: string): RenderedAssetStatus => resolveAssetStatus(baselineData, id),
     [baselineData],
   )
 
@@ -907,7 +908,7 @@ export function TwinMap({
       const status: RenderedAssetStatus =
         before &&
         rawStatus === 'operational' &&
-        !before.summary.timely_zones.includes(featureId)
+        isZoneTimelyInSimulation(before, featureId) === false
           ? 'restored'
           : rawStatus
 
@@ -1161,13 +1162,13 @@ export function TwinMap({
 
       if (count > 0 && !bounds.isEmpty()) {
         map.fitBounds(bounds, {
-          padding: mode === 'core' ? 28 : 36,
+          padding: mode === 'core' ? (dataMode === 'synthetic' ? 76 : 28) : 36,
           maxZoom: mode === 'core' ? 15.5 : 15.0,
           duration: prefersReducedMotion ? 0 : 320,
         })
       }
     },
-    [geoCollections, mapData, prefersReducedMotion],
+    [dataMode, geoCollections, mapData, prefersReducedMotion],
   )
 
   // Initialize MapLibre instance & cartographic layer stack once
@@ -1249,6 +1250,10 @@ export function TwinMap({
         data: { type: 'FeatureCollection', features: [] },
       })
       map.addSource('facility-labels', {
+        type: 'geojson',
+        data: { type: 'FeatureCollection', features: [] },
+      })
+      map.addSource('synthetic-labels', {
         type: 'geojson',
         data: { type: 'FeatureCollection', features: [] },
       })
@@ -1842,6 +1847,18 @@ export function TwinMap({
         },
       })
       map.addLayer({
+        id: 'synthetic-labels-layer',
+        type: 'symbol',
+        source: 'synthetic-labels',
+        layout: {
+          'icon-image': ['get', 'sprite_id'],
+          'icon-anchor': 'bottom',
+          'icon-offset': [0, -10],
+          'icon-allow-overlap': true,
+          'icon-padding': 4,
+        },
+      })
+      map.addLayer({
         id: 'road-labels-layer',
         type: 'symbol',
         source: 'road-labels',
@@ -2287,6 +2304,7 @@ export function TwinMap({
     const prev = appliedDynamicRef.current
     if (
       prev &&
+      prev.mode === dataMode &&
       prev.map === mapData &&
       prev.net === networkData &&
       prev.base === baselineData &&
@@ -2296,12 +2314,15 @@ export function TwinMap({
       return
     }
     appliedDynamicRef.current = {
+      mode: dataMode,
       map: mapData,
       net: networkData,
       base: baselineData,
       before,
       roadMeta: roadMetadata,
     }
+    hoverPopupRef.current?.remove()
+    inventoryPopupRef.current?.remove()
 
     ;(map.getSource('roads') as GeoJSONSource | undefined)?.setData(
       geoCollections.roads,
@@ -2323,11 +2344,13 @@ export function TwinMap({
     )
 
     const facilityLabelFeatures = geoCollections.facilities.features.map((f) => {
-      const spriteId = `label-fac-${f.properties.facility_category}-${f.id}`
+      const spriteId = `label-fac-${dataMode}-${f.properties.facility_category}-${f.id}`
       const tag =
-        f.properties.facility_category === 'emergency_directory'
-          ? 'Emergency · Directory'
-          : 'Emergency · OSM'
+        f.properties.source === 'synthetic'
+          ? 'Synthetic Facility'
+          : f.properties.facility_category === 'emergency_directory'
+            ? 'Emergency · Directory'
+            : 'Emergency · OSM'
       const labelText = `${f.properties.name || f.id} (${tag})`
       registerTextSprite(map, spriteId, labelText, {
         font: '600 10.5px Manrope, Inter, system-ui, sans-serif',
@@ -2346,9 +2369,81 @@ export function TwinMap({
       type: 'FeatureCollection',
       features: facilityLabelFeatures,
     })
+
+    const syntheticLabelFeatures =
+      dataMode === 'synthetic'
+        ? [
+            ...geoCollections.zones.features.map((z) => {
+              const travel =
+                typeof z.properties.travel_min === 'number'
+                  ? ` (${z.properties.travel_min}m)`
+                  : ' (disconnected)'
+              const spriteId = `label-syn-zone-${z.id}-${typeof z.properties.travel_min === 'number' ? z.properties.travel_min : 'disc'}`
+              registerTextSprite(map, spriteId, `Zone ${z.id}${travel}`, {
+                font: '600 10.5px Manrope, Inter, system-ui, sans-serif',
+                fillColor:
+                  z.properties.access_status === 'disconnected'
+                    ? '#9B2C2C'
+                    : z.properties.status === 'restored'
+                      ? '#5B21B6'
+                      : '#172522',
+                haloColor: '#FFFFFF',
+                haloWidth: 3.5,
+              })
+              return {
+                type: 'Feature' as const,
+                id: spriteId,
+                geometry: z.geometry,
+                properties: { sprite_id: spriteId },
+              }
+            }),
+            ...geoCollections.roads.features
+              .filter((r) => r.geometry.coordinates.length >= 2)
+              .map((r) => {
+                const coords = r.geometry.coordinates
+                const start = coords[0]
+                const end = coords[coords.length - 1]
+                const mid: [number, number] = [
+                  (start[0] + end[0]) / 2,
+                  (start[1] + end[1]) / 2,
+                ]
+                const roadId = String(r.properties.feature_id)
+                const spriteId = `label-syn-road-${roadId}-${r.properties.status}`
+                const suffix =
+                  r.properties.status === 'direct_failure' ||
+                  r.properties.status === 'cascading_failure'
+                    ? ' (closed)'
+                    : r.properties.status === 'restored'
+                      ? ' (reopened)'
+                      : ''
+                registerTextSprite(map, spriteId, `${roadId}${suffix}`, {
+                  font: '600 10px Inter, system-ui, sans-serif',
+                  fillColor:
+                    suffix === ' (closed)'
+                      ? '#9B2C2C'
+                      : suffix === ' (reopened)'
+                        ? '#5B21B6'
+                        : '#3A4A46',
+                  haloColor: '#FCFDFA',
+                  haloWidth: 3.2,
+                })
+                return {
+                  type: 'Feature' as const,
+                  id: spriteId,
+                  geometry: { type: 'Point' as const, coordinates: mid },
+                  properties: { sprite_id: spriteId },
+                }
+              }),
+          ]
+        : []
+    ;(map.getSource('synthetic-labels') as GeoJSONSource | undefined)?.setData({
+      type: 'FeatureCollection',
+      features: syntheticLabelFeatures,
+    })
   }, [
     baselineData,
     before,
+    dataMode,
     geoCollections,
     mapData,
     mapReady,
@@ -2400,6 +2495,7 @@ export function TwinMap({
     setVis('lake-label-layer', useOsmBasemap && layerVisibility.labels)
     setVis('localities-layer', useOsmBasemap && layerVisibility.labels)
     setVis('facility-labels-layer', layerVisibility.infrastructure)
+    setVis('synthetic-labels-layer', dataMode === 'synthetic' && layerVisibility.infrastructure)
 
     setVis('zones-layer', layerVisibility.infrastructure)
     setVis('zones-selected', layerVisibility.infrastructure)
@@ -2416,7 +2512,7 @@ export function TwinMap({
     setVis('utility-stress-areas', layerVisibility.utilities)
     setVis('utility-stress-outlines', layerVisibility.utilities)
     setVis('utility-grid-links', layerVisibility.utilities)
-  }, [layerVisibility, mapReady, useOsmBasemap])
+  }, [dataMode, layerVisibility, mapReady, useOsmBasemap])
 
   // Reconstruct route exclusively for the selected residential zone without rebuilding roads
   const activeRoute: ReconstructedRoute | null = useMemo(() => {
@@ -2647,7 +2743,7 @@ export function TwinMap({
     const map = mapRef.current
     if (!map || !mapReady || !hasAnyGeometry) return
 
-    const datasetKey = `${provenanceMode}:${mapData?.dataset_version ?? ''}`
+    const datasetKey = `${dataMode}:${provenanceMode}:${mapData?.dataset_version ?? ''}`
     const isNewDataset = fittedDatasetKeyRef.current !== datasetKey
     const isExplicitRequest =
       handledExtentNonceRef.current !== mapExtentRequest.nonce
@@ -2659,6 +2755,7 @@ export function TwinMap({
 
     fitMapToExtent(map, isExplicitRequest ? mapExtentRequest.mode : 'core')
   }, [
+    dataMode,
     fitMapToExtent,
     hasAnyGeometry,
     mapData?.dataset_version,
@@ -2849,14 +2946,20 @@ export function TwinMap({
 
           <div
             className={`sm:hidden px-2.5 py-1 rounded-sm border font-label text-label-sm ${
-              provenanceMode === 'synthetic_demo'
-                ? 'border-[#B7791F]/40 bg-[#FEF7EC] text-[#8A5A12]'
-                : 'border-[#176B56]/35 bg-[#E3F5EF] text-[#103D35]'
+              dataMode === 'synthetic'
+                ? 'border-[#3B6E8C]/40 bg-[#EDF4F7] text-[#285068]'
+                : provenanceMode === 'synthetic_demo'
+                  ? 'border-[#B7791F]/40 bg-[#FEF7EC] text-[#8A5A12]'
+                  : 'border-[#176B56]/35 bg-[#E3F5EF] text-[#103D35]'
             }`}
           >
-            {provenanceMode === 'synthetic_demo'
-              ? 'Synthetic Demo'
-              : 'Mapped geography · Simulated hazards'}
+            {dataMode === 'fixture'
+              ? 'Offline Fixtures · Static'
+              : dataMode === 'synthetic'
+                ? 'Synthetic API · Interactive'
+                : provenanceMode === 'synthetic_demo'
+                  ? 'Synthetic Demo'
+                  : 'Mapped geography · Simulated hazards'}
           </div>
         </div>
 
@@ -3000,8 +3103,10 @@ export function TwinMap({
 
       {/* Bottom-Right Provenance & OpenStreetMap ODbL Attribution */}
       <div className="absolute bottom-3 right-3 z-10 bg-light-surface-bright border border-light-outline-variant rounded-sm px-2.5 py-1 font-label text-label-sm text-light-on-surface-variant flex items-center gap-2">
-        {provenanceMode === 'synthetic_demo' ? (
-          <span>Synthetic demo geometry · Local vector style</span>
+        {dataMode === 'synthetic' ? (
+          <span>Synthetic API network · Local vector style</span>
+        ) : provenanceMode === 'synthetic_demo' ? (
+          <span>Offline fixture geometry · Local vector style</span>
         ) : useFallbackBasemap ? (
           <span>
             <a
@@ -3068,7 +3173,11 @@ export function TwinMap({
             aria-hidden="true"
           />
           <span className="font-label text-label-lg text-light-on-surface">
-            Loading Bellandur dataset…
+            {dataMode === 'synthetic'
+              ? 'Loading synthetic network…'
+              : dataMode === 'fixture'
+                ? 'Loading offline fixture…'
+                : 'Loading Bellandur dataset…'}
           </span>
         </div>
       )}

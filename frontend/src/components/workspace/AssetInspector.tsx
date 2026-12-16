@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { useCascadePlayback, type PlaybackSpeed } from '../../hooks/useCascadePlayback'
+import { resolveAssetStatus } from '../../services/apiNormalization'
 import { buildCascadeAnalysis } from '../../utils/cascadeAnalysis'
 import { Info, Navigation, X, Zap } from 'lucide-react'
 import {
@@ -9,12 +10,14 @@ import {
 import type { JoinedIndexes } from '../../store/workspaceStore'
 import type {
   AssetStatus,
+  DataMode,
   SelectedAssetRef,
   SimulationResponse,
   ZoneAccessStatus,
 } from '../../types/contracts'
 
 interface AssetInspectorProps {
+  dataMode?: DataMode
   selectedAsset: SelectedAssetRef | null
   indexes: JoinedIndexes
   baselineData: SimulationResponse | null
@@ -26,9 +29,19 @@ interface AssetInspectorProps {
   onClose: () => void
 }
 
-function FailureControls({ baselineData, indexes, onSelectAsset }: Pick<AssetInspectorProps, 'baselineData' | 'indexes' | 'onSelectAsset'>) {
+function FailureControls({
+  dataMode,
+  baselineData,
+  indexes,
+  onSelectAsset,
+}: Pick<AssetInspectorProps, 'dataMode' | 'baselineData' | 'indexes' | 'onSelectAsset'>) {
   const steps = useMemo(() => buildCascadeAnalysis(baselineData?.cascade_events ?? []).steps, [baselineData])
-  const player = useCascadePlayback(steps, baselineData?.dataset_version ?? '')
+  const playbackKey = useMemo(
+    () =>
+      `${dataMode ?? ''}:${baselineData?.dataset_version ?? ''}:${baselineData?.scenario_id ?? ''}:${JSON.stringify(baselineData?.input_snapshot ?? null)}`,
+    [baselineData, dataMode],
+  )
+  const player = useCascadePlayback(steps, playbackKey)
   if (!steps.length) return null
   const playing = player.status === 'playing'
   const end = player.status === 'completed'
@@ -145,6 +158,7 @@ const ZONE_ACCESS_BADGES: Record<
 }
 
 export function AssetInspector({
+  dataMode,
   selectedAsset,
   indexes,
   baselineData,
@@ -156,18 +170,29 @@ export function AssetInspector({
   onClose,
 }: AssetInspectorProps) {
   const supplyAssets = Object.values(indexes.suppliesById)
+  const pumpAssets = Object.values(indexes.pumpsById)
 
-  const getAssetStatus = (id: string): AssetStatus => {
-    if (!baselineData) return 'baseline_unavailable'
-    return (
-      baselineData.asset_states[id] ??
-      baselineData.facility_states[id] ??
-      'baseline_unavailable'
-    )
+  const getAssetStatus = (id: string): AssetStatus =>
+    resolveAssetStatus(baselineData, id)
+
+  const resolveAssetRef = (id: string): SelectedAssetRef | null => {
+    if (indexes.suppliesById[id]) return { kind: 'supply', id }
+    if (indexes.pumpsById[id]) return { kind: 'pump', id }
+    if (indexes.roadFeaturesById[id]) return { kind: 'road', id }
+    if (indexes.facilityFeaturesById[id]) return { kind: 'facility', id }
+    if (indexes.zoneFeaturesById[id]) return { kind: 'zone', id }
+    return null
   }
 
   const renderDetails = () => {
     if (!selectedAsset) {
+      const failedAssets = baselineData?.failed_assets ?? []
+      const closedRoadIds = baselineData?.closed_road_ids ?? []
+      const showZoneRoutes =
+        Boolean(baselineData?.zone_accessibility.length) &&
+        (dataMode === 'synthetic' ||
+          (baselineData?.zone_accessibility.length ?? 0) <= 12)
+
       return (
         <div className="p-4 flex flex-col gap-5">
           <div className="p-3 rounded-sm border border-light-outline-variant bg-light-surface flex flex-col gap-1.5">
@@ -179,20 +204,126 @@ export function AssetInspector({
             </p>
           </div>
 
+          {showZoneRoutes && baselineData && (
+            <div className="flex flex-col gap-2">
+              <div className="flex items-center justify-between">
+                <span className="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant">
+                  Zone Accessibility &amp; Routes
+                </span>
+                <span className="font-label text-label-sm text-light-on-surface-variant tabular-nums">
+                  {baselineData.zone_accessibility.length}
+                </span>
+              </div>
+              <ul className="flex flex-col gap-1.5">
+                {baselineData.zone_accessibility.map((za) => {
+                  const beforeZa = findZoneAccessibility(beforeData, za.zone_id)
+                  const restored = Boolean(
+                    beforeData &&
+                      za.status === 'timely' &&
+                      beforeZa &&
+                      beforeZa.status !== 'timely',
+                  )
+                  const badge = restored
+                    ? ZONE_ACCESS_BADGES.restored
+                    : ZONE_ACCESS_BADGES[za.status]
+                  return (
+                    <li key={za.zone_id}>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onSelectAsset({ kind: 'zone', id: za.zone_id })
+                        }
+                        className="w-full p-2.5 rounded-sm border border-light-outline-variant bg-light-surface hover:border-light-primary text-left flex flex-col gap-1 transition-colors duration-state-change ease-state-change"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-label text-label-sm text-light-on-surface">
+                            Zone {za.zone_id}
+                            {za.facility_id ? ` → ${za.facility_id}` : ''}
+                          </span>
+                          <span
+                            className={`px-1.5 py-0.5 rounded-sm border font-label text-[11px] ${badge.className}`}
+                          >
+                            {badge.label}
+                          </span>
+                        </div>
+                        <div className="font-body text-[12px] text-light-on-surface-variant tabular-nums">
+                          {za.travel_min !== null
+                            ? `${za.travel_min} min · ${za.path_edge_ids.join(' → ') || 'Direct'}`
+                            : 'No passable route'}
+                        </div>
+                      </button>
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
+          )}
+
+          {baselineData && (
+            <div className="flex flex-col gap-2">
+              <div className="flex items-center justify-between">
+                <span className="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant">
+                  Failed Assets &amp; Closed Roads
+                </span>
+                <span className="font-label text-label-sm text-light-on-surface-variant tabular-nums">
+                  {failedAssets.length}
+                </span>
+              </div>
+              <div className="font-body text-[12px] text-light-on-surface-variant">
+                Closed roads:{' '}
+                <span className="font-medium text-light-on-surface">
+                  {closedRoadIds.length > 0 ? closedRoadIds.join(', ') : 'None'}
+                </span>
+              </div>
+              {failedAssets.length === 0 ? (
+                <p className="font-body text-body-sm text-light-outline">
+                  No failed assets under current conditions.
+                </p>
+              ) : (
+                <ul className="flex flex-col gap-1.5">
+                  {failedAssets.map((id) => {
+                    const status = getAssetStatus(id)
+                    const badge = STATUS_BADGE_STYLES[status]
+                    const ref = resolveAssetRef(id)
+                    return (
+                      <li key={id}>
+                        <button
+                          type="button"
+                          disabled={!ref}
+                          onClick={() => ref && onSelectAsset(ref)}
+                          className="w-full p-2 rounded-sm border border-light-outline-variant bg-light-surface hover:border-light-primary text-left flex items-center justify-between gap-2 disabled:opacity-75"
+                        >
+                          <span className="font-label text-label-sm text-light-on-surface truncate">
+                            {id}
+                          </span>
+                          <span
+                            className={`px-1.5 py-0.5 rounded-sm border font-label text-[11px] shrink-0 ${badge.className}`}
+                          >
+                            {badge.label}
+                          </span>
+                        </button>
+                      </li>
+                    )
+                  })}
+                </ul>
+              )}
+            </div>
+          )}
+
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between">
               <span className="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant">
                 Simulated Grid Nodes
               </span>
               <span className="font-label text-label-sm text-light-on-surface-variant tabular-nums">
-                {supplyAssets.length}
+                {supplyAssets.length + (pumpAssets.length <= 4 ? pumpAssets.length : 0)}
               </span>
             </div>
             <p className="font-body text-body-sm text-light-on-surface-variant">
               Supply locations and dependencies are illustrative. Select a node to inspect its status.
             </p>
 
-            {supplyAssets.length === 0 ? (
+            {supplyAssets.length === 0 && pumpAssets.length === 0 ? (
               <p className="font-body text-body-sm text-light-outline">
                 No schematic supply nodes loaded.
               </p>
@@ -226,6 +357,31 @@ export function AssetInspector({
                     </li>
                   )
                 })}
+                {pumpAssets.length <= 4 &&
+                  pumpAssets.map((pump) => {
+                    const status = getAssetStatus(pump.id)
+                    const badge = STATUS_BADGE_STYLES[status]
+                    return (
+                      <li key={pump.id}>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onSelectAsset({ kind: 'pump', id: pump.id })
+                          }
+                          className="w-full p-2.5 rounded-sm border border-light-outline-variant bg-light-surface hover:border-light-primary text-left flex items-center justify-between gap-2 transition-colors duration-state-change ease-state-change"
+                        >
+                          <span className="font-label text-label-sm text-light-on-surface">
+                            {pump.id} (pump)
+                          </span>
+                          <span
+                            className={`px-1.5 py-0.5 rounded-sm border font-label text-label-sm ${badge.className}`}
+                          >
+                            {badge.label}
+                          </span>
+                        </button>
+                      </li>
+                    )
+                  })}
               </ul>
             )}
           </div>
@@ -511,10 +667,12 @@ export function AssetInspector({
         : STATUS_BADGE_STYLES[status]
       const categoryText = isReference
         ? 'Reference Healthcare (Not Simulation-Eligible)'
-        : Boolean(props.point_method) ||
-            props.source?.toLowerCase().includes('openstreetmap')
-          ? 'Emergency Hospital · OSM Footprint'
-          : 'Emergency Hospital · Directory Record'
+        : props.source === 'synthetic'
+          ? 'Emergency Hospital · Synthetic Fixture'
+          : Boolean(props.point_method) ||
+              props.source?.toLowerCase().includes('openstreetmap')
+            ? 'Emergency Hospital · OSM Footprint'
+            : 'Emergency Hospital · Directory Record'
       const availabilityAssumed =
         props.availability_assumed ?? netFac?.availability_assumed
 
@@ -648,6 +806,8 @@ export function AssetInspector({
 
         <dl className="border-t border-light-outline-variant">
           <PropertyRow label="Kind" value={supply.kind} />
+          <PropertyRow label="Dependency Rule" value={supply.dependency_rule} />
+          <PropertyRow label="Exposure" value={supply.exposure} />
           <PropertyRow label="Storm Threshold" value={supply.storm_threshold} />
           <PropertyRow
             label="Coordinates [lon, lat]"
@@ -695,7 +855,7 @@ export function AssetInspector({
         </div>
       </div>
 
-      <FailureControls baselineData={baselineData} indexes={indexes} onSelectAsset={onSelectAsset} />
+      <FailureControls dataMode={dataMode} baselineData={baselineData} indexes={indexes} onSelectAsset={onSelectAsset} />
       <div className="flex-1">{renderDetails()}</div>
     </aside>
   )
