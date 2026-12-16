@@ -1,8 +1,7 @@
-import { useMemo } from 'react'
-import { useCascadePlayback, type PlaybackSpeed } from '../../hooks/useCascadePlayback'
+import { GitBranch, Info, Navigation, Play, X, Zap } from 'lucide-react'
+import { useState } from 'react'
+import type { CascadePlayback, PlaybackSpeed } from '../../hooks/useCascadePlayback'
 import { resolveAssetStatus } from '../../services/apiNormalization'
-import { buildCascadeAnalysis } from '../../utils/cascadeAnalysis'
-import { Info, Navigation, X, Zap } from 'lucide-react'
 import {
   findZoneAccessibility,
   reconstructZoneRoute,
@@ -15,6 +14,17 @@ import type {
   SimulationResponse,
   ZoneAccessStatus,
 } from '../../types/contracts'
+import {
+  explainFailure,
+  traceDownstream,
+  traceUpstream,
+  type CascadeAnalysis,
+} from '../../utils/cascadeAnalysis'
+import {
+  resolveCascadeAssetCoordinate,
+  resolveCascadeAssetLabel,
+  resolveCascadeAssetRef,
+} from '../../utils/cascadeLookup'
 
 interface AssetInspectorProps {
   dataMode?: DataMode
@@ -24,53 +34,114 @@ interface AssetInspectorProps {
   normalBaselineData?: SimulationResponse | null
   postInvestmentData?: SimulationResponse | null
   beforeData?: SimulationResponse | null
+  cascadeAnalysis: CascadeAnalysis
+  cascadePlayback: CascadePlayback
   onSelectAsset: (asset: SelectedAssetRef | null) => void
   onFitRoute?: () => void
+  onPlayCascadeChain?: (assetId: string) => void
   onClose: () => void
 }
 
 function FailureControls({
-  dataMode,
-  baselineData,
+  cascadePlayback,
   indexes,
   onSelectAsset,
-}: Pick<AssetInspectorProps, 'dataMode' | 'baselineData' | 'indexes' | 'onSelectAsset'>) {
-  const steps = useMemo(() => buildCascadeAnalysis(baselineData?.cascade_events ?? []).steps, [baselineData])
-  const playbackKey = useMemo(
-    () =>
-      `${dataMode ?? ''}:${baselineData?.dataset_version ?? ''}:${baselineData?.scenario_id ?? ''}:${JSON.stringify(baselineData?.input_snapshot ?? null)}`,
-    [baselineData, dataMode],
-  )
-  const player = useCascadePlayback(steps, playbackKey)
-  if (!steps.length) return null
+}: Pick<AssetInspectorProps, 'cascadePlayback' | 'indexes' | 'onSelectAsset'>) {
+  const player = cascadePlayback
+  if (!player.totalSteps) return null
   const playing = player.status === 'playing'
   const end = player.status === 'completed'
   function asset(id: string) {
-    const kind = indexes.suppliesById[id] ? 'supply' : indexes.pumpsById[id] ? 'pump'
-      : indexes.roadFeaturesById[id] ? 'road' : indexes.facilityFeaturesById[id] ? 'facility' : null
-    if (!kind) return <span key={id}>{id}</span>
-    return <button type="button" key={id} className="underline break-all text-teal-800"
-      onClick={() => { player.pause(); onSelectAsset({ kind, id }) }}>{id}</button>
+    const targetRef = resolveCascadeAssetRef(id, indexes)
+    if (!targetRef) return <span key={id}>{id}</span>
+    return (
+      <button
+        type="button"
+        key={id}
+        className="underline break-all text-teal-800"
+        onClick={() => {
+          player.pause()
+          onSelectAsset(targetRef)
+        }}
+      >
+        {id}
+      </button>
+    )
   }
-  const style = 'rounded border border-light-outline-variant px-2 py-1 hover:bg-white disabled:opacity-40'
-  return <section aria-label="Failure playback" className="border-b border-light-outline-variant bg-[#f3f8f6] px-4 py-3 text-xs space-y-2">
-    <div className="flex justify-between"><strong>Failure sequence</strong><span>{player.stepIndex + 1} / {steps.length}</span></div>
-    <div className="flex gap-1 items-center">
-      <button type="button" className={style} disabled={player.stepIndex < 0} onClick={player.previousStep}>Back</button>
-      {!player.reducedMotion && <button type="button" className={style}
-        onClick={playing ? player.pause : end ? player.replay : player.play}>{playing ? 'Pause' : end ? 'Replay' : 'Play'}</button>}
-      <button type="button" className={style} disabled={end} onClick={player.nextStep}>Next</button>
-      <button type="button" className={style} onClick={player.reset}>Reset</button>
-      {!player.reducedMotion && <select className="ml-auto" aria-label="Playback speed" value={player.speed}
-        onChange={e => player.setSpeed(Number(e.target.value) as PlaybackSpeed)}>
-        {[0.5,1,2,4].map(n => <option key={n} value={n}>{n}×</option>)}</select>}
-    </div>
-    <p className="text-slate-600">Evaluation order only. Map shows the full result.</p>
-    {player.currentStep?.events.map((event,i) => <div key={i} className="rounded bg-white p-2">
-      <div className="flex gap-1 flex-wrap">{event.cause_ids.map(asset)} → {asset(event.asset_id)}</div>
-      <p className="mt-1">{event.reason}</p>
-    </div>)}
-  </section>
+  const style =
+    'rounded border border-light-outline-variant px-2 py-1 hover:bg-white disabled:opacity-40'
+  return (
+    <section
+      aria-label="Failure playback"
+      className="border-b border-light-outline-variant bg-[#f3f8f6] px-4 py-3 text-xs space-y-2"
+    >
+      <div className="flex justify-between">
+        <strong>Failure sequence</strong>
+        <span>
+          {player.stepIndex + 1} / {player.totalSteps}
+        </span>
+      </div>
+      <div className="flex gap-1 items-center">
+        <button
+          type="button"
+          className={style}
+          disabled={player.stepIndex < 0}
+          onClick={player.previousStep}
+        >
+          Back
+        </button>
+        {!player.reducedMotion && (
+          <button
+            type="button"
+            className={style}
+            onClick={
+              playing ? player.pause : end ? player.replay : player.play
+            }
+          >
+            {playing ? 'Pause' : end ? 'Replay' : 'Play'}
+          </button>
+        )}
+        <button
+          type="button"
+          className={style}
+          disabled={end}
+          onClick={player.nextStep}
+        >
+          Next
+        </button>
+        <button type="button" className={style} onClick={player.reset}>
+          Reset
+        </button>
+        {!player.reducedMotion && (
+          <select
+            className="ml-auto"
+            aria-label="Playback speed"
+            value={player.speed}
+            onChange={(e) =>
+              player.setSpeed(Number(e.target.value) as PlaybackSpeed)
+            }
+          >
+            {[0.5, 1, 2, 4].map((n) => (
+              <option key={n} value={n}>
+                {n}×
+              </option>
+            ))}
+          </select>
+        )}
+      </div>
+      <p className="text-slate-600">
+        Evaluation order only. Use Cascade Explorer for progressive map playback.
+      </p>
+      {player.currentStep?.events.map((event, i) => (
+        <div key={i} className="rounded bg-white p-2">
+          <div className="flex gap-1 flex-wrap">
+            {event.cause_ids.map(asset)} → {asset(event.asset_id)}
+          </div>
+          <p className="mt-1">{event.reason}</p>
+        </div>
+      ))}
+    </section>
+  )
 }
 
 const STATUS_BADGE_STYLES: Record<
@@ -157,6 +228,169 @@ const ZONE_ACCESS_BADGES: Record<
   },
 }
 
+function CascadeChainSection({
+  assetId,
+  cascadeAnalysis,
+  indexes,
+  onSelectAsset,
+  onPlayCascadeChain,
+}: {
+  assetId: string
+  cascadeAnalysis: CascadeAnalysis
+  indexes: JoinedIndexes
+  onSelectAsset: (asset: SelectedAssetRef | null) => void
+  onPlayCascadeChain?: (assetId: string) => void
+}) {
+  const [showAllDownstream, setShowAllDownstream] = useState(false)
+  const node = cascadeAnalysis.nodes.get(assetId)
+  if (!node || (node.events.length === 0 && node.dependentIds.size === 0)) {
+    return null
+  }
+
+  const immediateCauses = Array.from(node.causeIds)
+  const upstream = traceUpstream(cascadeAnalysis, assetId).filter(
+    (n) => n.events.length > 0 || n.id === 'storm' || n.id === 'flood',
+  )
+  const downstream = traceDownstream(cascadeAnalysis, assetId).filter(
+    (n) => n.events.length > 0,
+  )
+  const visibleDownstream = showAllDownstream
+    ? downstream
+    : downstream.slice(0, 10)
+
+  const renderAssetButton = (id: string, tone: 'cause' | 'downstream') => {
+    const targetRef = resolveCascadeAssetRef(id, indexes)
+    const label = resolveCascadeAssetLabel(id, indexes)
+    const hasCoord = resolveCascadeAssetCoordinate(id, indexes) !== null
+    const toneClass =
+      tone === 'cause'
+        ? 'border-[#D97706]/40 bg-[#FEF7EC] text-[#92400E]'
+        : 'border-[#C13F3F]/35 bg-[#FDF2F2] text-[#9B2C2C]'
+
+    if (!targetRef) {
+      return (
+        <span
+          key={id}
+          className="inline-flex items-center px-2 py-0.5 rounded-sm border border-light-outline-variant bg-light-surface font-label text-[11px] text-light-on-surface-variant"
+        >
+          {label}
+        </span>
+      )
+    }
+
+    return (
+      <button
+        key={id}
+        type="button"
+        onClick={() => onSelectAsset(targetRef)}
+        title={
+          hasCoord
+            ? `Inspect and focus ${label}`
+            : `Inspect ${label} (no map coordinates)`
+        }
+        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-sm border font-label text-[11px] hover:underline ${toneClass}`}
+      >
+        <span>{label}</span>
+        {!hasCoord && <span className="opacity-70">(no coords)</span>}
+      </button>
+    )
+  }
+
+  return (
+    <div className="px-4 pb-4 pt-3 border-t border-light-outline-variant flex flex-col gap-3">
+      <div className="flex items-center justify-between gap-2">
+        <span className="inline-flex items-center gap-1.5 font-label text-label-sm uppercase tracking-wider text-light-primary">
+          <GitBranch className="w-3.5 h-3.5" aria-hidden="true" />
+          Failure Cascade Chain
+        </span>
+        {onPlayCascadeChain && (
+          <button
+            type="button"
+            onClick={() => onPlayCascadeChain(assetId)}
+            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-forest text-white font-label text-[11px] hover:bg-evergreen"
+          >
+            <Play className="w-3 h-3" aria-hidden="true" />
+            <span>Play chain</span>
+          </button>
+        )}
+      </div>
+
+      {node.events.length > 0 && (
+        <div className="flex flex-col gap-1.5">
+          {node.events.map((ev) => (
+            <p
+              key={`${ev.step}-${ev.asset_id}`}
+              className="p-2 rounded-sm border border-light-outline-variant bg-light-surface font-body text-[12px] leading-4 text-light-on-surface"
+            >
+              {explainFailure(ev)}
+            </p>
+          ))}
+        </div>
+      )}
+
+      <div className="flex flex-col gap-1">
+        <span className="font-label text-[11px] text-light-on-surface-variant">
+          Immediate Causes ({immediateCauses.length})
+        </span>
+        {immediateCauses.length === 0 ? (
+          <span className="font-body text-[12px] text-light-outline">
+            None reported.
+          </span>
+        ) : (
+          <div className="flex flex-wrap gap-1.5">
+            {immediateCauses.map((id) => renderAssetButton(id, 'cause'))}
+          </div>
+        )}
+      </div>
+
+      <div className="flex flex-col gap-1">
+        <span className="font-label text-[11px] text-light-on-surface-variant">
+          Upstream Dependencies ({upstream.length})
+        </span>
+        {upstream.length === 0 ? (
+          <span className="font-body text-[12px] text-light-outline">
+            Direct trigger (no upstream nodes).
+          </span>
+        ) : (
+          <div className="flex flex-wrap gap-1.5">
+            {upstream.map((u) => renderAssetButton(u.id, 'cause'))}
+          </div>
+        )}
+      </div>
+
+      <div className="flex flex-col gap-1">
+        <span className="font-label text-[11px] text-light-on-surface-variant">
+          Downstream Consequences ({downstream.length})
+        </span>
+        {downstream.length === 0 ? (
+          <span className="font-body text-[12px] text-light-outline">
+            No downstream asset failures triggered.
+          </span>
+        ) : (
+          <div className="flex flex-col gap-1.5">
+            <div className="flex flex-wrap gap-1.5">
+              {visibleDownstream.map((d) =>
+                renderAssetButton(d.id, 'downstream'),
+              )}
+            </div>
+            {downstream.length > 10 && (
+              <button
+                type="button"
+                onClick={() => setShowAllDownstream((prev) => !prev)}
+                className="self-start font-label text-[11px] text-light-primary hover:underline"
+              >
+                {showAllDownstream
+                  ? 'Show fewer'
+                  : `Show all ${downstream.length} affected assets`}
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
 export function AssetInspector({
   dataMode,
   selectedAsset,
@@ -165,8 +399,11 @@ export function AssetInspector({
   normalBaselineData,
   postInvestmentData,
   beforeData,
+  cascadeAnalysis,
+  cascadePlayback,
   onSelectAsset,
   onFitRoute,
+  onPlayCascadeChain,
   onClose,
 }: AssetInspectorProps) {
   const supplyAssets = Object.values(indexes.suppliesById)
@@ -855,8 +1092,23 @@ export function AssetInspector({
         </div>
       </div>
 
-      <FailureControls dataMode={dataMode} baselineData={baselineData} indexes={indexes} onSelectAsset={onSelectAsset} />
-      <div className="flex-1">{renderDetails()}</div>
+      <FailureControls
+        cascadePlayback={cascadePlayback}
+        indexes={indexes}
+        onSelectAsset={onSelectAsset}
+      />
+      <div className="flex-1">
+        {renderDetails()}
+        {selectedAsset && (
+          <CascadeChainSection
+            assetId={selectedAsset.id}
+            cascadeAnalysis={cascadeAnalysis}
+            indexes={indexes}
+            onSelectAsset={onSelectAsset}
+            onPlayCascadeChain={onPlayCascadeChain}
+          />
+        )}
+      </div>
     </aside>
   )
 }

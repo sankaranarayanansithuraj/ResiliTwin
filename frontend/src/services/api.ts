@@ -35,7 +35,30 @@ interface ApiErrorPayload {
   detail?: unknown
 }
 
-async function parseApiError(response: Response, endpoint: string): Promise<Error> {
+export async function parseApiError(response: Response, endpoint: string): Promise<Error> {
+  if (response.status === 503) {
+    // FastAPI returns actionable detail for pinned inputs. Proxies may instead
+    // send plain text, a broken JSON document, or an HTML error page.
+    const fallback = endpoint.startsWith('/api/bellandur/') || endpoint === '/api/map/bellandur'
+      ? 'Retry the request. If Bellandur inputs changed or are unavailable, restore validated files and restart the backend.'
+      : 'Check that the backend is running, then retry the request.'
+    let detail = ''
+    try {
+      const text = (await response.text()).trim()
+      if (text.startsWith('{') || response.headers.get('content-type')?.includes('json')) {
+        const payload: ApiErrorPayload = JSON.parse(text)
+        if (typeof payload?.detail === 'string') detail = payload.detail.trim()
+      } else if (!text.startsWith('[')) {
+        detail = text
+      }
+    } catch {
+      // Keep the recovery instructions when the response cannot be decoded.
+    }
+    if (detail.length > 500 || /[<>]/.test(detail)) detail = ''
+    const guidance = /restart the backend/i.test(detail) ? '' : fallback
+    return new Error(['HTTP 503', detail, guidance].filter(Boolean).join(' - '))
+  }
+
   if (response.status === 404) {
     try {
       const payload = (await response.json()) as ApiErrorPayload
