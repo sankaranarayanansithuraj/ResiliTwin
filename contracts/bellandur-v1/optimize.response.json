@@ -1,0 +1,355 @@
+{
+  "selected_interventions": [
+    "pump-0-backup"
+  ],
+  "total_cost_inr": 1000000,
+  "remaining_budget_inr": 1500000,
+  "baseline_accessibility": 33.333333333333336,
+  "optimized_accessibility": 100.0,
+  "improvement_pp": 66.66666666666666,
+  "evaluated_portfolios": 4,
+  "no_action": {
+    "selected_interventions": [],
+    "accessibility_percent": 33.333333333333336,
+    "total_cost_inr": 0,
+    "remaining_budget_inr": 2500000,
+    "simulation": {
+      "scenario_id": "bellandur-custom",
+      "input_snapshot": {
+        "flood_severity": 1.0,
+        "storm_severity": 1.0,
+        "access_threshold_min": 15.0,
+        "scenario_id": "bellandur-custom"
+      },
+      "dataset_version": "synthetic-demo-v1-stress-v1",
+      "selected_interventions": [],
+      "asset_states": {
+        "H": "operational",
+        "grid-0": "direct_failure",
+        "grid-1": "direct_failure",
+        "pump-0": "cascading_failure",
+        "AJ": "operational",
+        "BJ": "operational",
+        "JH": "cascading_failure",
+        "CH": "operational"
+      },
+      "failed_assets": [
+        "grid-0",
+        "grid-1",
+        "pump-0",
+        "JH"
+      ],
+      "closed_road_ids": [
+        "JH"
+      ],
+      "facility_states": {
+        "H": "operational"
+      },
+      "cascade_events": [
+        {
+          "asset_id": "grid-0",
+          "cause_ids": [
+            "storm"
+          ],
+          "reason": "Storm severity reached the asset threshold.",
+          "step": 1
+        },
+        {
+          "asset_id": "grid-1",
+          "cause_ids": [
+            "storm"
+          ],
+          "reason": "Storm severity reached the asset threshold.",
+          "step": 2
+        },
+        {
+          "asset_id": "pump-0",
+          "cause_ids": [
+            "grid-0"
+          ],
+          "reason": "ALL supply requirement failed.",
+          "step": 3
+        },
+        {
+          "asset_id": "JH",
+          "cause_ids": [
+            "flood",
+            "pump-0"
+          ],
+          "reason": "Flood stress 0.80 reached road tolerance 0.60.",
+          "step": 4
+        }
+      ],
+      "road_stress": {
+        "AJ": 0.1,
+        "BJ": 0.1,
+        "JH": 0.8,
+        "CH": 0.1
+      },
+      "zone_accessibility": [
+        {
+          "zone_id": "A",
+          "facility_id": null,
+          "travel_min": null,
+          "path_edge_ids": [],
+          "status": "disconnected"
+        },
+        {
+          "zone_id": "B",
+          "facility_id": null,
+          "travel_min": null,
+          "path_edge_ids": [],
+          "status": "disconnected"
+        },
+        {
+          "zone_id": "C",
+          "facility_id": "H",
+          "travel_min": 7,
+          "path_edge_ids": [
+            "CH"
+          ],
+          "status": "timely"
+        }
+      ],
+      "summary": {
+        "accessibility_percent": 33.333333333333336,
+        "timely_zones": [
+          "C"
+        ],
+        "delayed_zones": [],
+        "disconnected_zones": [
+          "A",
+          "B"
+        ],
+        "median_reachable_min": 7,
+        "direct_failures": 2,
+        "cascading_failures": 2
+      }
+    }
+  },
+  "greedy_comparison": {
+    "selected_interventions": [
+      "pump-0-backup"
+    ],
+    "accessibility_percent": 100.0,
+    "total_cost_inr": 1000000,
+    "remaining_budget_inr": 1500000,
+    "simulation": {
+      "scenario_id": "bellandur-custom",
+      "input_snapshot": {
+        "flood_severity": 1.0,
+        "storm_severity": 1.0,
+        "access_threshold_min": 15.0,
+        "scenario_id": "bellandur-custom"
+      },
+      "dataset_version": "synthetic-demo-v1-stress-v1",
+      "selected_interventions": [
+        "pump-0-backup"
+      ],
+      "asset_states": {
+        "H": "operational",
+        "grid-0": "direct_failure",
+        "grid-1": "direct_failure",
+        "pump-0": "operational",
+        "AJ": "operational",
+        "BJ": "operational",
+        "JH": "operational",
+        "CH": "operational"
+      },
+      "failed_assets": [
+        "grid-0",
+        "grid-1"
+      ],
+      "closed_road_ids": [],
+      "facility_states": {
+        "H": "operational"
+      },
+      "cascade_events": [
+        {
+          "asset_id": "grid-0",
+          "cause_ids": [
+            "storm"
+          ],
+          "reason": "Storm severity reached the asset threshold.",
+          "step": 1
+        },
+        {
+          "asset_id": "grid-1",
+          "cause_ids": [
+            "storm"
+          ],
+          "reason": "Storm severity reached the asset threshold.",
+          "step": 2
+        }
+      ],
+      "road_stress": {
+        "AJ": 0.1,
+        "BJ": 0.1,
+        "JH": 0.5599999999999999,
+        "CH": 0.1
+      },
+      "zone_accessibility": [
+        {
+          "zone_id": "A",
+          "facility_id": "H",
+          "travel_min": 9,
+          "path_edge_ids": [
+            "AJ",
+            "JH"
+          ],
+          "status": "timely"
+        },
+        {
+          "zone_id": "B",
+          "facility_id": "H",
+          "travel_min": 11,
+          "path_edge_ids": [
+            "BJ",
+            "JH"
+          ],
+          "status": "timely"
+        },
+        {
+          "zone_id": "C",
+          "facility_id": "H",
+          "travel_min": 7,
+          "path_edge_ids": [
+            "CH"
+          ],
+          "status": "timely"
+        }
+      ],
+      "summary": {
+        "accessibility_percent": 100.0,
+        "timely_zones": [
+          "A",
+          "B",
+          "C"
+        ],
+        "delayed_zones": [],
+        "disconnected_zones": [],
+        "median_reachable_min": 9,
+        "direct_failures": 2,
+        "cascading_failures": 0
+      }
+    }
+  },
+  "exact": {
+    "selected_interventions": [
+      "pump-0-backup"
+    ],
+    "accessibility_percent": 100.0,
+    "total_cost_inr": 1000000,
+    "remaining_budget_inr": 1500000,
+    "simulation": {
+      "scenario_id": "bellandur-custom",
+      "input_snapshot": {
+        "flood_severity": 1.0,
+        "storm_severity": 1.0,
+        "access_threshold_min": 15.0,
+        "scenario_id": "bellandur-custom"
+      },
+      "dataset_version": "synthetic-demo-v1-stress-v1",
+      "selected_interventions": [
+        "pump-0-backup"
+      ],
+      "asset_states": {
+        "H": "operational",
+        "grid-0": "direct_failure",
+        "grid-1": "direct_failure",
+        "pump-0": "operational",
+        "AJ": "operational",
+        "BJ": "operational",
+        "JH": "operational",
+        "CH": "operational"
+      },
+      "failed_assets": [
+        "grid-0",
+        "grid-1"
+      ],
+      "closed_road_ids": [],
+      "facility_states": {
+        "H": "operational"
+      },
+      "cascade_events": [
+        {
+          "asset_id": "grid-0",
+          "cause_ids": [
+            "storm"
+          ],
+          "reason": "Storm severity reached the asset threshold.",
+          "step": 1
+        },
+        {
+          "asset_id": "grid-1",
+          "cause_ids": [
+            "storm"
+          ],
+          "reason": "Storm severity reached the asset threshold.",
+          "step": 2
+        }
+      ],
+      "road_stress": {
+        "AJ": 0.1,
+        "BJ": 0.1,
+        "JH": 0.5599999999999999,
+        "CH": 0.1
+      },
+      "zone_accessibility": [
+        {
+          "zone_id": "A",
+          "facility_id": "H",
+          "travel_min": 9,
+          "path_edge_ids": [
+            "AJ",
+            "JH"
+          ],
+          "status": "timely"
+        },
+        {
+          "zone_id": "B",
+          "facility_id": "H",
+          "travel_min": 11,
+          "path_edge_ids": [
+            "BJ",
+            "JH"
+          ],
+          "status": "timely"
+        },
+        {
+          "zone_id": "C",
+          "facility_id": "H",
+          "travel_min": 7,
+          "path_edge_ids": [
+            "CH"
+          ],
+          "status": "timely"
+        }
+      ],
+      "summary": {
+        "accessibility_percent": 100.0,
+        "timely_zones": [
+          "A",
+          "B",
+          "C"
+        ],
+        "delayed_zones": [],
+        "disconnected_zones": [],
+        "median_reachable_min": 9,
+        "direct_failures": 2,
+        "cascading_failures": 0
+      }
+    }
+  },
+  "dataset_version": "synthetic-demo-v1-stress-v1",
+  "warnings": [
+    "Hypothetical 400 m stress areas, utilities and upgrade costs. Equal-weight origins, 20 km/h assumed speed. Directory sites include specialist care. Operating status, entrances and suitability for emergencies are unverified."
+  ],
+  "input_snapshot": {
+    "flood_severity": 1.0,
+    "storm_severity": 1.0,
+    "access_threshold_min": 15.0,
+    "budget_inr": 2500000
+  },
+  "model_version": "stress-v1"
+}

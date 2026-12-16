@@ -1,0 +1,105 @@
+{
+  "scenario_id": "bellandur-custom",
+  "input_snapshot": {
+    "flood_severity": 1.0,
+    "storm_severity": 1.0,
+    "access_threshold_min": 15.0,
+    "selected_ids": [
+      "pump-0-backup"
+    ]
+  },
+  "dataset_version": "synthetic-demo-v1-stress-v1",
+  "selected_interventions": [
+    "pump-0-backup"
+  ],
+  "asset_states": {
+    "H": "operational",
+    "grid-0": "direct_failure",
+    "grid-1": "direct_failure",
+    "pump-0": "operational",
+    "AJ": "operational",
+    "BJ": "operational",
+    "JH": "operational",
+    "CH": "operational"
+  },
+  "failed_assets": [
+    "grid-0",
+    "grid-1"
+  ],
+  "closed_road_ids": [],
+  "facility_states": {
+    "H": "operational"
+  },
+  "cascade_events": [
+    {
+      "asset_id": "grid-0",
+      "cause_ids": [
+        "storm"
+      ],
+      "reason": "Storm severity reached the asset threshold.",
+      "step": 1
+    },
+    {
+      "asset_id": "grid-1",
+      "cause_ids": [
+        "storm"
+      ],
+      "reason": "Storm severity reached the asset threshold.",
+      "step": 2
+    }
+  ],
+  "road_stress": {
+    "AJ": 0.1,
+    "BJ": 0.1,
+    "JH": 0.5599999999999999,
+    "CH": 0.1
+  },
+  "zone_accessibility": [
+    {
+      "zone_id": "A",
+      "facility_id": "H",
+      "travel_min": 9,
+      "path_edge_ids": [
+        "AJ",
+        "JH"
+      ],
+      "status": "timely"
+    },
+    {
+      "zone_id": "B",
+      "facility_id": "H",
+      "travel_min": 11,
+      "path_edge_ids": [
+        "BJ",
+        "JH"
+      ],
+      "status": "timely"
+    },
+    {
+      "zone_id": "C",
+      "facility_id": "H",
+      "travel_min": 7,
+      "path_edge_ids": [
+        "CH"
+      ],
+      "status": "timely"
+    }
+  ],
+  "summary": {
+    "accessibility_percent": 100.0,
+    "timely_zones": [
+      "A",
+      "B",
+      "C"
+    ],
+    "delayed_zones": [],
+    "disconnected_zones": [],
+    "median_reachable_min": 9,
+    "direct_failures": 2,
+    "cascading_failures": 0
+  },
+  "warnings": [
+    "Hypothetical 400 m stress areas, utilities and upgrade costs. Equal-weight origins, 20 km/h assumed speed. Directory sites include specialist care. Operating status, entrances and suitability for emergencies are unverified."
+  ],
+  "model_version": "stress-v1"
+}

@@ -1,0 +1,219 @@
+{
+  "roads": {
+    "type": "FeatureCollection",
+    "features": [
+      {
+        "type": "Feature",
+        "id": "AJ",
+        "geometry": {
+          "type": "LineString",
+          "coordinates": [
+            [
+              77.656,
+              12.925
+            ],
+            [
+              77.662,
+              12.925
+            ]
+          ]
+        },
+        "properties": {
+          "id": "AJ",
+          "source": "synthetic",
+          "from_node": "A",
+          "to_node": "J",
+          "parallel_key": "0",
+          "length_m": 1200,
+          "speed_kmh": 18,
+          "travel_min": 4,
+          "exposure": null,
+          "tolerance": null
+        }
+      },
+      {
+        "type": "Feature",
+        "id": "BJ",
+        "geometry": {
+          "type": "LineString",
+          "coordinates": [
+            [
+              77.658,
+              12.929
+            ],
+            [
+              77.662,
+              12.925
+            ]
+          ]
+        },
+        "properties": {
+          "id": "BJ",
+          "source": "synthetic",
+          "from_node": "B",
+          "to_node": "J",
+          "parallel_key": "0",
+          "length_m": 1800,
+          "speed_kmh": 18,
+          "travel_min": 6,
+          "exposure": null,
+          "tolerance": null
+        }
+      },
+      {
+        "type": "Feature",
+        "id": "JH",
+        "geometry": {
+          "type": "LineString",
+          "coordinates": [
+            [
+              77.662,
+              12.925
+            ],
+            [
+              77.667,
+              12.925
+            ],
+            [
+              77.672,
+              12.925
+            ]
+          ]
+        },
+        "properties": {
+          "id": "JH",
+          "source": "synthetic",
+          "from_node": "J",
+          "to_node": "H",
+          "parallel_key": "0",
+          "length_m": 1500,
+          "speed_kmh": 18,
+          "travel_min": 5,
+          "exposure": null,
+          "tolerance": null
+        }
+      },
+      {
+        "type": "Feature",
+        "id": "CH",
+        "geometry": {
+          "type": "LineString",
+          "coordinates": [
+            [
+              77.673,
+              12.919
+            ],
+            [
+              77.672,
+              12.925
+            ]
+          ]
+        },
+        "properties": {
+          "id": "CH",
+          "source": "synthetic",
+          "from_node": "C",
+          "to_node": "H",
+          "parallel_key": "0",
+          "length_m": 2100,
+          "speed_kmh": 18,
+          "travel_min": 7,
+          "exposure": null,
+          "tolerance": null
+        }
+      }
+    ]
+  },
+  "zones": {
+    "type": "FeatureCollection",
+    "features": [
+      {
+        "type": "Feature",
+        "id": "A",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.656,
+            12.925
+          ]
+        },
+        "properties": {
+          "id": "A",
+          "source": "synthetic",
+          "road_node": "A",
+          "weight": 1,
+          "weight_basis": "equal",
+          "baseline_connected": true
+        }
+      },
+      {
+        "type": "Feature",
+        "id": "B",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.658,
+            12.929
+          ]
+        },
+        "properties": {
+          "id": "B",
+          "source": "synthetic",
+          "road_node": "B",
+          "weight": 1,
+          "weight_basis": "equal",
+          "baseline_connected": true
+        }
+      },
+      {
+        "type": "Feature",
+        "id": "C",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.673,
+            12.919
+          ]
+        },
+        "properties": {
+          "id": "C",
+          "source": "synthetic",
+          "road_node": "C",
+          "weight": 1,
+          "weight_basis": "equal",
+          "baseline_connected": true
+        }
+      }
+    ]
+  },
+  "facilities": {
+    "type": "FeatureCollection",
+    "features": [
+      {
+        "type": "Feature",
+        "id": "H",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.672,
+            12.925
+          ]
+        },
+        "properties": {
+          "id": "H",
+          "source": "synthetic",
+          "road_node": "H",
+          "backup": true,
+          "supply_ids": [],
+          "service_assumption": "always available",
+          "name": "Demo facility",
+          "snap_m": 0
+        }
+      }
+    ]
+  },
+  "dataset_version": "synthetic-demo-v1",
+  "warnings": [
+    "Synthetic demo only"
+  ]
+}
