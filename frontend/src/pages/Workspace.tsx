@@ -62,17 +62,30 @@ export function Workspace({ onBackToLanding }: WorkspaceProps) {
     message?: string
     pending?: boolean
   }>()
+  const chart = useRef<HTMLDialogElement>(null)
+  type Point = { budget_inr:number, accessibility_percent:number, total_cost_inr:number }
+  const [points,setPoints] = useState<Point[]>([])
   const generation = useRef(0)
   const current = run?.key === key ? run : undefined
   const visible = current?.result ?? baselineData
   const plan = current?.plan
   const busy = loading || current?.pending || !networkData
 
-  async function execute(action: 'simulate' | 'optimize' | 'report.pdf') {
+  async function execute(action: 'budgets' | 'simulate' | 'optimize' | 'report.pdf') {
     const id = ++generation.current
     const path = '/api/bellandur/' + action
     setRun({ ...current, key, pending: true, message: undefined })
     try {
+      if (action === 'budgets') {
+        const comparison = await fetchJson<{points: Point[] }>(path, {
+          ...scenario, budgets_inr: [0, 1000000, 2500000, 3500000, budgetInr],
+        })
+        if (id !== generation.current || !chart.current || chart.current.dataset.scenario !== key) return
+        setPoints(comparison.points)
+        setRun({...current, key, pending:false})
+        chart.current.showModal()
+        return
+      }
       if (action === 'report.pdf') {
         const response = await fetch(path, {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -192,6 +205,7 @@ export function Workspace({ onBackToLanding }: WorkspaceProps) {
                 <p>{current?.pending ? 'Calculating…' : current?.result ? plan ? current.result === plan.exact.simulation ? 'After investment' : 'Before investment' : 'Scenario results' : 'Mixed data · Baseline at 15 min'}</p>
                 {current?.message && <p role="alert">{current.message}</p>}
                 {plan && <>
+                  <strong>{plan.exact.simulation.summary.timely_zones.length - plan.no_action.simulation.summary.timely_zones.length} additional timely zones · +{(plan.optimized_accessibility-plan.baseline_accessibility).toFixed(1)} pp</strong>
                   <strong>{plan.baseline_accessibility.toFixed(1)}% → {plan.optimized_accessibility.toFixed(1)}% timely</strong>
                   <p>{plan.selected_interventions.join(', ') || 'No upgrades'} · ₹{plan.total_cost_inr.toLocaleString('en-IN')}</p>
                   <div className="flex gap-3 underline">
@@ -202,11 +216,23 @@ export function Workspace({ onBackToLanding }: WorkspaceProps) {
                 </>}
                 <button disabled={busy} className="bg-forest text-white py-2 rounded" onClick={() => execute('simulate')}>Run Simulation</button>
                 <button disabled={busy} className="border rounded py-2" onClick={() => execute('optimize')}>Optimize Portfolio</button>
+                <button disabled={busy} onClick={() => execute('budgets')}>Compare budgets</button>
+                <dialog data-scenario={key} key={key} ref={chart} className="m-auto rounded-xl p-6 w-[440px] backdrop:bg-black/40">
+                  <h2 className="font-bold text-lg">Timely access by budget</h2>
+                  <p className="mb-4">Flood {scenario.flood_severity} · Storm {scenario.storm_severity} · {accessThresholdMin} min</p>
+                  {points.map(p => <div key={p.budget_inr} className="mb-4">
+                    <div className="flex justify-between"><span>₹{p.budget_inr.toLocaleString('en-IN')} limit</span><strong>{p.accessibility_percent.toFixed(1)}%</strong></div>
+                    <div className="my-1 rounded bg-gray-100"><div className="rounded bg-forest h-2" style={{width:p.accessibility_percent+'%'}} /></div>
+                    <small>Modeled spend ₹{p.total_cost_inr.toLocaleString('en-IN')}</small>
+                  </div>)}
+                  <button className="rounded bg-forest text-white px-4 py-2" onClick={() => chart.current?.close()}>Close</button>
+                </dialog>
               </>}
             </div>
           </ScenarioControls>
 
           <TwinMap
+            before={plan && visible === plan.exact.simulation ? plan.no_action.simulation : undefined}
             mapData={mapData}
             networkData={networkData}
             baselineData={visible}

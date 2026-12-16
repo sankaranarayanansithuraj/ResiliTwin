@@ -110,6 +110,7 @@ export interface NetworkFacility {
 }
 
 export interface SupplyAsset {
+  center?: [number, number] | null
   id: string
   kind: 'supply'
   storm_threshold: number

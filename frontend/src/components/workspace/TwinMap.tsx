@@ -1,3 +1,4 @@
+import { installContext, loadContext, utilities } from './contextMap'
 import {
   AlertCircle,
   Loader2,
@@ -33,6 +34,7 @@ import type {
 import { MapLegend } from './MapLegend'
 
 interface TwinMapProps {
+  before?: SimulationResponse
   mapData: MapResponse | null
   networkData: NetworkResponse | null
   baselineData: SimulationResponse | null
@@ -66,6 +68,7 @@ const LOCAL_MAP_STYLE: StyleSpecification = {
 const STATUS_COLOR_MATCH: ExpressionSpecification = [
   'match',
   ['get', 'status'],
+  'restored', '#7139ce',
   'operational',
   '#176B56',
   'direct_failure',
@@ -99,6 +102,7 @@ function getValidPumps(networkData: NetworkResponse | null): PumpAsset[] {
 export function TwinMap({
   mapData,
   networkData,
+  before,
   baselineData,
   indexes,
   loading,
@@ -140,6 +144,7 @@ export function TwinMap({
   )
 
   const geoCollections = useMemo(() => {
+    const closed = new Set(before?.closed_road_ids)
     const roadsFeatures = (mapData?.roads.features ?? []).map((feature) => {
       const featureId = String(feature.id)
       const netRoad = indexes.networkRoadsById[featureId]
@@ -158,7 +163,7 @@ export function TwinMap({
           exposure: netRoad?.exposure ?? feature.properties.exposure,
           tolerance: netRoad?.tolerance ?? feature.properties.tolerance,
           pump_id: netRoad?.pump_id ?? null,
-          status: resolveStatus(featureId),
+          status: closed.has(featureId) && resolveStatus(featureId) === 'operational' ? 'restored' : resolveStatus(featureId),
         },
       }
     })
@@ -183,7 +188,7 @@ export function TwinMap({
         properties: {
           ...feature.properties,
           feature_id: featureId,
-          status,
+          status: before && status === 'operational' && !before.summary.timely_zones.includes(featureId) ? 'restored' : status,
         },
       }
     })
@@ -229,7 +234,7 @@ export function TwinMap({
       },
       pumps: { type: 'FeatureCollection' as const, features: pumpsFeatures },
     }
-  }, [baselineData, indexes.networkRoadsById, mapData, resolveStatus, validPumps])
+  }, [before, baselineData, indexes.networkRoadsById, mapData, resolveStatus, validPumps])
 
   const hasAnyGeometry =
     geoCollections.roads.features.length > 0 ||
@@ -242,7 +247,7 @@ export function TwinMap({
       const bounds = new LngLatBounds()
       let count = 0
 
-      for (const road of geoCollections.roads.features) {
+      for (const road of isSyntheticDemo ? geoCollections.roads.features : []) {
         for (const coord of road.geometry.coordinates) {
           if (isValidCoordinatePair(coord)) {
             bounds.extend(coord)
@@ -269,15 +274,18 @@ export function TwinMap({
         }
       }
 
+      for (const asset of networkData?.assets ?? []) {
+        if (asset.center) bounds.extend(asset.center)
+      }
       if (count > 0 && !bounds.isEmpty()) {
         map.fitBounds(bounds, {
-          padding: 72,
+          padding: { top: 90, bottom: Math.min(230, map.getContainer().clientHeight * 0.36), left: 52, right: 52 },
           maxZoom: 15.5,
           duration: prefersReducedMotion ? 0 : 280,
         })
       }
     },
-    [geoCollections, prefersReducedMotion],
+    [geoCollections, prefersReducedMotion, isSyntheticDemo, networkData],
   )
 
   // Initialize MapLibre instance once
@@ -304,6 +312,7 @@ export function TwinMap({
     })
 
     map.on('load', () => {
+      installContext(map)
       map.addSource('roads', {
         type: 'geojson',
         data: { type: 'FeatureCollection', features: [] },
@@ -482,6 +491,22 @@ export function TwinMap({
     }
   }, [])
 
+  const live = !!mapData && !isSyntheticDemo
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !mapReady || !live) return
+    const controller = new AbortController()
+    const clear = loadContext(map, controller.signal)
+    return () => { controller.abort(); clear() }
+  }, [live, mapReady])
+
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !mapReady) return
+    const source = map.getSource('utilities') as GeoJSONSource
+    source.setData(utilities(live && layerVisibility.pumps ? networkData : null, baselineData))
+  }, [live, mapReady, networkData, baselineData, layerVisibility.pumps])
+
   // Sync GeoJSON data into sources
   useEffect(() => {
     const map = mapRef.current
@@ -540,12 +565,16 @@ export function TwinMap({
     setFilterFor('pumps-selected', 'pump')
   }, [selectedAsset, mapReady])
 
+  const lastFit = useRef('')
   // Fit bounds when data loads or reset is triggered
   useEffect(() => {
     const map = mapRef.current
     if (!map || !mapReady || !hasAnyGeometry) return
+    const fitKey = mapData?.dataset_version + ':' + mapResetNonce
+    if (fitKey === lastFit.current) return
+    lastFit.current = fitKey
     fitMapToGeometry(map)
-  }, [fitMapToGeometry, hasAnyGeometry, mapReady, mapResetNonce])
+  }, [mapData, fitMapToGeometry, hasAnyGeometry, mapReady, mapResetNonce])
 
   // Listen to fullscreen state changes
   useEffect(() => {
@@ -684,16 +713,21 @@ export function TwinMap({
 
       {/* Bottom-Left Legend */}
       <div className="hidden sm:block absolute bottom-3 left-3 z-10">
+        {live && layerVisibility.pumps && <div className="text-xs bg-white/95 p-2 rounded mb-1">
+          <span className="text-[#564770]">● ┄ Simulated grid links</span>
+          {!!baselineData?.input_snapshot.flood_severity && <span className="text-blue-700"> · 400 m stress areas</span>}
+        </div>}
+        {before && <div className="bg-white text-xs text-[#7139ce] p-2">● Reopened roads &amp; newly timely zones</div>}
         <MapLegend />
       </div>
 
       {/* Bottom-Right Provenance & Attribution */}
-      <div className="absolute bottom-3 right-3 z-10 bg-light-surface-bright border border-light-outline-variant rounded-sm px-2.5 py-1.5 font-label text-label-sm text-light-on-surface-variant flex items-center gap-2">
+      <div className="absolute bottom-1 right-1 z-10 max-w-[45%] bg-light-surface-bright border border-light-outline-variant rounded-sm px-2.5 py-1.5 font-label text-label-sm text-light-on-surface-variant flex items-center gap-2">
         {isSyntheticDemo ? (
           <span>Synthetic demo geometry · Local vector style</span>
         ) : (
           <span>
-            Map data ©{' '}
+            <a href="https://openfreemap.org">OpenFreeMap</a> · <a href="https://www.openmaptiles.org/">© OpenMapTiles</a> · Data ©{' '}
             <a
               href="https://www.openstreetmap.org/copyright"
               target="_blank"

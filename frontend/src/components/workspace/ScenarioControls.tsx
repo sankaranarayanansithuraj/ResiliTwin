@@ -68,6 +68,15 @@ export function ScenarioControls({
       </div>
 
       <div className="p-4 flex flex-col gap-5 flex-1 lg:min-h-0 lg:overflow-y-auto">
+        <div className="grid grid-cols-2 gap-1 text-xs">
+          {(['Normal','Flood only','Storm only','Compound'] as const).map((label,i) =>
+            <button key={label} className="rounded border border-light-outline-variant p-2 hover:bg-emerald-50"
+              onClick={() => {
+                onHazardFocusChange('combined')
+                onFloodSeverityChange(i % 2)
+                onStormSeverityChange(Math.floor(i / 2))
+              }}>{label}</button>)}
+        </div>
         {/* Hazard Selector */}
         <div className="flex flex-col gap-2">
           <span className="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant">
