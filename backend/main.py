@@ -114,6 +114,7 @@ def bellandur():
 
 from . import bellandur as city_model
 from .engine.simulation import simulate as run_simulation
+from .engine.report import build_report
 from .engine.optimize import optimize as run_optimization
 
 
@@ -161,6 +162,27 @@ def city_simulate(request: CitySimulation):
 @app.post("/api/bellandur/optimize")
 def city_optimize(request: CityOptimization):
     return city_run(request)
+
+
+@app.post("/api/bellandur/report")
+def city_report(request: CityOptimization):
+    """Compare no action, greedy selection and maximum timely access for one scenario."""
+    result = city_run(request)
+    report = build_report(result)
+    for field in ("dataset_version", "model_version", "input_snapshot", "warnings",
+                  "baseline_accessibility", "optimized_accessibility", "improvement_pp",
+                  "evaluated_portfolios", "selected_interventions", "total_cost_inr",
+                  "remaining_budget_inr"):
+        report[field] = result[field]
+    for name in ("no_action", "greedy_comparison", "exact"):
+        portfolio = result[name]
+        report[name] = {
+            "selected_interventions": portfolio["selected_interventions"],
+            "total_cost_inr": portfolio["total_cost_inr"],
+            "summary": portfolio["simulation"]["summary"],
+            "closed_road_count": len(portfolio["simulation"]["closed_road_ids"]),
+        }
+    return report
 
 
 dist = ROOT.parent / "frontend/dist"
