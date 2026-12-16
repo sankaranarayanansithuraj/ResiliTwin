@@ -8,7 +8,7 @@ def test_city(monkeypatch):
     graph["dataset_version"] = "test"
     for f in graph["roads"]["features"]:
         f["geometry"]["coordinates"][0] = [77.667, 12.925]
-    monkeypatch.setattr(main, "bellandur", lambda: graph)
+    monkeypatch.setattr(main, "map_and_model", lambda: (graph, main.city_model.prepare(graph)))
     client = TestClient(main.app)
     url = "/api/bellandur/"
     params = dict(flood_severity=1, storm_severity=1)

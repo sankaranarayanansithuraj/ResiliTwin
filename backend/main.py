@@ -1,6 +1,6 @@
 import json
 from functools import lru_cache
-from fastapi import Response
+from fastapi import Response, Request
 from .export import decision_pdf
 from .engine.optimize import evaluate_portfolios, best_ids
 from pathlib import Path
@@ -110,6 +110,10 @@ def optimize(request: Optimization):
 
 @app.get("/api/map/bellandur")
 def bellandur():
+    return map_and_model()[0]
+
+
+def map_and_model():
     path = ROOT.parent / "data/processed/bellandur.json"
     if not path.exists():
         raise HTTPException(404, "Run python scripts/prepare_data.py first.")
@@ -119,7 +123,23 @@ def bellandur():
 
 @lru_cache(maxsize=1)
 def read_map(path, modified, size):
-    return json.loads(path.read_text(encoding="utf-8"))
+    source = json.loads(path.read_text(encoding="utf-8-sig"))
+    for item in [source, *(f["properties"] for layer in ("roads", "zones", "facilities")
+                            for f in source[layer]["features"])]:
+        if "OpenStreetMap contributors" in item.get("source", ""):
+            item["source"] = "© OpenStreetMap contributors"
+    model = city_model.prepare(source)
+    for feature, edge in zip(source["roads"]["features"], model["roads"]):
+        feature["properties"].update(exposure=edge["exposure"], tolerance=edge["tolerance"],
+                                     pump_id=edge.get("pump_id"), hazard_source="synthetic")
+    source["utilities"] = dict(type="FeatureCollection", features=[
+        dict(type="Feature", id=a["id"], geometry=a["geometry"],
+             properties=dict(id=a["id"], kind=a["kind"], source="synthetic"))
+        for a in model["assets"]])
+    source["uncertainty"] = city_model.UNCERTAINTY
+    source["warnings"] = [city_model.WARNING]
+    source["network_version"] = model["dataset_version"]
+    return source, model
 
 
 from . import bellandur as city_model
@@ -145,13 +165,7 @@ class CityOptimization(CityScenario):
 
 @app.get("/api/bellandur/network")
 def city_network():
-    source = bellandur()
-    return prepared_network(source["dataset_version"], bellandur)
-
-
-@lru_cache(maxsize=1)
-def prepared_network(version, loader):
-    data = city_model.prepare(loader())
+    _, data = map_and_model()
     return {**data, "warnings": [city_model.WARNING]}
 
 
@@ -176,7 +190,7 @@ def city_run(request):
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
     return {**result, "dataset_version": data["dataset_version"], "warnings": data["warnings"],
-            "input_snapshot": request.model_dump(), "model_version": "stress-v1"}
+            "uncertainty": city_model.UNCERTAINTY, "input_snapshot": request.model_dump(), "model_version": "stress-v1"}
 
 
 @app.post("/api/bellandur/simulate")
@@ -194,6 +208,7 @@ def city_report(request: CityOptimization):
     """Compare no action, greedy selection and maximum timely access for one scenario."""
     result = city_run(request)
     report = build_report(result)
+    report["uncertainty"] = city_model.UNCERTAINTY
     for field in ("dataset_version", "model_version", "input_snapshot", "warnings",
                   "baseline_accessibility", "optimized_accessibility", "improvement_pp",
                   "evaluated_portfolios", "selected_interventions", "total_cost_inr",
@@ -237,9 +252,17 @@ def compare_budgets(request: BudgetComparison):
         points.append(dict(budget_inr=budget, total_cost_inr=cost, selected_interventions=list(ids),
                            accessibility_percent=access, closed_road_count=len(result["closed_road_ids"])))
     return dict(points=points, dataset_version=data["dataset_version"], model_version="stress-v1",
-                input_snapshot=request.model_dump(), warnings=data["warnings"])
+                input_snapshot=request.model_dump(), warnings=data["warnings"], uncertainty=city_model.UNCERTAINTY)
 
 
 dist = ROOT.parent / "frontend/dist"
 if (dist / "index.html").is_file():
     app.mount("/", StaticFiles(directory=dist, html=True), name="dashboard")
+
+# Explicit charset for Windows clients decoding non-ASCII attribution.
+@app.middleware("http")
+async def json_encoding(request: Request, call_next):
+    response = await call_next(request)
+    if response.headers.get("content-type") == "application/json":
+        response.headers["content-type"] = "application/json; charset=utf-8"
+    return response
