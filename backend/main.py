@@ -112,6 +112,57 @@ def bellandur():
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+from . import bellandur as city_model
+from .engine.simulation import simulate as run_simulation
+from .engine.optimize import optimize as run_optimization
+
+
+class CityScenario(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True, allow_inf_nan=False)
+    flood_severity: float = Field(ge=0, le=1)
+    storm_severity: float = Field(ge=0, le=1)
+    access_threshold_min: float = Field(default=15, gt=0)
+
+
+class CitySimulation(CityScenario):
+    selected_ids: list[str] = Field(default_factory=list)
+
+
+class CityOptimization(CityScenario):
+    budget_inr: int = Field(ge=0)
+
+
+@app.get("/api/bellandur/network")
+def city_network():
+    data = city_model.prepare(bellandur())
+    return {**data, "warnings": [city_model.WARNING]}
+
+
+def city_run(request):
+    data = city_network()
+    scenario = request.model_dump(include=set(CityScenario.model_fields))
+    scenario["scenario_id"] = "bellandur-custom"
+    try:
+        if isinstance(request, CityOptimization):
+            result = run_optimization(data, scenario, request.budget_inr)
+        else:
+            result = run_simulation(data, scenario, request.selected_ids)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    return {**result, "dataset_version": data["dataset_version"], "warnings": data["warnings"],
+            "input_snapshot": request.model_dump(), "model_version": "stress-v1"}
+
+
+@app.post("/api/bellandur/simulate")
+def city_simulate(request: CitySimulation):
+    return city_run(request)
+
+
+@app.post("/api/bellandur/optimize")
+def city_optimize(request: CityOptimization):
+    return city_run(request)
+
+
 dist = ROOT.parent / "frontend/dist"
 if (dist / "index.html").is_file():
     app.mount("/", StaticFiles(directory=dist, html=True), name="dashboard")

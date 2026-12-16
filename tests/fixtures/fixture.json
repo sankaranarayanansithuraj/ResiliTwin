@@ -1,0 +1,30 @@
+{
+  "dataset_version": "fixture-v1",
+  "roads": [
+    {"id": "A_J", "from_node": "A", "to_node": "J", "travel_min": 4, "exposure": 0, "tolerance": 0.6},
+    {"id": "B_J", "from_node": "B", "to_node": "J", "travel_min": 6, "exposure": 0, "tolerance": 0.6},
+    {"id": "J_H", "from_node": "J", "to_node": "H", "travel_min": 5, "exposure": 1, "tolerance": 0.6, "pump_id": "pump"},
+    {"id": "C_H", "from_node": "C", "to_node": "H", "travel_min": 7, "exposure": 0, "tolerance": 0.6}
+  ],
+  "zones": [
+    {"id": "A", "road_node": "A", "weight": 1},
+    {"id": "B", "road_node": "B", "weight": 1},
+    {"id": "C", "road_node": "C", "weight": 1}
+  ],
+  "facilities": [{"id": "H", "road_node": "H"}],
+  "assets": [
+    {"id": "grid", "storm_threshold": 0.8},
+    {"id": "pump", "dependency_rule": "ANY", "upstream_ids": ["grid"], "protection": 0.3}
+  ],
+  "interventions": [
+    {"id": "pump_upgrade", "cost_inr": 1500000, "changes": [
+      {"target_id": "pump", "field": "protection", "value": 0.5}
+    ]},
+    {"id": "backup", "cost_inr": 1000000, "changes": [
+      {"target_id": "pump", "field": "backup", "value": true}
+    ]},
+    {"id": "road_upgrade", "cost_inr": 4000000, "changes": [
+      {"target_id": "J_H", "field": "exposure", "value": 0.4}
+    ]}
+  ]
+}
