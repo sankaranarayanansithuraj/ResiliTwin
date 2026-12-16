@@ -1,8 +1,10 @@
 """Prepare illustrative stress tests on the user's local road graph."""
+from pathlib import Path
 from math import hypot, isfinite
 import networkx as nx
 from .engine.simulation import simulate
 
+EMERGENCY_SITES = Path(__file__).resolve().parents[1] / "data/processed/emergency-sites.json"
 CENTERS = [(77.667, 12.925), (77.675, 12.933), (77.683, 12.927)]
 WARNING = ("Hypothetical 400 m stress areas, utilities and upgrade costs. Equal-weight origins, "
            "20 km/h assumed speed. Emergency destinations use published service descriptions. Operating status, "
@@ -90,11 +92,9 @@ def baseline(data):
 def emergency_map(source):
     """Apply reviewed points only to the two matched road snapshots."""
     import json
-    from pathlib import Path
     if source["dataset_version"] not in {"04fd2b9c5d3f0093", "577ae755eee0b70d"}:
         raise ValueError("Review the new map and facility snaps before enabling emergency routing.")
-    path = Path(__file__).resolve().parents[1] / "data/processed/emergency-sites.json"
-    sites = json.loads(path.read_text(encoding="utf-8"))
+    sites = json.loads(EMERGENCY_SITES.read_text(encoding="utf-8"))
     result = dict(source, facilities=sites, dataset_version="bellandur-ed-v1",
                   source_version=source["dataset_version"], hospital_geometry="Representative points",
                   facility_source="See each feature's source and service_source",

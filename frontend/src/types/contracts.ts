@@ -8,7 +8,17 @@ export type RenderedAssetStatus = AssetStatus | 'restored'
 
 export type ZoneAccessStatus = 'timely' | 'delayed' | 'disconnected'
 
-export type DataMode = 'fixture' | 'live'
+export type DataMode = 'fixture' | 'synthetic' | 'live'
+
+export type SyntheticScenarioId = 'baseline' | 'flood' | 'storm' | 'compound'
+
+export type RawAssetState =
+  | AssetStatus
+  | 'open'
+  | 'closed'
+  | 'failed'
+  | 'available'
+  | 'unavailable'
 
 export type DatasetProvenanceMode = 'synthetic_demo' | 'mixed_live'
 
@@ -59,7 +69,7 @@ export interface ZoneGeoProperties {
   road_node: string
   weight: number
   weight_basis: string
-  baseline_connected: boolean
+  baseline_connected?: boolean
 }
 
 export type FacilityCategory =
@@ -74,7 +84,7 @@ export interface FacilityGeoProperties {
   backup?: boolean
   supply_ids?: string[]
   service_assumption: string
-  name: string
+  name?: string
   snap_m?: number
   facility_source?: string
   service_source?: string
@@ -145,7 +155,7 @@ export interface NetworkZone {
   road_node: string
   weight: number
   weight_basis: string
-  baseline_connected: boolean
+  baseline_connected?: boolean
 }
 
 export interface NetworkFacility {
@@ -155,7 +165,7 @@ export interface NetworkFacility {
   backup?: boolean
   supply_ids?: string[]
   service_assumption: string
-  name: string
+  name?: string
   snap_m?: number
   facility_source?: string
   service_source?: string
@@ -172,7 +182,12 @@ export interface SupplyAsset {
   geometry?: PointGeometry
   id: string
   kind: 'supply'
-  storm_threshold: number
+  storm_threshold?: number
+  exposure?: number
+  protection?: number
+  dependency_rule?: string
+  upstream_ids?: string[]
+  protected_edge_ids?: string[]
   source: string
 }
 
@@ -183,6 +198,7 @@ export interface PumpAsset {
   dependency_rule: string
   protection: number
   protected_edge_ids: string[]
+  exposure?: number
   center?: [number, number] | null
   geometry?: PointGeometry
   source: string
@@ -198,8 +214,10 @@ export interface InterventionChange {
 
 export interface Intervention {
   id: string
+  name?: string
   cost_inr: number
   assumption_source: string
+  exclusions?: string[]
   changes: InterventionChange[]
 }
 
@@ -238,11 +256,13 @@ export interface ZoneAccessibility {
   status: ZoneAccessStatus
 }
 
+export type ZoneSummaryValue = number | readonly string[]
+
 export interface SimulationSummary {
   accessibility_percent: number
-  timely_zones: string[]
-  delayed_zones: string[]
-  disconnected_zones: string[]
+  timely_zones: ZoneSummaryValue
+  delayed_zones: ZoneSummaryValue
+  disconnected_zones: ZoneSummaryValue
   median_reachable_min: number | null
   direct_failures: number
   cascading_failures: number
@@ -253,17 +273,21 @@ export interface SimulationResponse {
   input_snapshot: SimulationInputSnapshot
   dataset_version: string
   selected_interventions: string[]
-  asset_states: Record<string, AssetStatus>
+  asset_states: Record<string, RawAssetState>
   failed_assets: string[]
   closed_road_ids: string[]
-  facility_states: Record<string, AssetStatus>
+  facility_states: Record<string, RawAssetState>
   cascade_events: CascadeEvent[]
   road_stress: Record<string, number>
   zone_accessibility: ZoneAccessibility[]
   summary: SimulationSummary
+  assumptions?: string[]
+  explanation?: string
   warnings?: string[]
   uncertainty?: UncertaintyMetadata
   model_version?: string
+  schema_version?: string
+  example?: boolean
 }
 
 export interface OptimizationRequest {
@@ -333,6 +357,123 @@ export interface LayerVisibility {
   infrastructure: boolean
   utilities: boolean
 }
+
+export interface SyntheticNetworkResponse {
+  schema_version: string
+  model_version: string
+  dataset_version: string
+  warnings: string[]
+  roads: GeoFeatureCollection<LineStringGeometry, RoadGeoProperties>
+  zones: GeoFeatureCollection<PointGeometry, ZoneGeoProperties>
+  facilities: GeoFeatureCollection<PointGeometry, FacilityGeoProperties>
+  assets: Array<{
+    id: string
+    kind: 'supply' | 'pump'
+    dependency_rule?: string
+    upstream_ids?: string[]
+    protected_edge_ids?: string[]
+    protection?: number
+    exposure?: number
+    storm_threshold?: number
+    source: string
+    center?: [number, number] | null
+    geometry?: PointGeometry
+  }>
+}
+
+export interface SyntheticScenarioPreset {
+  scenario_id: SyntheticScenarioId
+  flood_severity: number
+  storm_severity: number
+  access_threshold_min: number
+  model_version: 'fixture-v1'
+}
+
+export interface ScenariosResponse {
+  presets: SyntheticScenarioPreset[]
+  severity_range: [number, number]
+  warnings: string[]
+}
+
+export interface SyntheticInterventionOption {
+  id: string
+  name: string
+  cost_inr: number
+  target_ids: string[]
+  parameter_changes: Record<string, boolean | number | string>
+  exclusions: string[]
+  assumption_source: string
+}
+
+export interface InterventionsResponse {
+  options: SyntheticInterventionOption[]
+  warnings: string[]
+}
+
+export interface GenericSimulationRequest {
+  scenario_id: SyntheticScenarioId
+  flood_severity: number
+  storm_severity: number
+  access_threshold_min: number
+  model_version: 'fixture-v1'
+  selected_ids: string[]
+}
+
+export interface GenericOptimizationRequest {
+  scenario_id: SyntheticScenarioId
+  flood_severity: number
+  storm_severity: number
+  access_threshold_min: number
+  model_version: 'fixture-v1'
+  budget_inr: number
+  candidate_ids: string[]
+  objective: 'max_access'
+}
+
+export interface GenericOptimizationReport {
+  newly_timely_zone_ids: string[]
+  underserved_zone_ids: string[]
+  cost_inr_per_point_restored: number | null
+  explanation: string
+}
+
+export interface GenericOptimizationResponse {
+  schema_version?: string
+  model_version: string
+  dataset_version: string
+  scenario_id: SyntheticScenarioId
+  selected_interventions: string[]
+  total_cost_inr: number
+  remaining_budget_inr: number
+  baseline_accessibility: number
+  optimized_accessibility: number
+  improvement_pp: number
+  evaluated_portfolios: number
+  assumptions?: string[]
+  greedy_comparison: {
+    selected_interventions: string[]
+    accessibility_percent: number
+    total_cost_inr: number
+  }
+  explanation?: string
+  report?: GenericOptimizationReport
+  input_snapshot: {
+    scenario_id: SyntheticScenarioId
+    flood_severity: number
+    storm_severity: number
+    access_threshold_min: number
+    model_version?: string
+    budget_inr: number
+    candidate_ids: string[]
+    objective: 'max_access'
+  }
+  warnings?: string[]
+  example?: boolean
+}
+
+export type AnyOptimizationResponse =
+  | OptimizationResponse
+  | GenericOptimizationResponse
 
 export interface DatasetVersionStatus {
   mapVersion: string

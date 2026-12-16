@@ -31,6 +31,10 @@ import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import { useReducedMotion } from 'motion/react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
+  isZoneTimelyInSimulation,
+  resolveAssetStatus,
+} from '../../services/apiNormalization'
+import {
   resolveRoadMetadata,
   type AreaGeometry,
   type LoadedBasemap,
@@ -44,7 +48,15 @@ import {
   type RouteVisualKind,
 } from '../../services/routes'
 import type { JoinedIndexes } from '../../store/workspaceStore'
+import {
+  traceDownstream,
+  traceUpstream,
+  type CascadeAnalysis,
+  type CascadeStep,
+} from '../../utils/cascadeAnalysis'
+import { resolveCascadeAssetCoordinate } from '../../utils/cascadeLookup'
 import type {
+  DataMode,
   DatasetProvenanceMode,
   FacilityCategory,
   FacilityGeoProperties,
@@ -65,6 +77,7 @@ import {
 } from './contextMap'
 
 interface TwinMapProps {
+  dataMode: DataMode
   before?: SimulationResponse
   mapData: MapResponse | null
   networkData: NetworkResponse | null
@@ -81,6 +94,9 @@ interface TwinMapProps {
   mapExtentRequest: { mode: 'core' | 'full'; nonce: number }
   routeFitNonce: number
   showHistoricalRoute: boolean
+  cascadeAnalysis: CascadeAnalysis
+  cascadeSteps: readonly CascadeStep[]
+  cascadeStepIndex: number
   onToggleLayer: (layer: keyof LayerVisibility) => void
   onToggleHistoricalRoute: () => void
   onSelectAsset: (asset: SelectedAssetRef | null) => void
@@ -745,6 +761,7 @@ function escapeHtml(text: string): string {
 }
 
 export function TwinMap({
+  dataMode,
   before,
   mapData,
   networkData,
@@ -761,6 +778,9 @@ export function TwinMap({
   mapExtentRequest,
   routeFitNonce,
   showHistoricalRoute,
+  cascadeAnalysis,
+  cascadeSteps,
+  cascadeStepIndex,
   onToggleLayer,
   onToggleHistoricalRoute,
   onSelectAsset,
@@ -780,6 +800,7 @@ export function TwinMap({
 
   const appliedBasemapKeyRef = useRef<string>('')
   const appliedDynamicRef = useRef<{
+    mode: DataMode
     map: MapResponse | null
     net: NetworkResponse | null
     base: SimulationResponse | null
@@ -802,10 +823,10 @@ export function TwinMap({
     onSelectAssetRef.current = onSelectAsset
   }, [onSelectAsset])
 
-  const useLiveGeo = provenanceMode === 'mixed_live'
+  const useLiveGeo = dataMode === 'live' && provenanceMode === 'mixed_live'
   const inventoryPopupRef = useRef<Popup | null>(null)
   const [inventory, setInventory] = useState<'off' | 'loading' | 'failed' | number>('off')
-  const showInventory = inventory === 'loading' || typeof inventory === 'number'
+  const showInventory = useLiveGeo && (inventory === 'loading' || typeof inventory === 'number')
   useEffect(() => {
     const map = mapRef.current
     if (!mapReady || !map || !useLiveGeo || !showInventory) return
@@ -839,14 +860,7 @@ export function TwinMap({
     useLiveGeo && basemapLoaded && !useOsmBasemap
 
   const resolveStatus = useCallback(
-    (id: string): RenderedAssetStatus => {
-      if (!baselineData) return 'baseline_unavailable'
-      return (
-        baselineData.asset_states[id] ??
-        baselineData.facility_states[id] ??
-        'baseline_unavailable'
-      )
-    },
+    (id: string): RenderedAssetStatus => resolveAssetStatus(baselineData, id),
     [baselineData],
   )
 
@@ -907,7 +921,7 @@ export function TwinMap({
       const status: RenderedAssetStatus =
         before &&
         rawStatus === 'operational' &&
-        !before.summary.timely_zones.includes(featureId)
+        isZoneTimelyInSimulation(before, featureId) === false
           ? 'restored'
           : rawStatus
 
@@ -1161,13 +1175,13 @@ export function TwinMap({
 
       if (count > 0 && !bounds.isEmpty()) {
         map.fitBounds(bounds, {
-          padding: mode === 'core' ? 28 : 36,
+          padding: mode === 'core' ? (dataMode === 'synthetic' ? 76 : 28) : 36,
           maxZoom: mode === 'core' ? 15.5 : 15.0,
           duration: prefersReducedMotion ? 0 : 320,
         })
       }
     },
-    [geoCollections, mapData, prefersReducedMotion],
+    [dataMode, geoCollections, mapData, prefersReducedMotion],
   )
 
   // Initialize MapLibre instance & cartographic layer stack once
@@ -1249,6 +1263,10 @@ export function TwinMap({
         data: { type: 'FeatureCollection', features: [] },
       })
       map.addSource('facility-labels', {
+        type: 'geojson',
+        data: { type: 'FeatureCollection', features: [] },
+      })
+      map.addSource('synthetic-labels', {
         type: 'geojson',
         data: { type: 'FeatureCollection', features: [] },
       })
@@ -1445,6 +1463,22 @@ export function TwinMap({
         type: 'geojson',
         data: { type: 'FeatureCollection', features: [] },
       })
+      map.addSource('cascade-roads', {
+        type: 'geojson',
+        data: { type: 'FeatureCollection', features: [] },
+      })
+      map.addSource('cascade-points', {
+        type: 'geojson',
+        data: { type: 'FeatureCollection', features: [] },
+      })
+      map.addSource('cascade-chain-links', {
+        type: 'geojson',
+        data: { type: 'FeatureCollection', features: [] },
+      })
+      map.addSource('cascade-chain-nodes', {
+        type: 'geojson',
+        data: { type: 'FeatureCollection', features: [] },
+      })
       map.addSource('zones', {
         type: 'geojson',
         data: { type: 'FeatureCollection', features: [] },
@@ -1546,6 +1580,135 @@ export function TwinMap({
             ['!=', ['get', 'parallel_key'], '0'],
             2.5,
             0,
+          ],
+        },
+      })
+
+      // 9a. Progressive Cascade Failure Playback & Selected Dependency Chain Layers
+      map.addLayer({
+        id: 'cascade-roads-active',
+        type: 'line',
+        source: 'cascade-roads',
+        filter: ['==', ['get', 'is_current'], true],
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: {
+          'line-color': '#D97706',
+          'line-opacity': 0.38,
+          'line-width': 9,
+          'line-offset': [
+            'case',
+            ['!=', ['get', 'parallel_key'], '0'],
+            2.5,
+            0,
+          ],
+        },
+      })
+
+      map.addLayer({
+        id: 'cascade-roads-revealed',
+        type: 'line',
+        source: 'cascade-roads',
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: {
+          'line-color': [
+            'match',
+            ['get', 'failure_kind'],
+            'direct_failure',
+            '#C13F3F',
+            'cascading_failure',
+            '#D97706',
+            '#C13F3F',
+          ],
+          'line-opacity': 0.96,
+          'line-width': ['interpolate', ['linear'], ['zoom'], 11, 2.2, 15, 4.4],
+          'line-offset': [
+            'case',
+            ['!=', ['get', 'parallel_key'], '0'],
+            2.5,
+            0,
+          ],
+        },
+      })
+
+      map.addLayer({
+        id: 'cascade-chain-links',
+        type: 'line',
+        source: 'cascade-chain-links',
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: {
+          'line-color': [
+            'match',
+            ['get', 'direction'],
+            'upstream',
+            '#D97706',
+            '#9B2C2C',
+          ],
+          'line-width': 2.2,
+          'line-dasharray': [3, 2],
+          'line-opacity': 0.88,
+        },
+      })
+
+      map.addLayer({
+        id: 'cascade-chain-nodes',
+        type: 'circle',
+        source: 'cascade-chain-nodes',
+        paint: {
+          'circle-radius': 14,
+          'circle-color': [
+            'match',
+            ['get', 'role'],
+            'upstream',
+            '#D97706',
+            '#C13F3F',
+          ],
+          'circle-opacity': 0.18,
+          'circle-stroke-width': 2,
+          'circle-stroke-color': [
+            'match',
+            ['get', 'role'],
+            'upstream',
+            '#D97706',
+            '#C13F3F',
+          ],
+        },
+      })
+
+      map.addLayer({
+        id: 'cascade-points-active',
+        type: 'circle',
+        source: 'cascade-points',
+        filter: ['==', ['get', 'is_current'], true],
+        paint: {
+          'circle-radius': 20,
+          'circle-color': '#D97706',
+          'circle-opacity': 0.3,
+          'circle-stroke-width': 2.5,
+          'circle-stroke-color': '#D97706',
+        },
+      })
+
+      map.addLayer({
+        id: 'cascade-points-revealed',
+        type: 'circle',
+        source: 'cascade-points',
+        paint: {
+          'circle-radius': 14,
+          'circle-color': [
+            'match',
+            ['get', 'failure_kind'],
+            'direct_failure',
+            '#C13F3F',
+            '#D97706',
+          ],
+          'circle-opacity': 0.22,
+          'circle-stroke-width': 2.5,
+          'circle-stroke-color': [
+            'match',
+            ['get', 'failure_kind'],
+            'direct_failure',
+            '#C13F3F',
+            '#D97706',
           ],
         },
       })
@@ -1838,6 +2001,18 @@ export function TwinMap({
           'icon-anchor': 'top',
           'icon-offset': [0, 14],
           'icon-allow-overlap': false,
+          'icon-padding': 4,
+        },
+      })
+      map.addLayer({
+        id: 'synthetic-labels-layer',
+        type: 'symbol',
+        source: 'synthetic-labels',
+        layout: {
+          'icon-image': ['get', 'sprite_id'],
+          'icon-anchor': 'bottom',
+          'icon-offset': [0, -10],
+          'icon-allow-overlap': true,
           'icon-padding': 4,
         },
       })
@@ -2287,6 +2462,7 @@ export function TwinMap({
     const prev = appliedDynamicRef.current
     if (
       prev &&
+      prev.mode === dataMode &&
       prev.map === mapData &&
       prev.net === networkData &&
       prev.base === baselineData &&
@@ -2296,12 +2472,15 @@ export function TwinMap({
       return
     }
     appliedDynamicRef.current = {
+      mode: dataMode,
       map: mapData,
       net: networkData,
       base: baselineData,
       before,
       roadMeta: roadMetadata,
     }
+    hoverPopupRef.current?.remove()
+    inventoryPopupRef.current?.remove()
 
     ;(map.getSource('roads') as GeoJSONSource | undefined)?.setData(
       geoCollections.roads,
@@ -2323,11 +2502,13 @@ export function TwinMap({
     )
 
     const facilityLabelFeatures = geoCollections.facilities.features.map((f) => {
-      const spriteId = `label-fac-${f.properties.facility_category}-${f.id}`
+      const spriteId = `label-fac-${dataMode}-${f.properties.facility_category}-${f.id}`
       const tag =
-        f.properties.facility_category === 'emergency_directory'
-          ? 'Emergency · Directory'
-          : 'Emergency · OSM'
+        f.properties.source === 'synthetic'
+          ? 'Synthetic Facility'
+          : f.properties.facility_category === 'emergency_directory'
+            ? 'Emergency · Directory'
+            : 'Emergency · OSM'
       const labelText = `${f.properties.name || f.id} (${tag})`
       registerTextSprite(map, spriteId, labelText, {
         font: '600 10.5px Manrope, Inter, system-ui, sans-serif',
@@ -2346,9 +2527,81 @@ export function TwinMap({
       type: 'FeatureCollection',
       features: facilityLabelFeatures,
     })
+
+    const syntheticLabelFeatures =
+      dataMode === 'synthetic'
+        ? [
+            ...geoCollections.zones.features.map((z) => {
+              const travel =
+                typeof z.properties.travel_min === 'number'
+                  ? ` (${z.properties.travel_min}m)`
+                  : ' (disconnected)'
+              const spriteId = `label-syn-zone-${z.id}-${typeof z.properties.travel_min === 'number' ? z.properties.travel_min : 'disc'}`
+              registerTextSprite(map, spriteId, `Zone ${z.id}${travel}`, {
+                font: '600 10.5px Manrope, Inter, system-ui, sans-serif',
+                fillColor:
+                  z.properties.access_status === 'disconnected'
+                    ? '#9B2C2C'
+                    : z.properties.status === 'restored'
+                      ? '#5B21B6'
+                      : '#172522',
+                haloColor: '#FFFFFF',
+                haloWidth: 3.5,
+              })
+              return {
+                type: 'Feature' as const,
+                id: spriteId,
+                geometry: z.geometry,
+                properties: { sprite_id: spriteId },
+              }
+            }),
+            ...geoCollections.roads.features
+              .filter((r) => r.geometry.coordinates.length >= 2)
+              .map((r) => {
+                const coords = r.geometry.coordinates
+                const start = coords[0]
+                const end = coords[coords.length - 1]
+                const mid: [number, number] = [
+                  (start[0] + end[0]) / 2,
+                  (start[1] + end[1]) / 2,
+                ]
+                const roadId = String(r.properties.feature_id)
+                const spriteId = `label-syn-road-${roadId}-${r.properties.status}`
+                const suffix =
+                  r.properties.status === 'direct_failure' ||
+                  r.properties.status === 'cascading_failure'
+                    ? ' (closed)'
+                    : r.properties.status === 'restored'
+                      ? ' (reopened)'
+                      : ''
+                registerTextSprite(map, spriteId, `${roadId}${suffix}`, {
+                  font: '600 10px Inter, system-ui, sans-serif',
+                  fillColor:
+                    suffix === ' (closed)'
+                      ? '#9B2C2C'
+                      : suffix === ' (reopened)'
+                        ? '#5B21B6'
+                        : '#3A4A46',
+                  haloColor: '#FCFDFA',
+                  haloWidth: 3.2,
+                })
+                return {
+                  type: 'Feature' as const,
+                  id: spriteId,
+                  geometry: { type: 'Point' as const, coordinates: mid },
+                  properties: { sprite_id: spriteId },
+                }
+              }),
+          ]
+        : []
+    ;(map.getSource('synthetic-labels') as GeoJSONSource | undefined)?.setData({
+      type: 'FeatureCollection',
+      features: syntheticLabelFeatures,
+    })
   }, [
     baselineData,
     before,
+    dataMode,
     geoCollections,
     mapData,
     mapReady,
@@ -2388,6 +2641,12 @@ export function TwinMap({
     setVis('roads-layer', layerVisibility.roads)
     setVis('roads-hazard', layerVisibility.roads)
     setVis('roads-selected', layerVisibility.roads)
+    setVis('cascade-roads-revealed', layerVisibility.roads)
+    setVis('cascade-roads-active', layerVisibility.roads)
+    setVis('cascade-points-revealed', layerVisibility.infrastructure)
+    setVis('cascade-points-active', layerVisibility.infrastructure)
+    setVis('cascade-chain-links', layerVisibility.infrastructure)
+    setVis('cascade-chain-nodes', layerVisibility.infrastructure)
 
     setVis('route-historical-casing', layerVisibility.routes)
     setVis('route-historical-line', layerVisibility.routes)
@@ -2400,6 +2659,7 @@ export function TwinMap({
     setVis('lake-label-layer', useOsmBasemap && layerVisibility.labels)
     setVis('localities-layer', useOsmBasemap && layerVisibility.labels)
     setVis('facility-labels-layer', layerVisibility.infrastructure)
+    setVis('synthetic-labels-layer', dataMode === 'synthetic' && layerVisibility.infrastructure)
 
     setVis('zones-layer', layerVisibility.infrastructure)
     setVis('zones-selected', layerVisibility.infrastructure)
@@ -2416,7 +2676,7 @@ export function TwinMap({
     setVis('utility-stress-areas', layerVisibility.utilities)
     setVis('utility-stress-outlines', layerVisibility.utilities)
     setVis('utility-grid-links', layerVisibility.utilities)
-  }, [layerVisibility, mapReady, useOsmBasemap])
+  }, [dataMode, layerVisibility, mapReady, useOsmBasemap])
 
   // Reconstruct route exclusively for the selected residential zone without rebuilding roads
   const activeRoute: ReconstructedRoute | null = useMemo(() => {
@@ -2497,6 +2757,282 @@ export function TwinMap({
       ])
     }
   }, [activeRoute, layerVisibility.routes, mapReady, showHistoricalRoute])
+
+  // Progressive Cascade Playback overlays (never rebuilds full roads source)
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !mapReady) return
+
+    const emptyFc = { type: 'FeatureCollection' as const, features: [] }
+    const cascadeRoadsSource = map.getSource('cascade-roads') as
+      | GeoJSONSource
+      | undefined
+    const cascadePointsSource = map.getSource('cascade-points') as
+      | GeoJSONSource
+      | undefined
+
+    const playbackActive = cascadeStepIndex >= 0 && cascadeSteps.length > 0
+
+    if (map.getLayer('roads-layer')) {
+      map.setPaintProperty(
+        'roads-layer',
+        'line-color',
+        playbackActive ? NEUTRAL_ROAD_COLOR : ROAD_COLOR_EXPRESSION,
+      )
+    }
+    if (map.getLayer('roads-hazard')) {
+      map.setPaintProperty(
+        'roads-hazard',
+        'line-opacity',
+        playbackActive ? 0.16 : 0.45,
+      )
+    }
+
+    if (!playbackActive) {
+      cascadeRoadsSource?.setData(emptyFc)
+      cascadePointsSource?.setData(emptyFc)
+      return
+    }
+
+    const roadFeatures: Array<{
+      type: 'Feature'
+      id: string
+      geometry: { type: 'LineString'; coordinates: [number, number][] }
+      properties: {
+        edge_id: string
+        parallel_key: string
+        failure_kind: 'direct_failure' | 'cascading_failure'
+        is_current: boolean
+      }
+    }> = []
+
+    const pointFeatures: Array<{
+      type: 'Feature'
+      id: string
+      geometry: { type: 'Point'; coordinates: [number, number] }
+      properties: {
+        asset_id: string
+        failure_kind: 'direct_failure' | 'cascading_failure'
+        is_current: boolean
+      }
+    }> = []
+
+    const maxIdx = Math.min(cascadeStepIndex, cascadeSteps.length - 1)
+    for (let i = 0; i <= maxIdx; i++) {
+      const stepGroup = cascadeSteps[i]
+      const isCurrent = i === maxIdx
+      for (const ev of stepGroup.events) {
+        const failureKind: 'direct_failure' | 'cascading_failure' =
+          resolveAssetStatus(baselineData, ev.asset_id) === 'cascading_failure' ||
+          ev.cause_ids.some((c) => c !== 'storm' && c !== 'flood')
+            ? 'cascading_failure'
+            : 'direct_failure'
+
+        const roadGeo = indexes.roadFeaturesById[ev.asset_id]
+        if (roadGeo) {
+          roadFeatures.push({
+            type: 'Feature',
+            id: `croad-${ev.step}-${ev.asset_id}`,
+            geometry: roadGeo.geometry,
+            properties: {
+              edge_id: ev.asset_id,
+              parallel_key: String(roadGeo.properties.parallel_key ?? '0'),
+              failure_kind: failureKind,
+              is_current: isCurrent,
+            },
+          })
+          continue
+        }
+
+        const supply = indexes.suppliesById[ev.asset_id]
+        const pump = indexes.pumpsById[ev.asset_id]
+        const fac = indexes.facilityFeaturesById[ev.asset_id]
+        const coord = supply
+          ? (supply.geometry?.coordinates ?? supply.center)
+          : pump
+            ? (pump.geometry?.coordinates ?? pump.center)
+            : fac?.geometry?.coordinates
+        if (isValidCoordinatePair(coord)) {
+          pointFeatures.push({
+            type: 'Feature',
+            id: `cpt-${ev.step}-${ev.asset_id}`,
+            geometry: { type: 'Point', coordinates: coord },
+            properties: {
+              asset_id: ev.asset_id,
+              failure_kind: failureKind,
+              is_current: isCurrent,
+            },
+          })
+        }
+      }
+    }
+
+    cascadeRoadsSource?.setData({
+      type: 'FeatureCollection',
+      features: roadFeatures,
+    })
+    cascadePointsSource?.setData({
+      type: 'FeatureCollection',
+      features: pointFeatures,
+    })
+  }, [
+    baselineData,
+    cascadeStepIndex,
+    cascadeSteps,
+    indexes.facilityFeaturesById,
+    indexes.pumpsById,
+    indexes.roadFeaturesById,
+    indexes.suppliesById,
+    mapReady,
+  ])
+
+  // Subtle pulse on current playback step (respects prefers-reduced-motion)
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !mapReady) return
+    if (cascadeStepIndex < 0 || prefersReducedMotion) {
+      if (map.getLayer('cascade-points-active')) {
+        map.setPaintProperty('cascade-points-active', 'circle-radius', 20)
+        map.setPaintProperty('cascade-points-active', 'circle-opacity', 0.3)
+      }
+      if (map.getLayer('cascade-roads-active')) {
+        map.setPaintProperty('cascade-roads-active', 'line-width', 9)
+        map.setPaintProperty('cascade-roads-active', 'line-opacity', 0.38)
+      }
+      return
+    }
+
+    let phase = 0
+    const timer = window.setInterval(() => {
+      phase = (phase + 1) % 2
+      if (map.getLayer('cascade-points-active')) {
+        map.setPaintProperty(
+          'cascade-points-active',
+          'circle-radius',
+          phase === 0 ? 18 : 23,
+        )
+        map.setPaintProperty(
+          'cascade-points-active',
+          'circle-opacity',
+          phase === 0 ? 0.36 : 0.16,
+        )
+      }
+      if (map.getLayer('cascade-roads-active')) {
+        map.setPaintProperty(
+          'cascade-roads-active',
+          'line-width',
+          phase === 0 ? 8 : 12,
+        )
+        map.setPaintProperty(
+          'cascade-roads-active',
+          'line-opacity',
+          phase === 0 ? 0.44 : 0.2,
+        )
+      }
+    }, 320)
+
+    return () => {
+      window.clearInterval(timer)
+    }
+  }, [cascadeStepIndex, mapReady, prefersReducedMotion])
+
+  // Highlight selected failed asset's dependency chain (upstream + downstream)
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !mapReady) return
+
+    const emptyFc = { type: 'FeatureCollection' as const, features: [] }
+    const linksSource = map.getSource('cascade-chain-links') as
+      | GeoJSONSource
+      | undefined
+    const nodesSource = map.getSource('cascade-chain-nodes') as
+      | GeoJSONSource
+      | undefined
+
+    const selectedId = selectedAsset?.id
+    const node = selectedId ? cascadeAnalysis.nodes.get(selectedId) : undefined
+    if (
+      !selectedId ||
+      !node ||
+      (node.events.length === 0 && node.dependentIds.size === 0)
+    ) {
+      linksSource?.setData(emptyFc)
+      nodesSource?.setData(emptyFc)
+      return
+    }
+
+    const upstream = traceUpstream(cascadeAnalysis, selectedId)
+    const downstream = traceDownstream(cascadeAnalysis, selectedId)
+    const upstreamSet = new Set(upstream.map((u) => u.id))
+    const downstreamSet = new Set(downstream.map((d) => d.id))
+    const chainIds = new Set<string>([selectedId, ...upstreamSet, ...downstreamSet])
+
+    const linkFeatures: Array<{
+      type: 'Feature'
+      id: string
+      geometry: { type: 'LineString'; coordinates: [number, number][] }
+      properties: { direction: 'upstream' | 'downstream' }
+    }> = []
+
+    const seenEdges = new Set<string>()
+    for (const id of chainIds) {
+      const chainNode = cascadeAnalysis.nodes.get(id)
+      if (!chainNode) continue
+      const toCoord = resolveCascadeAssetCoordinate(id, indexes)
+      if (!toCoord) continue
+      for (const causeId of chainNode.causeIds) {
+        if (!chainIds.has(causeId)) continue
+        const fromCoord = resolveCascadeAssetCoordinate(causeId, indexes)
+        if (!fromCoord) continue
+        const edgeKey = `${causeId}->${id}`
+        if (seenEdges.has(edgeKey)) continue
+        seenEdges.add(edgeKey)
+        const dir: 'upstream' | 'downstream' =
+          upstreamSet.has(id) || id === selectedId ? 'upstream' : 'downstream'
+        linkFeatures.push({
+          type: 'Feature',
+          id: edgeKey,
+          geometry: { type: 'LineString', coordinates: [fromCoord, toCoord] },
+          properties: { direction: dir },
+        })
+      }
+    }
+
+    const nodeFeatures: Array<{
+      type: 'Feature'
+      id: string
+      geometry: { type: 'Point'; coordinates: [number, number] }
+      properties: { role: 'upstream' | 'downstream' }
+    }> = []
+
+    for (const up of upstream) {
+      if (up.events.length === 0) continue
+      const c = resolveCascadeAssetCoordinate(up.id, indexes)
+      if (c) {
+        nodeFeatures.push({
+          type: 'Feature',
+          id: `up-${up.id}`,
+          geometry: { type: 'Point', coordinates: c },
+          properties: { role: 'upstream' },
+        })
+      }
+    }
+    for (const down of downstream) {
+      if (down.events.length === 0) continue
+      const c = resolveCascadeAssetCoordinate(down.id, indexes)
+      if (c && !indexes.roadFeaturesById[down.id]) {
+        nodeFeatures.push({
+          type: 'Feature',
+          id: `down-${down.id}`,
+          geometry: { type: 'Point', coordinates: c },
+          properties: { role: 'downstream' },
+        })
+      }
+    }
+
+    linksSource?.setData({ type: 'FeatureCollection', features: linkFeatures })
+    nodesSource?.setData({ type: 'FeatureCollection', features: nodeFeatures })
+  }, [cascadeAnalysis, indexes, mapReady, selectedAsset])
 
   // Escape key clears active selection (unless modal dialog is open)
   useEffect(() => {
@@ -2647,7 +3183,7 @@ export function TwinMap({
     const map = mapRef.current
     if (!map || !mapReady || !hasAnyGeometry) return
 
-    const datasetKey = `${provenanceMode}:${mapData?.dataset_version ?? ''}`
+    const datasetKey = `${dataMode}:${provenanceMode}:${mapData?.dataset_version ?? ''}`
     const isNewDataset = fittedDatasetKeyRef.current !== datasetKey
     const isExplicitRequest =
       handledExtentNonceRef.current !== mapExtentRequest.nonce
@@ -2659,6 +3195,7 @@ export function TwinMap({
 
     fitMapToExtent(map, isExplicitRequest ? mapExtentRequest.mode : 'core')
   }, [
+    dataMode,
     fitMapToExtent,
     hasAnyGeometry,
     mapData?.dataset_version,
@@ -2849,14 +3386,20 @@ export function TwinMap({
 
           <div
             className={`sm:hidden px-2.5 py-1 rounded-sm border font-label text-label-sm ${
-              provenanceMode === 'synthetic_demo'
-                ? 'border-[#B7791F]/40 bg-[#FEF7EC] text-[#8A5A12]'
-                : 'border-[#176B56]/35 bg-[#E3F5EF] text-[#103D35]'
+              dataMode === 'synthetic'
+                ? 'border-[#3B6E8C]/40 bg-[#EDF4F7] text-[#285068]'
+                : provenanceMode === 'synthetic_demo'
+                  ? 'border-[#B7791F]/40 bg-[#FEF7EC] text-[#8A5A12]'
+                  : 'border-[#176B56]/35 bg-[#E3F5EF] text-[#103D35]'
             }`}
           >
-            {provenanceMode === 'synthetic_demo'
-              ? 'Synthetic Demo'
-              : 'Mapped geography · Simulated hazards'}
+            {dataMode === 'fixture'
+              ? 'Offline Fixtures · Static'
+              : dataMode === 'synthetic'
+                ? 'Synthetic API · Interactive'
+                : provenanceMode === 'synthetic_demo'
+                  ? 'Synthetic Demo'
+                  : 'Mapped geography · Simulated hazards'}
           </div>
         </div>
 
@@ -3000,8 +3543,10 @@ export function TwinMap({
 
       {/* Bottom-Right Provenance & OpenStreetMap ODbL Attribution */}
       <div className="absolute bottom-3 right-3 z-10 bg-light-surface-bright border border-light-outline-variant rounded-sm px-2.5 py-1 font-label text-label-sm text-light-on-surface-variant flex items-center gap-2">
-        {provenanceMode === 'synthetic_demo' ? (
-          <span>Synthetic demo geometry · Local vector style</span>
+        {dataMode === 'synthetic' ? (
+          <span>Synthetic API network · Local vector style</span>
+        ) : provenanceMode === 'synthetic_demo' ? (
+          <span>Offline fixture geometry · Local vector style</span>
         ) : useFallbackBasemap ? (
           <span>
             <a
@@ -3068,7 +3613,11 @@ export function TwinMap({
             aria-hidden="true"
           />
           <span className="font-label text-label-lg text-light-on-surface">
-            Loading Bellandur dataset…
+            {dataMode === 'synthetic'
+              ? 'Loading synthetic network…'
+              : dataMode === 'fixture'
+                ? 'Loading offline fixture…'
+                : 'Loading Bellandur dataset…'}
           </span>
         </div>
       )}

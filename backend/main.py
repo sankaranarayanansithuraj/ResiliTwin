@@ -5,6 +5,7 @@ from .export import decision_pdf
 from .engine import api_adapter
 from .engine.optimize import evaluate_portfolios, best_ids
 from pathlib import Path
+from threading import Lock
 from copy import deepcopy
 from typing import Literal
 
@@ -124,16 +125,46 @@ def raw_bellandur():
     return json.loads(path.read_text(encoding="utf-8-sig"))
 
 
+# A process pin is independent of both LRUs. Never adopt a second generation.
+_map_lock = Lock()
+_pinned_inputs = None
+_RESTART = "Bellandur inputs changed or unavailable. Restore validated files and restart the backend."
+
+
+def _identity(path):
+    resolved = path.resolve(strict=True)
+    info = resolved.stat()
+    return (resolved, info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+
+
 def map_and_model():
+    global _pinned_inputs
     path = ROOT.parent / "data/processed/bellandur.json"
-    if not path.exists():
-        raise HTTPException(404, "Run python scripts/prepare_data.py first.")
-    stat = path.stat()
-    return read_map(path, stat.st_mtime_ns, stat.st_size)
+
+    def inputs():
+        return _identity(path), _identity(city_model.EMERGENCY_SITES)
+
+    with _map_lock:
+        if _pinned_inputs is None and not path.exists():
+            raise HTTPException(404, "Run python scripts/prepare_data.py first.")
+        try:
+            current = inputs()
+            if _pinned_inputs is not None and current != _pinned_inputs:
+                raise HTTPException(503, _RESTART)
+            try:
+                result = read_map(path, current)
+            finally:
+                # A partial read may also have raised a parser/validation error.
+                if inputs() != current:
+                    raise HTTPException(503, _RESTART)
+        except OSError as exc:
+            raise HTTPException(503, _RESTART) from exc
+        _pinned_inputs = current
+        return result
 
 
 @lru_cache(maxsize=1)
-def read_map(path, modified, size):
+def read_map(path, identity):
     source = json.loads(path.read_text(encoding="utf-8-sig"))
     try:
         source = city_model.emergency_map(source)

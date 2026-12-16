@@ -1,7 +1,7 @@
-import { useMemo } from 'react'
-import { useCascadePlayback, type PlaybackSpeed } from '../../hooks/useCascadePlayback'
-import { buildCascadeAnalysis } from '../../utils/cascadeAnalysis'
-import { Info, Navigation, X, Zap } from 'lucide-react'
+import { GitBranch, Info, Navigation, Play, X, Zap } from 'lucide-react'
+import { useState } from 'react'
+import type { CascadePlayback, PlaybackSpeed } from '../../hooks/useCascadePlayback'
+import { resolveAssetStatus } from '../../services/apiNormalization'
 import {
   findZoneAccessibility,
   reconstructZoneRoute,
@@ -9,55 +9,139 @@ import {
 import type { JoinedIndexes } from '../../store/workspaceStore'
 import type {
   AssetStatus,
+  DataMode,
   SelectedAssetRef,
   SimulationResponse,
   ZoneAccessStatus,
 } from '../../types/contracts'
+import {
+  explainFailure,
+  traceDownstream,
+  traceUpstream,
+  type CascadeAnalysis,
+} from '../../utils/cascadeAnalysis'
+import {
+  resolveCascadeAssetCoordinate,
+  resolveCascadeAssetLabel,
+  resolveCascadeAssetRef,
+} from '../../utils/cascadeLookup'
 
 interface AssetInspectorProps {
+  dataMode?: DataMode
   selectedAsset: SelectedAssetRef | null
   indexes: JoinedIndexes
   baselineData: SimulationResponse | null
   normalBaselineData?: SimulationResponse | null
   postInvestmentData?: SimulationResponse | null
   beforeData?: SimulationResponse | null
+  cascadeAnalysis: CascadeAnalysis
+  cascadePlayback: CascadePlayback
   onSelectAsset: (asset: SelectedAssetRef | null) => void
   onFitRoute?: () => void
+  onPlayCascadeChain?: (assetId: string) => void
   onClose: () => void
 }
 
-function FailureControls({ baselineData, indexes, onSelectAsset }: Pick<AssetInspectorProps, 'baselineData' | 'indexes' | 'onSelectAsset'>) {
-  const steps = useMemo(() => buildCascadeAnalysis(baselineData?.cascade_events ?? []).steps, [baselineData])
-  const player = useCascadePlayback(steps, baselineData?.dataset_version ?? '')
-  if (!steps.length) return null
+function FailureControls({
+  cascadePlayback,
+  indexes,
+  onSelectAsset,
+}: Pick<AssetInspectorProps, 'cascadePlayback' | 'indexes' | 'onSelectAsset'>) {
+  const player = cascadePlayback
+  if (!player.totalSteps) return null
   const playing = player.status === 'playing'
   const end = player.status === 'completed'
   function asset(id: string) {
-    const kind = indexes.suppliesById[id] ? 'supply' : indexes.pumpsById[id] ? 'pump'
-      : indexes.roadFeaturesById[id] ? 'road' : indexes.facilityFeaturesById[id] ? 'facility' : null
-    if (!kind) return <span key={id}>{id}</span>
-    return <button type="button" key={id} className="underline break-all text-teal-800"
-      onClick={() => { player.pause(); onSelectAsset({ kind, id }) }}>{id}</button>
+    const targetRef = resolveCascadeAssetRef(id, indexes)
+    if (!targetRef) return <span key={id}>{id}</span>
+    return (
+      <button
+        type="button"
+        key={id}
+        className="underline break-all text-teal-800"
+        onClick={() => {
+          player.pause()
+          onSelectAsset(targetRef)
+        }}
+      >
+        {id}
+      </button>
+    )
   }
-  const style = 'rounded border border-light-outline-variant px-2 py-1 hover:bg-white disabled:opacity-40'
-  return <section aria-label="Failure playback" className="border-b border-light-outline-variant bg-[#f3f8f6] px-4 py-3 text-xs space-y-2">
-    <div className="flex justify-between"><strong>Failure sequence</strong><span>{player.stepIndex + 1} / {steps.length}</span></div>
-    <div className="flex gap-1 items-center">
-      <button type="button" className={style} disabled={player.stepIndex < 0} onClick={player.previousStep}>Back</button>
-      {!player.reducedMotion && <button type="button" className={style}
-        onClick={playing ? player.pause : end ? player.replay : player.play}>{playing ? 'Pause' : end ? 'Replay' : 'Play'}</button>}
-      <button type="button" className={style} disabled={end} onClick={player.nextStep}>Next</button>
-      <button type="button" className={style} onClick={player.reset}>Reset</button>
-      {!player.reducedMotion && <select className="ml-auto" aria-label="Playback speed" value={player.speed}
-        onChange={e => player.setSpeed(Number(e.target.value) as PlaybackSpeed)}>
-        {[0.5,1,2,4].map(n => <option key={n} value={n}>{n}×</option>)}</select>}
-    </div>
-    <p className="text-slate-600">Evaluation order only. Map shows the full result.</p>
-    {player.currentStep?.events.map((event,i) => <div key={i} className="rounded bg-white p-2">
-      <div className="flex gap-1 flex-wrap">{event.cause_ids.map(asset)} → {asset(event.asset_id)}</div>
-      <p className="mt-1">{event.reason}</p>
-    </div>)}
-  </section>
+  const style =
+    'rounded border border-light-outline-variant px-2 py-1 hover:bg-white disabled:opacity-40'
+  return (
+    <section
+      aria-label="Failure playback"
+      className="border-b border-light-outline-variant bg-[#f3f8f6] px-4 py-3 text-xs space-y-2"
+    >
+      <div className="flex justify-between">
+        <strong>Failure sequence</strong>
+        <span>
+          {player.stepIndex + 1} / {player.totalSteps}
+        </span>
+      </div>
+      <div className="flex gap-1 items-center">
+        <button
+          type="button"
+          className={style}
+          disabled={player.stepIndex < 0}
+          onClick={player.previousStep}
+        >
+          Back
+        </button>
+        {!player.reducedMotion && (
+          <button
+            type="button"
+            className={style}
+            onClick={
+              playing ? player.pause : end ? player.replay : player.play
+            }
+          >
+            {playing ? 'Pause' : end ? 'Replay' : 'Play'}
+          </button>
+        )}
+        <button
+          type="button"
+          className={style}
+          disabled={end}
+          onClick={player.nextStep}
+        >
+          Next
+        </button>
+        <button type="button" className={style} onClick={player.reset}>
+          Reset
+        </button>
+        {!player.reducedMotion && (
+          <select
+            className="ml-auto"
+            aria-label="Playback speed"
+            value={player.speed}
+            onChange={(e) =>
+              player.setSpeed(Number(e.target.value) as PlaybackSpeed)
+            }
+          >
+            {[0.5, 1, 2, 4].map((n) => (
+              <option key={n} value={n}>
+                {n}×
+              </option>
+            ))}
+          </select>
+        )}
+      </div>
+      <p className="text-slate-600">
+        Evaluation order only. Use Cascade Explorer for progressive map playback.
+      </p>
+      {player.currentStep?.events.map((event, i) => (
+        <div key={i} className="rounded bg-white p-2">
+          <div className="flex gap-1 flex-wrap">
+            {event.cause_ids.map(asset)} → {asset(event.asset_id)}
+          </div>
+          <p className="mt-1">{event.reason}</p>
+        </div>
+      ))}
+    </section>
+  )
 }
 
 const STATUS_BADGE_STYLES: Record<
@@ -144,30 +228,208 @@ const ZONE_ACCESS_BADGES: Record<
   },
 }
 
+function CascadeChainSection({
+  assetId,
+  cascadeAnalysis,
+  indexes,
+  onSelectAsset,
+  onPlayCascadeChain,
+}: {
+  assetId: string
+  cascadeAnalysis: CascadeAnalysis
+  indexes: JoinedIndexes
+  onSelectAsset: (asset: SelectedAssetRef | null) => void
+  onPlayCascadeChain?: (assetId: string) => void
+}) {
+  const [showAllDownstream, setShowAllDownstream] = useState(false)
+  const node = cascadeAnalysis.nodes.get(assetId)
+  if (!node || (node.events.length === 0 && node.dependentIds.size === 0)) {
+    return null
+  }
+
+  const immediateCauses = Array.from(node.causeIds)
+  const upstream = traceUpstream(cascadeAnalysis, assetId).filter(
+    (n) => n.events.length > 0 || n.id === 'storm' || n.id === 'flood',
+  )
+  const downstream = traceDownstream(cascadeAnalysis, assetId).filter(
+    (n) => n.events.length > 0,
+  )
+  const visibleDownstream = showAllDownstream
+    ? downstream
+    : downstream.slice(0, 10)
+
+  const renderAssetButton = (id: string, tone: 'cause' | 'downstream') => {
+    const targetRef = resolveCascadeAssetRef(id, indexes)
+    const label = resolveCascadeAssetLabel(id, indexes)
+    const hasCoord = resolveCascadeAssetCoordinate(id, indexes) !== null
+    const toneClass =
+      tone === 'cause'
+        ? 'border-[#D97706]/40 bg-[#FEF7EC] text-[#92400E]'
+        : 'border-[#C13F3F]/35 bg-[#FDF2F2] text-[#9B2C2C]'
+
+    if (!targetRef) {
+      return (
+        <span
+          key={id}
+          className="inline-flex items-center px-2 py-0.5 rounded-sm border border-light-outline-variant bg-light-surface font-label text-[11px] text-light-on-surface-variant"
+        >
+          {label}
+        </span>
+      )
+    }
+
+    return (
+      <button
+        key={id}
+        type="button"
+        onClick={() => onSelectAsset(targetRef)}
+        title={
+          hasCoord
+            ? `Inspect and focus ${label}`
+            : `Inspect ${label} (no map coordinates)`
+        }
+        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-sm border font-label text-[11px] hover:underline ${toneClass}`}
+      >
+        <span>{label}</span>
+        {!hasCoord && <span className="opacity-70">(no coords)</span>}
+      </button>
+    )
+  }
+
+  return (
+    <div className="px-4 pb-4 pt-3 border-t border-light-outline-variant flex flex-col gap-3">
+      <div className="flex items-center justify-between gap-2">
+        <span className="inline-flex items-center gap-1.5 font-label text-label-sm uppercase tracking-wider text-light-primary">
+          <GitBranch className="w-3.5 h-3.5" aria-hidden="true" />
+          Failure Cascade Chain
+        </span>
+        {onPlayCascadeChain && (
+          <button
+            type="button"
+            onClick={() => onPlayCascadeChain(assetId)}
+            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-forest text-white font-label text-[11px] hover:bg-evergreen"
+          >
+            <Play className="w-3 h-3" aria-hidden="true" />
+            <span>Play chain</span>
+          </button>
+        )}
+      </div>
+
+      {node.events.length > 0 && (
+        <div className="flex flex-col gap-1.5">
+          {node.events.map((ev) => (
+            <p
+              key={`${ev.step}-${ev.asset_id}`}
+              className="p-2 rounded-sm border border-light-outline-variant bg-light-surface font-body text-[12px] leading-4 text-light-on-surface"
+            >
+              {explainFailure(ev)}
+            </p>
+          ))}
+        </div>
+      )}
+
+      <div className="flex flex-col gap-1">
+        <span className="font-label text-[11px] text-light-on-surface-variant">
+          Immediate Causes ({immediateCauses.length})
+        </span>
+        {immediateCauses.length === 0 ? (
+          <span className="font-body text-[12px] text-light-outline">
+            None reported.
+          </span>
+        ) : (
+          <div className="flex flex-wrap gap-1.5">
+            {immediateCauses.map((id) => renderAssetButton(id, 'cause'))}
+          </div>
+        )}
+      </div>
+
+      <div className="flex flex-col gap-1">
+        <span className="font-label text-[11px] text-light-on-surface-variant">
+          Upstream Dependencies ({upstream.length})
+        </span>
+        {upstream.length === 0 ? (
+          <span className="font-body text-[12px] text-light-outline">
+            Direct trigger (no upstream nodes).
+          </span>
+        ) : (
+          <div className="flex flex-wrap gap-1.5">
+            {upstream.map((u) => renderAssetButton(u.id, 'cause'))}
+          </div>
+        )}
+      </div>
+
+      <div className="flex flex-col gap-1">
+        <span className="font-label text-[11px] text-light-on-surface-variant">
+          Downstream Consequences ({downstream.length})
+        </span>
+        {downstream.length === 0 ? (
+          <span className="font-body text-[12px] text-light-outline">
+            No downstream asset failures triggered.
+          </span>
+        ) : (
+          <div className="flex flex-col gap-1.5">
+            <div className="flex flex-wrap gap-1.5">
+              {visibleDownstream.map((d) =>
+                renderAssetButton(d.id, 'downstream'),
+              )}
+            </div>
+            {downstream.length > 10 && (
+              <button
+                type="button"
+                onClick={() => setShowAllDownstream((prev) => !prev)}
+                className="self-start font-label text-[11px] text-light-primary hover:underline"
+              >
+                {showAllDownstream
+                  ? 'Show fewer'
+                  : `Show all ${downstream.length} affected assets`}
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
 export function AssetInspector({
+  dataMode,
   selectedAsset,
   indexes,
   baselineData,
   normalBaselineData,
   postInvestmentData,
   beforeData,
+  cascadeAnalysis,
+  cascadePlayback,
   onSelectAsset,
   onFitRoute,
+  onPlayCascadeChain,
   onClose,
 }: AssetInspectorProps) {
   const supplyAssets = Object.values(indexes.suppliesById)
+  const pumpAssets = Object.values(indexes.pumpsById)
 
-  const getAssetStatus = (id: string): AssetStatus => {
-    if (!baselineData) return 'baseline_unavailable'
-    return (
-      baselineData.asset_states[id] ??
-      baselineData.facility_states[id] ??
-      'baseline_unavailable'
-    )
+  const getAssetStatus = (id: string): AssetStatus =>
+    resolveAssetStatus(baselineData, id)
+
+  const resolveAssetRef = (id: string): SelectedAssetRef | null => {
+    if (indexes.suppliesById[id]) return { kind: 'supply', id }
+    if (indexes.pumpsById[id]) return { kind: 'pump', id }
+    if (indexes.roadFeaturesById[id]) return { kind: 'road', id }
+    if (indexes.facilityFeaturesById[id]) return { kind: 'facility', id }
+    if (indexes.zoneFeaturesById[id]) return { kind: 'zone', id }
+    return null
   }
 
   const renderDetails = () => {
     if (!selectedAsset) {
+      const failedAssets = baselineData?.failed_assets ?? []
+      const closedRoadIds = baselineData?.closed_road_ids ?? []
+      const showZoneRoutes =
+        Boolean(baselineData?.zone_accessibility.length) &&
+        (dataMode === 'synthetic' ||
+          (baselineData?.zone_accessibility.length ?? 0) <= 12)
+
       return (
         <div className="p-4 flex flex-col gap-5">
           <div className="p-3 rounded-sm border border-light-outline-variant bg-light-surface flex flex-col gap-1.5">
@@ -179,20 +441,126 @@ export function AssetInspector({
             </p>
           </div>
 
+          {showZoneRoutes && baselineData && (
+            <div className="flex flex-col gap-2">
+              <div className="flex items-center justify-between">
+                <span className="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant">
+                  Zone Accessibility &amp; Routes
+                </span>
+                <span className="font-label text-label-sm text-light-on-surface-variant tabular-nums">
+                  {baselineData.zone_accessibility.length}
+                </span>
+              </div>
+              <ul className="flex flex-col gap-1.5">
+                {baselineData.zone_accessibility.map((za) => {
+                  const beforeZa = findZoneAccessibility(beforeData, za.zone_id)
+                  const restored = Boolean(
+                    beforeData &&
+                      za.status === 'timely' &&
+                      beforeZa &&
+                      beforeZa.status !== 'timely',
+                  )
+                  const badge = restored
+                    ? ZONE_ACCESS_BADGES.restored
+                    : ZONE_ACCESS_BADGES[za.status]
+                  return (
+                    <li key={za.zone_id}>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onSelectAsset({ kind: 'zone', id: za.zone_id })
+                        }
+                        className="w-full p-2.5 rounded-sm border border-light-outline-variant bg-light-surface hover:border-light-primary text-left flex flex-col gap-1 transition-colors duration-state-change ease-state-change"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-label text-label-sm text-light-on-surface">
+                            Zone {za.zone_id}
+                            {za.facility_id ? ` → ${za.facility_id}` : ''}
+                          </span>
+                          <span
+                            className={`px-1.5 py-0.5 rounded-sm border font-label text-[11px] ${badge.className}`}
+                          >
+                            {badge.label}
+                          </span>
+                        </div>
+                        <div className="font-body text-[12px] text-light-on-surface-variant tabular-nums">
+                          {za.travel_min !== null
+                            ? `${za.travel_min} min · ${za.path_edge_ids.join(' → ') || 'Direct'}`
+                            : 'No passable route'}
+                        </div>
+                      </button>
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
+          )}
+
+          {baselineData && (
+            <div className="flex flex-col gap-2">
+              <div className="flex items-center justify-between">
+                <span className="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant">
+                  Failed Assets &amp; Closed Roads
+                </span>
+                <span className="font-label text-label-sm text-light-on-surface-variant tabular-nums">
+                  {failedAssets.length}
+                </span>
+              </div>
+              <div className="font-body text-[12px] text-light-on-surface-variant">
+                Closed roads:{' '}
+                <span className="font-medium text-light-on-surface">
+                  {closedRoadIds.length > 0 ? closedRoadIds.join(', ') : 'None'}
+                </span>
+              </div>
+              {failedAssets.length === 0 ? (
+                <p className="font-body text-body-sm text-light-outline">
+                  No failed assets under current conditions.
+                </p>
+              ) : (
+                <ul className="flex flex-col gap-1.5">
+                  {failedAssets.map((id) => {
+                    const status = getAssetStatus(id)
+                    const badge = STATUS_BADGE_STYLES[status]
+                    const ref = resolveAssetRef(id)
+                    return (
+                      <li key={id}>
+                        <button
+                          type="button"
+                          disabled={!ref}
+                          onClick={() => ref && onSelectAsset(ref)}
+                          className="w-full p-2 rounded-sm border border-light-outline-variant bg-light-surface hover:border-light-primary text-left flex items-center justify-between gap-2 disabled:opacity-75"
+                        >
+                          <span className="font-label text-label-sm text-light-on-surface truncate">
+                            {id}
+                          </span>
+                          <span
+                            className={`px-1.5 py-0.5 rounded-sm border font-label text-[11px] shrink-0 ${badge.className}`}
+                          >
+                            {badge.label}
+                          </span>
+                        </button>
+                      </li>
+                    )
+                  })}
+                </ul>
+              )}
+            </div>
+          )}
+
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between">
               <span className="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant">
                 Simulated Grid Nodes
               </span>
               <span className="font-label text-label-sm text-light-on-surface-variant tabular-nums">
-                {supplyAssets.length}
+                {supplyAssets.length + (pumpAssets.length <= 4 ? pumpAssets.length : 0)}
               </span>
             </div>
             <p className="font-body text-body-sm text-light-on-surface-variant">
               Supply locations and dependencies are illustrative. Select a node to inspect its status.
             </p>
 
-            {supplyAssets.length === 0 ? (
+            {supplyAssets.length === 0 && pumpAssets.length === 0 ? (
               <p className="font-body text-body-sm text-light-outline">
                 No schematic supply nodes loaded.
               </p>
@@ -226,6 +594,31 @@ export function AssetInspector({
                     </li>
                   )
                 })}
+                {pumpAssets.length <= 4 &&
+                  pumpAssets.map((pump) => {
+                    const status = getAssetStatus(pump.id)
+                    const badge = STATUS_BADGE_STYLES[status]
+                    return (
+                      <li key={pump.id}>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onSelectAsset({ kind: 'pump', id: pump.id })
+                          }
+                          className="w-full p-2.5 rounded-sm border border-light-outline-variant bg-light-surface hover:border-light-primary text-left flex items-center justify-between gap-2 transition-colors duration-state-change ease-state-change"
+                        >
+                          <span className="font-label text-label-sm text-light-on-surface">
+                            {pump.id} (pump)
+                          </span>
+                          <span
+                            className={`px-1.5 py-0.5 rounded-sm border font-label text-label-sm ${badge.className}`}
+                          >
+                            {badge.label}
+                          </span>
+                        </button>
+                      </li>
+                    )
+                  })}
               </ul>
             )}
           </div>
@@ -511,10 +904,12 @@ export function AssetInspector({
         : STATUS_BADGE_STYLES[status]
       const categoryText = isReference
         ? 'Reference Healthcare (Not Simulation-Eligible)'
-        : Boolean(props.point_method) ||
-            props.source?.toLowerCase().includes('openstreetmap')
-          ? 'Emergency Hospital · OSM Footprint'
-          : 'Emergency Hospital · Directory Record'
+        : props.source === 'synthetic'
+          ? 'Emergency Hospital · Synthetic Fixture'
+          : Boolean(props.point_method) ||
+              props.source?.toLowerCase().includes('openstreetmap')
+            ? 'Emergency Hospital · OSM Footprint'
+            : 'Emergency Hospital · Directory Record'
       const availabilityAssumed =
         props.availability_assumed ?? netFac?.availability_assumed
 
@@ -648,6 +1043,8 @@ export function AssetInspector({
 
         <dl className="border-t border-light-outline-variant">
           <PropertyRow label="Kind" value={supply.kind} />
+          <PropertyRow label="Dependency Rule" value={supply.dependency_rule} />
+          <PropertyRow label="Exposure" value={supply.exposure} />
           <PropertyRow label="Storm Threshold" value={supply.storm_threshold} />
           <PropertyRow
             label="Coordinates [lon, lat]"
@@ -695,8 +1092,23 @@ export function AssetInspector({
         </div>
       </div>
 
-      <FailureControls baselineData={baselineData} indexes={indexes} onSelectAsset={onSelectAsset} />
-      <div className="flex-1">{renderDetails()}</div>
+      <FailureControls
+        cascadePlayback={cascadePlayback}
+        indexes={indexes}
+        onSelectAsset={onSelectAsset}
+      />
+      <div className="flex-1">
+        {renderDetails()}
+        {selectedAsset && (
+          <CascadeChainSection
+            assetId={selectedAsset.id}
+            cascadeAnalysis={cascadeAnalysis}
+            indexes={indexes}
+            onSelectAsset={onSelectAsset}
+            onPlayCascadeChain={onPlayCascadeChain}
+          />
+        )}
+      </div>
     </aside>
   )
 }
