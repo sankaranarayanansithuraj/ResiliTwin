@@ -4,7 +4,7 @@ import { defineConfig } from 'vite'
 
 export default defineConfig({
   devtools: {
-    apply: 'serve',
+    enabled: false,
   },
   plugins: [react(), tailwindcss()],
   server: {

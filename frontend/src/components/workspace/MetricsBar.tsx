@@ -1,29 +1,61 @@
-import type { DatasetVersionStatus, SimulationResponse } from '../../types/contracts'
+import type {
+  DatasetProvenanceMode,
+  SimulationResponse,
+} from '../../types/contracts'
 
 interface MetricsBarProps {
   baselineData: SimulationResponse | null
-  versionStatus: DatasetVersionStatus | null
-  isSyntheticDemo: boolean
+  provenanceMode: DatasetProvenanceMode
+  loading: boolean
+  hasUnappliedChanges: boolean
+  isOptimizationResult?: boolean
+}
+
+function formatMedianMinutes(minutes: number | null): string {
+  if (minutes === null || !Number.isFinite(minutes)) return '—'
+  return Number.isInteger(minutes)
+    ? `${minutes} min`
+    : `${minutes.toFixed(2)} min`
 }
 
 export function MetricsBar({
   baselineData,
-  versionStatus,
-  isSyntheticDemo,
+  provenanceMode,
+  loading,
+  hasUnappliedChanges,
+  isOptimizationResult = false,
 }: MetricsBarProps) {
   const summary = baselineData?.summary
+  const snap = baselineData?.input_snapshot
+
+  const accessLabel = isOptimizationResult
+    ? 'Optimized Access'
+    : snap && (snap.flood_severity > 0 || snap.storm_severity > 0)
+      ? 'Scenario Access'
+      : 'Baseline Access'
 
   return (
     <footer
       aria-label="Scenario metrics summary"
-      className="shrink-0 w-full border-t border-light-outline-variant bg-light-surface-bright px-4 sm:px-5 py-2.5"
+      className="shrink-0 w-full border-t border-light-outline-variant bg-light-surface-bright px-4 sm:px-5 py-1.5"
     >
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-        {summary ? (
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+      <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-1">
+        {loading ? (
+          <span className="font-body text-body-sm text-light-on-surface-variant">
+            Loading Bellandur simulation metrics…
+          </span>
+        ) : summary ? (
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+            {hasUnappliedChanges && (
+              <span className="inline-flex items-center px-2 py-0.5 rounded-sm border border-[#B7791F]/45 bg-[#FEF7EC] text-[#8A5A12] font-label text-[11px] uppercase tracking-wider">
+                Unapplied edits · Showing F {snap?.flood_severity ?? 0} / S{' '}
+                {snap?.storm_severity ?? 0}
+              </span>
+            )}
+
             <div className="flex items-baseline gap-2">
               <span className="font-label text-label-sm text-light-on-surface-variant">
-                Timely access
+                {accessLabel}
               </span>
               <span className="font-headline text-title-md text-light-primary tabular-nums">
                 {summary.accessibility_percent.toFixed(1)}%
@@ -45,9 +77,7 @@ export function MetricsBar({
                 Median Reachable
               </span>
               <span className="font-label text-label-lg text-light-on-surface tabular-nums">
-                {summary.median_reachable_min !== null
-                  ? `${summary.median_reachable_min.toFixed(2)} min`
-                  : '—'}
+                {formatMedianMinutes(summary.median_reachable_min)}
               </span>
             </div>
 
@@ -67,15 +97,17 @@ export function MetricsBar({
         )}
 
         <div className="flex flex-wrap items-center gap-3 font-label text-label-sm text-light-on-surface-variant tabular-nums">
+          {baselineData?.uncertainty?.mode && (
+            <span>Uncertainty: {baselineData.uncertainty.mode}</span>
+          )}
           {baselineData?.model_version && (
             <span>Model: {baselineData.model_version}</span>
           )}
-          {versionStatus && (
-            <span>
-              Dataset: {versionStatus.networkVersion}
-              {isSyntheticDemo ? ' (Synthetic demo)' : ''}
-            </span>
-          )}
+          <span>
+            {provenanceMode === 'synthetic_demo'
+              ? 'Synthetic demo'
+              : 'Mapped geography · Simulated hazards'}
+          </span>
         </div>
       </div>
     </footer>

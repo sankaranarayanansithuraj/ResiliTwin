@@ -4,9 +4,13 @@ export type AssetStatus =
   | 'cascading_failure'
   | 'baseline_unavailable'
 
+export type RenderedAssetStatus = AssetStatus | 'restored'
+
 export type ZoneAccessStatus = 'timely' | 'delayed' | 'disconnected'
 
 export type DataMode = 'fixture' | 'live'
+
+export type DatasetProvenanceMode = 'synthetic_demo' | 'mixed_live'
 
 export type HazardFocus = 'combined' | 'flood' | 'storm'
 
@@ -38,15 +42,19 @@ export interface RoadGeoProperties {
   from_node: string
   to_node: string
   parallel_key: string
+  osm_way?: string
   length_m: number
   speed_kmh: number
   travel_min: number
   exposure: number | null
   tolerance: number | null
+  pump_id?: string | null
+  hazard_source?: string
 }
 
 export interface ZoneGeoProperties {
   id: string
+  name?: string
   source: string
   road_node: string
   weight: number
@@ -54,23 +62,64 @@ export interface ZoneGeoProperties {
   baseline_connected: boolean
 }
 
+export type FacilityCategory =
+  | 'emergency_osm'
+  | 'emergency_directory'
+  | 'reference'
+
 export interface FacilityGeoProperties {
   id: string
   source: string
   road_node: string
-  backup: boolean
-  supply_ids: string[]
+  backup?: boolean
+  supply_ids?: string[]
   service_assumption: string
   name: string
-  snap_m: number
+  snap_m?: number
   facility_source?: string
+  service_source?: string
+  point_method?: string
+  category?: string
+  facility_type?: string
+  simulation_eligible?: boolean
+  role?: string
+  availability_assumed?: boolean
+}
+
+export interface UtilityGeoProperties {
+  id: string
+  kind: 'supply' | 'pump'
+  source: string
+}
+
+export interface UncertaintyMetadata {
+  mode: string
+  assumed: string[]
+  synthetic: string[]
+  unknown: string[]
+}
+
+export interface ConnectivityAudit {
+  node_count: number
+  weak_components: number
+  strong_components: number
+  origins_reaching_facility: Record<string, number>
+  unreachable_origins: string[]
+  unnamed_facilities: string[]
 }
 
 export interface MapResponse {
   roads: GeoFeatureCollection<LineStringGeometry, RoadGeoProperties>
   zones: GeoFeatureCollection<PointGeometry, ZoneGeoProperties>
   facilities: GeoFeatureCollection<PointGeometry, FacilityGeoProperties>
+  reference_facilities?: GeoFeatureCollection<PointGeometry, FacilityGeoProperties>
+  utilities?: GeoFeatureCollection<PointGeometry, UtilityGeoProperties>
+  core?: [number, number, number, number]
+  buffer?: [number, number, number, number]
   dataset_version: string
+  hospital_geometry?: string
+  facility_source?: string
+  uncertainty?: UncertaintyMetadata
   warnings: string[]
 }
 
@@ -80,12 +129,14 @@ export interface NetworkRoad {
   from_node: string
   to_node: string
   parallel_key: string
+  osm_way?: string
   length_m: number
   speed_kmh: number
   travel_min: number
   exposure: number | null
   tolerance: number | null
   pump_id?: string
+  hazard_source?: string
 }
 
 export interface NetworkZone {
@@ -101,16 +152,24 @@ export interface NetworkFacility {
   id: string
   source: string
   road_node: string
-  backup: boolean
-  supply_ids: string[]
+  backup?: boolean
+  supply_ids?: string[]
   service_assumption: string
   name: string
-  snap_m: number
+  snap_m?: number
   facility_source?: string
+  service_source?: string
+  point_method?: string
+  category?: string
+  facility_type?: string
+  simulation_eligible?: boolean
+  role?: string
+  availability_assumed?: boolean
 }
 
 export interface SupplyAsset {
   center?: [number, number] | null
+  geometry?: PointGeometry
   id: string
   kind: 'supply'
   storm_threshold: number
@@ -125,6 +184,7 @@ export interface PumpAsset {
   protection: number
   protected_edge_ids: string[]
   center?: [number, number] | null
+  geometry?: PointGeometry
   source: string
 }
 
@@ -150,6 +210,8 @@ export interface NetworkResponse {
   facilities: NetworkFacility[]
   assets: NetworkAsset[]
   interventions: Intervention[]
+  connectivity?: ConnectivityAudit
+  uncertainty?: UncertaintyMetadata
   warnings: string[]
 }
 
@@ -200,6 +262,7 @@ export interface SimulationResponse {
   zone_accessibility: ZoneAccessibility[]
   summary: SimulationSummary
   warnings?: string[]
+  uncertainty?: UncertaintyMetadata
   model_version?: string
 }
 
@@ -247,7 +310,13 @@ export interface OptimizationResponse {
   model_version: string
 }
 
-export type SelectableAssetKind = 'road' | 'zone' | 'facility' | 'pump' | 'supply'
+export type SelectableAssetKind =
+  | 'road'
+  | 'zone'
+  | 'facility'
+  | 'reference_facility'
+  | 'pump'
+  | 'supply'
 
 export interface SelectedAssetRef {
   kind: SelectableAssetKind
@@ -255,10 +324,14 @@ export interface SelectedAssetRef {
 }
 
 export interface LayerVisibility {
+  buildings: boolean
+  greenery: boolean
+  water: boolean
   roads: boolean
-  zones: boolean
-  facilities: boolean
-  pumps: boolean
+  routes: boolean
+  labels: boolean
+  infrastructure: boolean
+  utilities: boolean
 }
 
 export interface DatasetVersionStatus {

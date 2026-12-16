@@ -48,11 +48,16 @@ async function parseApiError(response: Response, endpoint: string): Promise<Erro
   return new Error(`Request to ${endpoint} failed with HTTP ${response.status}.`)
 }
 
-export async function fetchJson<T>(endpoint: string, body?: object): Promise<T> {
+export async function fetchJson<T>(
+  endpoint: string,
+  body?: object,
+  signal?: AbortSignal,
+): Promise<T> {
   const response = await fetch(endpoint, {
-    method: body ? 'POST' : 'GET',
+    method: body !== undefined ? 'POST' : 'GET',
     headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+    signal,
   })
   if (!response.ok) {
     throw await parseApiError(response, endpoint)
@@ -97,6 +102,7 @@ export function evaluateDatasetCompatibility(
 
 export async function loadBellandurDataset(
   mode: DataMode,
+  signal?: AbortSignal,
 ): Promise<LoadedWorkspaceDataset> {
   if (mode === 'fixture') {
     const { map, network, baseline } = BELLANDUR_FIXTURES
@@ -121,14 +127,21 @@ export async function loadBellandurDataset(
     }
   }
 
-  const [map, network] = await Promise.all([
-    fetchJson<MapResponse>('/api/map/bellandur'),
-    fetchJson<NetworkResponse>('/api/bellandur/network'),
+  const [map, network, baseline] = await Promise.all([
+    fetchJson<MapResponse>('/api/map/bellandur', undefined, signal),
+    fetchJson<NetworkResponse>('/api/bellandur/network', undefined, signal),
+    fetchJson<SimulationResponse>(
+      '/api/bellandur/simulate',
+      {
+        flood_severity: 0,
+        storm_severity: 0,
+        access_threshold_min: 15,
+        selected_ids: [],
+      },
+      signal,
+    ),
   ])
 
-  const baseline = await fetchJson<SimulationResponse>('/api/bellandur/simulate', {
-    flood_severity: 0, storm_severity: 0, access_threshold_min: 15, selected_ids: [],
-  })
   const versionStatus = evaluateDatasetCompatibility(
     map.dataset_version,
     network.dataset_version,

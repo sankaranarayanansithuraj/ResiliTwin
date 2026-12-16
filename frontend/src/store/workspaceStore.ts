@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { loadBellandurDataset } from '../services/api'
 import type {
   DataMode,
+  DatasetProvenanceMode,
   DatasetVersionStatus,
   FacilityGeoProperties,
   GeoFeature,
@@ -9,6 +10,7 @@ import type {
   LayerVisibility,
   LineStringGeometry,
   MapResponse,
+  NetworkFacility,
   NetworkRoad,
   NetworkResponse,
   PointGeometry,
@@ -28,6 +30,11 @@ export interface JoinedIndexes {
     string,
     GeoFeature<PointGeometry, FacilityGeoProperties>
   >
+  referenceFacilityFeaturesById: Record<
+    string,
+    GeoFeature<PointGeometry, FacilityGeoProperties>
+  >
+  networkFacilitiesById: Record<string, NetworkFacility>
   pumpsById: Record<string, PumpAsset>
   suppliesById: Record<string, SupplyAsset>
 }
@@ -37,6 +44,8 @@ const EMPTY_INDEXES: JoinedIndexes = {
   networkRoadsById: {},
   zoneFeaturesById: {},
   facilityFeaturesById: {},
+  referenceFacilityFeaturesById: {},
+  networkFacilitiesById: {},
   pumpsById: {},
   suppliesById: {},
 }
@@ -60,9 +69,29 @@ function buildJoinedIndexes(
     zoneFeaturesById[String(feature.id)] = feature
   }
 
+  const networkFacilitiesById: JoinedIndexes['networkFacilitiesById'] = {}
+  for (const fac of network.facilities) {
+    networkFacilitiesById[String(fac.id)] = fac
+  }
+
   const facilityFeaturesById: JoinedIndexes['facilityFeaturesById'] = {}
+  const referenceFacilityFeaturesById: JoinedIndexes['referenceFacilityFeaturesById'] = {}
   for (const feature of map.facilities.features) {
-    facilityFeaturesById[String(feature.id)] = feature
+    const id = String(feature.id)
+    const props = feature.properties
+    const isRef =
+      props.simulation_eligible === false ||
+      props.role === 'reference' ||
+      props.category === 'reference' ||
+      (network.facilities.length > 0 && !networkFacilitiesById[id])
+    if (isRef) {
+      referenceFacilityFeaturesById[id] = feature
+    } else {
+      facilityFeaturesById[id] = feature
+    }
+  }
+  for (const feature of map.reference_facilities?.features ?? []) {
+    referenceFacilityFeaturesById[String(feature.id)] = feature
   }
 
   const pumpsById: JoinedIndexes['pumpsById'] = {}
@@ -80,6 +109,8 @@ function buildJoinedIndexes(
     networkRoadsById,
     zoneFeaturesById,
     facilityFeaturesById,
+    referenceFacilityFeaturesById,
+    networkFacilitiesById,
     pumpsById,
     suppliesById,
   }
@@ -105,6 +136,29 @@ function detectSyntheticDataset(
   return hasSyntheticWarning || hasSyntheticSource
 }
 
+function resolveProvenanceMode(
+  mode: DataMode,
+  map: MapResponse | null,
+  network: NetworkResponse | null,
+): DatasetProvenanceMode {
+  if (mode === 'fixture') {
+    return 'synthetic_demo'
+  }
+  const versionIsSynthetic =
+    map?.dataset_version.toLowerCase().includes('synthetic') ||
+    network?.dataset_version.toLowerCase().includes('synthetic')
+  const roadGeoIsSynthetic = map?.roads.features.every(
+    (f) => f.properties.source === 'synthetic',
+  )
+  if (versionIsSynthetic || roadGeoIsSynthetic) {
+    return 'synthetic_demo'
+  }
+  return 'mixed_live'
+}
+
+let activeRequestController: AbortController | null = null
+let activeRequestSeq = 0
+
 interface WorkspaceState {
   dataMode: DataMode
   loading: boolean
@@ -115,6 +169,7 @@ interface WorkspaceState {
   versionStatus: DatasetVersionStatus | null
   indexes: JoinedIndexes
   isSyntheticDemo: boolean
+  provenanceMode: DatasetProvenanceMode
 
   hazardFocus: HazardFocus
   floodSeverity: number
@@ -125,7 +180,9 @@ interface WorkspaceState {
   layerVisibility: LayerVisibility
   selectedAsset: SelectedAssetRef | null
   inspectorOpen: boolean
-  mapResetNonce: number
+  mapExtentRequest: { mode: 'core' | 'full'; nonce: number }
+  routeFitNonce: number
+  showHistoricalRoute: boolean
 
   loadDataset: (mode?: DataMode) => Promise<void>
   setDataMode: (mode: DataMode) => Promise<void>
@@ -135,9 +192,11 @@ interface WorkspaceState {
   setAccessThresholdMin: (value: number) => void
   setBudgetInr: (value: number) => void
   toggleLayer: (layer: keyof LayerVisibility) => void
+  setShowHistoricalRoute: (show: boolean) => void
   selectAsset: (asset: SelectedAssetRef | null) => void
   setInspectorOpen: (open: boolean) => void
-  requestMapReset: () => void
+  requestMapReset: (mode?: 'core' | 'full') => void
+  requestRouteFit: () => void
 }
 
 export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
@@ -149,7 +208,8 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
   baselineData: null,
   versionStatus: null,
   indexes: EMPTY_INDEXES,
-  isSyntheticDemo: true,
+  isSyntheticDemo: false,
+  provenanceMode: 'mixed_live',
 
   hazardFocus: 'combined',
   floodSeverity: 0,
@@ -158,37 +218,87 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
   budgetInr: 2500000,
 
   layerVisibility: {
+    buildings: true,
+    greenery: true,
+    water: true,
     roads: true,
-    zones: true,
-    facilities: true,
-    pumps: true,
+    routes: true,
+    labels: true,
+    infrastructure: true,
+    utilities: true,
   },
   selectedAsset: null,
-  inspectorOpen: true,
-  mapResetNonce: 0,
+  inspectorOpen: false,
+  mapExtentRequest: { mode: 'core', nonce: 0 },
+  routeFitNonce: 0,
+  showHistoricalRoute: true,
 
   loadDataset: async (requestedMode) => {
     const mode = requestedMode ?? get().dataMode
-    set({ loading: true, error: null, dataMode: mode })
+
+    if (activeRequestController) {
+      activeRequestController.abort()
+    }
+    const controller = new AbortController()
+    activeRequestController = controller
+    const requestSeq = ++activeRequestSeq
+
+    set({
+      loading: true,
+      error: null,
+      dataMode: mode,
+      mapData: null,
+      networkData: null,
+      baselineData: null,
+      versionStatus: null,
+      indexes: EMPTY_INDEXES,
+      selectedAsset: null,
+      inspectorOpen: false,
+      isSyntheticDemo: mode === 'fixture',
+      provenanceMode: mode === 'fixture' ? 'synthetic_demo' : 'mixed_live',
+    })
 
     try {
-      const loaded = await loadBellandurDataset(mode)
+      const loaded = await loadBellandurDataset(mode, controller.signal)
+      if (requestSeq !== activeRequestSeq || controller.signal.aborted) {
+        return
+      }
       const indexes = buildJoinedIndexes(loaded.map, loaded.network)
-      const isSyntheticDemo = mode === 'fixture' && detectSyntheticDataset(loaded.map, loaded.network)
+      const provenanceMode = resolveProvenanceMode(
+        mode,
+        loaded.map,
+        loaded.network,
+      )
+      const isSyntheticDemo =
+        provenanceMode === 'synthetic_demo' ||
+        (mode === 'fixture' && detectSyntheticDataset(loaded.map, loaded.network))
 
       set((state) => ({
         loading: false,
         error: null,
+        dataMode: mode,
         mapData: loaded.map,
         networkData: loaded.network,
         baselineData: loaded.baseline,
         versionStatus: loaded.versionStatus,
         indexes,
         isSyntheticDemo,
+        provenanceMode,
         selectedAsset: null,
-        mapResetNonce: state.mapResetNonce + 1,
+        inspectorOpen: false,
+        mapExtentRequest: {
+          mode: 'core',
+          nonce: state.mapExtentRequest.nonce + 1,
+        },
       }))
     } catch (err) {
+      if (
+        requestSeq !== activeRequestSeq ||
+        controller.signal.aborted ||
+        (err instanceof DOMException && err.name === 'AbortError')
+      ) {
+        return
+      }
       const message =
         err instanceof Error ? err.message : 'Unable to load workspace dataset.'
       set({
@@ -200,6 +310,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
         versionStatus: null,
         indexes: EMPTY_INDEXES,
         selectedAsset: null,
+        inspectorOpen: false,
       })
     }
   },
@@ -234,6 +345,8 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
       },
     })),
 
+  setShowHistoricalRoute: (showHistoricalRoute) => set({ showHistoricalRoute }),
+
   selectAsset: (selectedAsset) =>
     set((state) => ({
       selectedAsset,
@@ -242,6 +355,16 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
 
   setInspectorOpen: (inspectorOpen) => set({ inspectorOpen }),
 
-  requestMapReset: () =>
-    set((state) => ({ mapResetNonce: state.mapResetNonce + 1 })),
+  requestMapReset: (mode = 'core') =>
+    set((state) => ({
+      mapExtentRequest: {
+        mode,
+        nonce: state.mapExtentRequest.nonce + 1,
+      },
+    })),
+
+  requestRouteFit: () =>
+    set((state) => ({
+      routeFitNonce: state.routeFitNonce + 1,
+    })),
 }))

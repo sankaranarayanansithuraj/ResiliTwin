@@ -1,17 +1,63 @@
-import { Info, X, Zap } from 'lucide-react'
+import { useMemo } from 'react'
+import { useCascadePlayback, type PlaybackSpeed } from '../../hooks/useCascadePlayback'
+import { buildCascadeAnalysis } from '../../utils/cascadeAnalysis'
+import { Info, Navigation, X, Zap } from 'lucide-react'
+import {
+  findZoneAccessibility,
+  reconstructZoneRoute,
+} from '../../services/routes'
 import type { JoinedIndexes } from '../../store/workspaceStore'
 import type {
   AssetStatus,
   SelectedAssetRef,
   SimulationResponse,
+  ZoneAccessStatus,
 } from '../../types/contracts'
 
 interface AssetInspectorProps {
   selectedAsset: SelectedAssetRef | null
   indexes: JoinedIndexes
   baselineData: SimulationResponse | null
+  normalBaselineData?: SimulationResponse | null
+  postInvestmentData?: SimulationResponse | null
+  beforeData?: SimulationResponse | null
   onSelectAsset: (asset: SelectedAssetRef | null) => void
+  onFitRoute?: () => void
   onClose: () => void
+}
+
+function FailureControls({ baselineData, indexes, onSelectAsset }: Pick<AssetInspectorProps, 'baselineData' | 'indexes' | 'onSelectAsset'>) {
+  const steps = useMemo(() => buildCascadeAnalysis(baselineData?.cascade_events ?? []).steps, [baselineData])
+  const player = useCascadePlayback(steps, baselineData?.dataset_version ?? '')
+  if (!steps.length) return null
+  const playing = player.status === 'playing'
+  const end = player.status === 'completed'
+  function asset(id: string) {
+    const kind = indexes.suppliesById[id] ? 'supply' : indexes.pumpsById[id] ? 'pump'
+      : indexes.roadFeaturesById[id] ? 'road' : indexes.facilityFeaturesById[id] ? 'facility' : null
+    if (!kind) return <span key={id}>{id}</span>
+    return <button type="button" key={id} className="underline break-all text-teal-800"
+      onClick={() => { player.pause(); onSelectAsset({ kind, id }) }}>{id}</button>
+  }
+  const style = 'rounded border border-light-outline-variant px-2 py-1 hover:bg-white disabled:opacity-40'
+  return <section aria-label="Failure playback" className="border-b border-light-outline-variant bg-[#f3f8f6] px-4 py-3 text-xs space-y-2">
+    <div className="flex justify-between"><strong>Failure sequence</strong><span>{player.stepIndex + 1} / {steps.length}</span></div>
+    <div className="flex gap-1 items-center">
+      <button type="button" className={style} disabled={player.stepIndex < 0} onClick={player.previousStep}>Back</button>
+      {!player.reducedMotion && <button type="button" className={style}
+        onClick={playing ? player.pause : end ? player.replay : player.play}>{playing ? 'Pause' : end ? 'Replay' : 'Play'}</button>}
+      <button type="button" className={style} disabled={end} onClick={player.nextStep}>Next</button>
+      <button type="button" className={style} onClick={player.reset}>Reset</button>
+      {!player.reducedMotion && <select className="ml-auto" aria-label="Playback speed" value={player.speed}
+        onChange={e => player.setSpeed(Number(e.target.value) as PlaybackSpeed)}>
+        {[0.5,1,2,4].map(n => <option key={n} value={n}>{n}×</option>)}</select>}
+    </div>
+    <p className="text-slate-600">Evaluation order only. Map shows the full result.</p>
+    {player.currentStep?.events.map((event,i) => <div key={i} className="rounded bg-white p-2">
+      <div className="flex gap-1 flex-wrap">{event.cause_ids.map(asset)} → {asset(event.asset_id)}</div>
+      <p className="mt-1">{event.reason}</p>
+    </div>)}
+  </section>
 }
 
 const STATUS_BADGE_STYLES: Record<
@@ -39,13 +85,18 @@ const STATUS_BADGE_STYLES: Record<
 function PropertyRow({
   label,
   value,
+  fallback = 'Not provided',
 }: {
   label: string
   value: string | number | boolean | null | undefined
+  fallback?: string
 }) {
   const formatted =
-    value === null || value === undefined || value === ''
-      ? '—'
+    value === null ||
+    value === undefined ||
+    value === '' ||
+    (typeof value === 'number' && !Number.isFinite(value))
+      ? fallback
       : typeof value === 'boolean'
         ? value
           ? 'Yes'
@@ -64,11 +115,44 @@ function PropertyRow({
   )
 }
 
+function formatTravelTime(minutes: number | null | undefined): string {
+  if (minutes === undefined) return 'Not provided'
+  if (minutes === null) return 'Disconnected'
+  if (!Number.isFinite(minutes)) return 'Not provided'
+  return `${minutes.toFixed(2)} min`
+}
+
+const ZONE_ACCESS_BADGES: Record<
+  ZoneAccessStatus | 'restored',
+  { label: string; className: string }
+> = {
+  timely: {
+    label: 'Timely',
+    className: 'border-[#00877D]/40 bg-[#E3F5EF] text-[#08372F]',
+  },
+  delayed: {
+    label: 'Delayed',
+    className: 'border-[#D97706]/40 bg-[#FEF7EC] text-[#92400E]',
+  },
+  disconnected: {
+    label: 'Disconnected',
+    className: 'border-[#C13F3F]/40 bg-[#FDF2F2] text-[#9B2C2C]',
+  },
+  restored: {
+    label: 'Restored',
+    className: 'border-[#7139CE]/40 bg-[#F5F0FC] text-[#5B21B6]',
+  },
+}
+
 export function AssetInspector({
   selectedAsset,
   indexes,
   baselineData,
+  normalBaselineData,
+  postInvestmentData,
+  beforeData,
   onSelectAsset,
+  onFitRoute,
   onClose,
 }: AssetInspectorProps) {
   const supplyAssets = Object.values(indexes.suppliesById)
@@ -200,41 +284,206 @@ export function AssetInspector({
       const geo = indexes.zoneFeaturesById[selectedAsset.id]
       if (!geo) return null
       const props = geo.properties
-      const access = baselineData?.zone_accessibility.find(
-        (z) => z.zone_id === selectedAsset.id,
+      const access = findZoneAccessibility(baselineData, selectedAsset.id)
+      const normalAccess = findZoneAccessibility(
+        normalBaselineData,
+        selectedAsset.id,
+      )
+      const beforeAccess = findZoneAccessibility(beforeData, selectedAsset.id)
+      const postAccess = findZoneAccessibility(
+        postInvestmentData,
+        selectedAsset.id,
       )
 
+      const routeInfo = reconstructZoneRoute({
+        zoneId: selectedAsset.id,
+        roadFeaturesById: indexes.roadFeaturesById,
+        currentResult: baselineData,
+        baselineResult: normalBaselineData ?? null,
+        beforeResult: beforeData,
+      })
+
+      const isRestoredNow = routeInfo.routeKind === 'restored'
+      const willRestoreAfter = Boolean(
+        !beforeData &&
+          postAccess &&
+          postAccess.status === 'timely' &&
+          access &&
+          access.status !== 'timely',
+      )
+
+      const restoredSummary = isRestoredNow
+        ? 'Yes — investment restored timely access'
+        : willRestoreAfter
+          ? 'Restored under post-investment plan'
+          : beforeData && access?.status === 'disconnected'
+            ? 'No — remains disconnected'
+            : beforeData && beforeAccess?.status === 'timely' && access?.status === 'timely'
+              ? 'No — already timely before investment'
+              : postInvestmentData
+                ? 'No'
+                : 'No investment applied'
+
+      const statusBadge = isRestoredNow
+        ? ZONE_ACCESS_BADGES.restored
+        : access
+          ? ZONE_ACCESS_BADGES[access.status]
+          : null
+
+      const assignedFacId = access?.facility_id ?? null
+      const assignedFacilityName = assignedFacId
+        ? (indexes.facilityFeaturesById[assignedFacId]?.properties.name ??
+          indexes.networkFacilitiesById[assignedFacId]?.name ??
+          assignedFacId)
+        : null
+
+      const thresholdMin = baselineData?.input_snapshot.access_threshold_min
+      const hasAnyRouteGeom =
+        routeInfo.features.length > 0 ||
+        routeInfo.historicalFallbackFeatures.length > 0
+
       return (
-        <div className="p-4 flex flex-col gap-4">
+        <div className="p-4 flex flex-col gap-3.5">
           <div className="flex items-start justify-between gap-2">
             <div>
               <span className="font-label text-label-sm uppercase tracking-wider text-light-primary">
-                Residential Zone
+                Residential Origin
               </span>
-              <h3 className="font-headline text-headline-md text-light-on-surface">
-                Zone {selectedAsset.id}
+              <h3 className="font-headline text-headline-md text-light-on-surface break-words">
+                {props.name || selectedAsset.id}
               </h3>
             </div>
-            {access && (
-              <span className="px-2 py-0.5 rounded-sm border border-[#176B56]/40 bg-[#E3F5EF] text-[#103D35] font-label text-label-sm capitalize">
-                {access.status}
+            {statusBadge && (
+              <span
+                className={`px-2 py-0.5 rounded-sm border font-label text-label-sm shrink-0 ${statusBadge.className}`}
+              >
+                {statusBadge.label}
               </span>
             )}
           </div>
 
+          <div className="flex items-center gap-2">
+            {onFitRoute && (
+              <button
+                type="button"
+                disabled={!hasAnyRouteGeom}
+                onClick={onFitRoute}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm border border-light-outline-variant bg-light-surface font-label text-label-sm text-light-on-surface hover:border-light-primary hover:text-light-primary disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                <Navigation className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Fit route</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => onSelectAsset(null)}
+              className="px-2.5 py-1 rounded-sm border border-light-outline-variant bg-light-surface font-label text-label-sm text-light-on-surface-variant hover:text-[#9B2C2C] hover:border-[#C13F3F]/40"
+            >
+              Clear selection
+            </button>
+          </div>
+
+          {access?.status === 'disconnected' &&
+            routeInfo.historicalFallbackFeatures.length > 0 && (
+              <div className="px-2.5 py-2 rounded-sm border border-[#5B7B8C]/40 bg-[#EDF4F7] text-[#285068] font-body text-[12px] leading-4">
+                Currently <strong>Disconnected</strong>. Dashed slate path on the
+                map is the normal baseline route for historical reference only —
+                corridors along it are blocked.
+              </div>
+            )}
+
+          {routeInfo.missingEdgeIds.length > 0 && (
+            <div className="px-2.5 py-2 rounded-sm border border-[#B7791F]/40 bg-[#FEF7EC] text-[#6B440A] font-body text-[12px] leading-4">
+              {routeInfo.missingEdgeIds.length} route edge ID(s) not present in
+              map road geometry; skipped without straight-line bridging.
+            </div>
+          )}
+
           <dl className="border-t border-light-outline-variant">
+            <PropertyRow label="Origin ID" value={props.id} />
+            <PropertyRow label="Origin Name" value={props.name} />
+            <div className="grid grid-cols-5 gap-2 py-2 border-b border-light-outline-variant items-baseline">
+              <dt className="col-span-2 font-label text-label-sm text-light-on-surface-variant">
+                Assigned Hospital
+              </dt>
+              <dd className="col-span-3 font-body text-body-sm text-light-on-surface break-words">
+                {assignedFacId && assignedFacilityName ? (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onSelectAsset({ kind: 'facility', id: assignedFacId })
+                    }
+                    className="text-left text-light-primary underline hover:text-light-on-primary-container"
+                  >
+                    {assignedFacilityName}
+                  </button>
+                ) : (
+                  <span className="text-[#9B2C2C] font-medium">
+                    Disconnected (None reachable)
+                  </span>
+                )}
+              </dd>
+            </div>
+            <PropertyRow
+              label="Baseline Travel"
+              value={
+                normalBaselineData
+                  ? formatTravelTime(normalAccess?.travel_min ?? null)
+                  : undefined
+              }
+            />
+            <PropertyRow
+              label="Current Travel"
+              value={
+                baselineData
+                  ? formatTravelTime(access?.travel_min ?? null)
+                  : undefined
+              }
+            />
+            {postInvestmentData && (
+              <PropertyRow
+                label="Post-Investment"
+                value={formatTravelTime(postAccess?.travel_min ?? null)}
+              />
+            )}
+            <PropertyRow
+              label="Access Status"
+              value={
+                isRestoredNow
+                  ? 'Restored (Timely)'
+                  : access
+                    ? ZONE_ACCESS_BADGES[access.status].label
+                    : undefined
+              }
+            />
+            <PropertyRow
+              label="Route Segments"
+              value={
+                access !== null
+                  ? access.path_edge_ids.length
+                  : undefined
+              }
+            />
+            <PropertyRow
+              label="Access Threshold"
+              value={
+                thresholdMin !== undefined ? `${thresholdMin} min` : undefined
+              }
+            />
+            <PropertyRow label="Access Restored" value={restoredSummary} />
             <PropertyRow label="Road Node" value={props.road_node} />
             <PropertyRow label="Weight" value={props.weight} />
             <PropertyRow label="Weight Basis" value={props.weight_basis} />
             <PropertyRow label="Baseline Connected" value={props.baseline_connected} />
-            <PropertyRow label="Assigned Facility" value={access?.facility_id} />
-            <PropertyRow
-              label="Travel Time"
-              value={access?.travel_min !== null && access?.travel_min !== undefined ? `${access.travel_min} min` : null}
-            />
             <PropertyRow
               label="Path Edges"
-              value={access?.path_edge_ids.length ? access.path_edge_ids.join(' → ') : null}
+              value={
+                access?.path_edge_ids.length
+                  ? access.path_edge_ids.join(' → ')
+                  : access?.status === 'disconnected'
+                    ? 'None (Disconnected)'
+                    : undefined
+              }
             />
             <PropertyRow label="Source" value={props.source} />
           </dl>
@@ -242,26 +491,46 @@ export function AssetInspector({
       )
     }
 
-    if (selectedAsset.kind === 'facility') {
-      const geo = indexes.facilityFeaturesById[selectedAsset.id]
+    if (
+      selectedAsset.kind === 'facility' ||
+      selectedAsset.kind === 'reference_facility'
+    ) {
+      const isReference = selectedAsset.kind === 'reference_facility'
+      const geo = isReference
+        ? indexes.referenceFacilityFeaturesById[selectedAsset.id]
+        : indexes.facilityFeaturesById[selectedAsset.id]
       if (!geo) return null
       const props = geo.properties
+      const netFac = indexes.networkFacilitiesById[selectedAsset.id]
       const status = getAssetStatus(selectedAsset.id)
-      const badge = STATUS_BADGE_STYLES[status]
+      const badge = isReference
+        ? {
+            label: 'Reference-only',
+            className: 'border-[#60716B]/40 bg-[#F0F1EE] text-[#454745]',
+          }
+        : STATUS_BADGE_STYLES[status]
+      const categoryText = isReference
+        ? 'Reference Healthcare (Not Simulation-Eligible)'
+        : Boolean(props.point_method) ||
+            props.source?.toLowerCase().includes('openstreetmap')
+          ? 'Emergency Hospital · OSM Footprint'
+          : 'Emergency Hospital · Directory Record'
+      const availabilityAssumed =
+        props.availability_assumed ?? netFac?.availability_assumed
 
       return (
         <div className="p-4 flex flex-col gap-4">
           <div className="flex items-start justify-between gap-2">
             <div>
               <span className="font-label text-label-sm uppercase tracking-wider text-light-primary">
-                Healthcare Facility
+                {categoryText}
               </span>
               <h3 className="font-headline text-headline-md text-light-on-surface">
                 {props.name || selectedAsset.id}
               </h3>
             </div>
             <span
-              className={`px-2 py-0.5 rounded-sm border font-label text-label-sm ${badge.className}`}
+              className={`px-2 py-0.5 rounded-sm border font-label text-label-sm shrink-0 ${badge.className}`}
             >
               {badge.label}
             </span>
@@ -269,15 +538,35 @@ export function AssetInspector({
 
           <dl className="border-t border-light-outline-variant">
             <PropertyRow label="Facility ID" value={props.id} />
+            <PropertyRow
+              label="Routing Eligibility"
+              value={isReference ? 'Excluded (reference only)' : 'Emergency destination'}
+            />
+            <PropertyRow label="Availability Assumed" value={availabilityAssumed} />
             <PropertyRow label="Road Node" value={props.road_node} />
             <PropertyRow label="Backup Power" value={props.backup} />
             <PropertyRow
               label="Supply IDs"
-              value={props.supply_ids.length ? props.supply_ids.join(', ') : 'None'}
+              value={
+                Array.isArray(props.supply_ids)
+                  ? props.supply_ids.length
+                    ? props.supply_ids.join(', ')
+                    : 'None'
+                  : undefined
+              }
             />
             <PropertyRow label="Service Assumption" value={props.service_assumption} />
-            <PropertyRow label="Snap (m)" value={props.snap_m} />
+            <PropertyRow label="Service Source" value={props.service_source} />
+            <PropertyRow
+              label="Snap Distance (m)"
+              value={
+                typeof props.snap_m === 'number' && Number.isFinite(props.snap_m)
+                  ? props.snap_m.toFixed(1)
+                  : undefined
+              }
+            />
             <PropertyRow label="Facility Source" value={props.facility_source} />
+            <PropertyRow label="Point Method" value={props.point_method} />
             <PropertyRow label="Source" value={props.source} />
           </dl>
         </div>
@@ -337,6 +626,7 @@ export function AssetInspector({
     if (!supply) return null
     const status = getAssetStatus(supply.id)
     const badge = STATUS_BADGE_STYLES[status]
+    const coords = supply.geometry?.coordinates ?? supply.center
 
     return (
       <div className="p-4 flex flex-col gap-4">
@@ -359,7 +649,12 @@ export function AssetInspector({
         <dl className="border-t border-light-outline-variant">
           <PropertyRow label="Kind" value={supply.kind} />
           <PropertyRow label="Storm Threshold" value={supply.storm_threshold} />
-          <PropertyRow label="Coordinates" value="Schematic supply node" />
+          <PropertyRow
+            label="Coordinates [lon, lat]"
+            value={
+              coords ? `${coords[0].toFixed(4)}, ${coords[1].toFixed(4)}` : undefined
+            }
+          />
           <PropertyRow label="Source" value={supply.source} />
         </dl>
       </div>
@@ -400,6 +695,7 @@ export function AssetInspector({
         </div>
       </div>
 
+      <FailureControls baselineData={baselineData} indexes={indexes} onSelectAsset={onSelectAsset} />
       <div className="flex-1">{renderDetails()}</div>
     </aside>
   )
