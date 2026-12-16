@@ -1,3 +1,5 @@
+from math import isfinite
+
 import networkx as nx
 
 
@@ -12,6 +14,8 @@ def route_zones(roads, zones, facilities, states, threshold):
             continue
         source, target = road["to_node"], road["from_node"]
         travel_min = road["travel_min"]
+        if not isfinite(travel_min) or travel_min < 0:
+            raise ValueError(f"Road {road['id']} needs finite nonnegative travel_min")
         if reversed_roads.has_edge(source, target):
             if reversed_roads[source][target]["travel_min"] <= travel_min:
                 continue

@@ -1,0 +1,4429 @@
+{
+  "timestamp_utc": "2026-12-16T13:41:01.683006+00:00",
+  "fixture_model": "fixture-v1",
+  "fixture_api_dataset": "synthetic-v1",
+  "results": [
+    {
+      "test": "tests/test_api.py::test_get[health]",
+      "status": "passed",
+      "phase": "call"
+    },
+    {
+      "test": "tests/test_api.py::test_get[network]",
+      "status": "passed",
+      "phase": "call"
+    },
+    {
+      "test": "tests/test_api.py::test_get[interventions]",
+      "status": "passed",
+      "phase": "call"
+    },
+    {
+      "test": "tests/test_api.py::test_get[scenarios]",
+      "status": "passed",
+      "phase": "call"
+    },
+    {
+      "test": "tests/test_api.py::test_examples[simulate]",
+      "status": "passed",
+      "phase": "call"
+    },
+    {
+      "test": "tests/test_api.py::test_examples[optimize]",
+      "status": "passed",
+      "phase": "call"
+    },
+    {
+      "test": "tests/test_api.py::test_invalid[fields0]",
+      "status": "passed",
+      "phase": "call"
+    },
+    {
+      "test": "tests/test_api.py::test_invalid[fields1]",
+      "status": "passed",
+      "phase": "call"
+    },
+    {
+      "test": "tests/test_api.py::test_invalid[fields2]",
+      "status": "passed",
+      "phase": "call"
+    },
+    {
+      "test": "tests/test_api.py::test_invalid[fields3]",
+      "status": "passed",
+      "phase": "call"
+    },
+    {
+      "test": "tests/test_api.py::test_invalid[fields4]",
+      "status": "passed",
+      "phase": "call"
+    },
+    {
+      "test": "tests/test_api.py::test_invalid[fields5]",
+      "status": "passed",
+      "phase": "call"
+    },
+    {
+      "test": "tests/test_api.py::test_network",
+      "status": "passed",
+      "phase": "call"
+    },
+    {
+      "test": "tests/test_api.py::test_override",
+      "status": "passed",
+      "phase": "call"
+    },
+    {
+      "test": "tests/test_api.py::test_replay_is_exact[simulate]",
+      "status": "passed",
+      "phase": "call"
+    },
+    {
+      "test": "tests/test_api.py::test_replay_is_exact[optimize]",
+      "status": "passed",
+      "phase": "call"
+    },
+    {
+      "test": "tests/test_api.py::test_adapter_isolation",
+      "status": "passed",
+      "phase": "call"
+    },
+    {
+      "test": "tests/test_api.py::test_live_simulation_recovers_and_paths_match_network",
+      "status": "passed",
+      "phase": "call"
+    },
+    {
+      "test": "tests/test_api.py::test_live_optimization_budget_and_report",
+      "status": "passed",
+      "phase": "call"
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_controls_and_openapi",
+      "status": "passed",
+      "phase": "call",
+      "actual": {
+        "health": {
+          "status": "ok",
+          "mode": "engine",
+          "schema_version": "1.0",
+          "model_version": "fixture-v1",
+          "dataset_version": "synthetic-v1"
+        },
+        "scenarios": {
+          "presets": [
+            {
+              "scenario_id": "baseline",
+              "flood_severity": 0.0,
+              "storm_severity": 0.0,
+              "access_threshold_min": 15,
+              "model_version": "fixture-v1"
+            },
+            {
+              "scenario_id": "flood",
+              "flood_severity": 1.0,
+              "storm_severity": 0.0,
+              "access_threshold_min": 15,
+              "model_version": "fixture-v1"
+            },
+            {
+              "scenario_id": "storm",
+              "flood_severity": 0.0,
+              "storm_severity": 1.0,
+              "access_threshold_min": 15,
+              "model_version": "fixture-v1"
+            },
+            {
+              "scenario_id": "compound",
+              "flood_severity": 1.0,
+              "storm_severity": 1.0,
+              "access_threshold_min": 15,
+              "model_version": "fixture-v1"
+            }
+          ],
+          "severity_range": [
+            0,
+            1
+          ],
+          "warnings": [
+            "Synthetic example only. Coordinates and travel times are illustrative."
+          ]
+        },
+        "interventions": {
+          "options": [
+            {
+              "id": "pump_upgrade",
+              "name": "pump upgrade",
+              "cost_inr": 1500000,
+              "target_ids": [
+                "pump"
+              ],
+              "parameter_changes": {
+                "protection": 0.5
+              },
+              "exclusions": [],
+              "assumption_source": "synthetic"
+            },
+            {
+              "id": "backup",
+              "name": "backup",
+              "cost_inr": 1000000,
+              "target_ids": [
+                "pump"
+              ],
+              "parameter_changes": {
+                "backup": true
+              },
+              "exclusions": [],
+              "assumption_source": "synthetic"
+            },
+            {
+              "id": "road_upgrade",
+              "name": "road upgrade",
+              "cost_inr": 4000000,
+              "target_ids": [
+                "JH"
+              ],
+              "parameter_changes": {
+                "exposure": 0.4
+              },
+              "exclusions": [],
+              "assumption_source": "synthetic"
+            }
+          ],
+          "warnings": [
+            "Synthetic example only. Coordinates and travel times are illustrative."
+          ]
+        }
+      }
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_validate_defaults[body0]",
+      "status": "passed",
+      "phase": "call",
+      "actual": {
+        "scenario_id": "compound",
+        "flood_severity": 1.0,
+        "storm_severity": 1.0,
+        "access_threshold_min": 15,
+        "model_version": "fixture-v1",
+        "selected_ids": []
+      }
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_validate_defaults[body1]",
+      "status": "passed",
+      "phase": "call",
+      "actual": {
+        "scenario_id": "compound",
+        "flood_severity": 1.0,
+        "storm_severity": 1.0,
+        "access_threshold_min": 15,
+        "model_version": "fixture-v1",
+        "budget_inr": 2500000,
+        "candidate_ids": [
+          "backup",
+          "pump_upgrade",
+          "road_upgrade"
+        ],
+        "objective": "max_access"
+      }
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_validate_defaults[body2]",
+      "status": "passed",
+      "phase": "call",
+      "actual": {
+        "scenario_id": "compound",
+        "flood_severity": 0.25,
+        "storm_severity": 1.0,
+        "access_threshold_min": 15,
+        "model_version": "fixture-v1",
+        "selected_ids": []
+      }
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[simulate-simulate-flood_severity--1]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "flood_severity",
+        "greater_than_equal"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "greater_than_equal",
+            "loc": [
+              "body",
+              "flood_severity"
+            ],
+            "msg": "Input should be greater than or equal to 0",
+            "input": -1,
+            "ctx": {
+              "ge": 0.0
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[simulate-validate-flood_severity--1]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "flood_severity",
+        "greater_than_equal"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "greater_than_equal",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "flood_severity"
+            ],
+            "msg": "Input should be greater than or equal to 0",
+            "input": -1,
+            "ctx": {
+              "ge": 0.0
+            }
+          },
+          {
+            "type": "greater_than_equal",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "flood_severity"
+            ],
+            "msg": "Input should be greater than or equal to 0",
+            "input": -1,
+            "ctx": {
+              "ge": 0.0
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "budget_inr"
+            ],
+            "msg": "Field required",
+            "input": {
+              "flood_severity": -1,
+              "storm_severity": 1,
+              "scenario_id": "compound"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "candidate_ids"
+            ],
+            "msg": "Field required",
+            "input": {
+              "flood_severity": -1,
+              "storm_severity": 1,
+              "scenario_id": "compound"
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[simulate-simulate-flood_severity-1.1]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "flood_severity",
+        "less_than_equal"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "less_than_equal",
+            "loc": [
+              "body",
+              "flood_severity"
+            ],
+            "msg": "Input should be less than or equal to 1",
+            "input": 1.1,
+            "ctx": {
+              "le": 1.0
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[simulate-validate-flood_severity-1.1]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "flood_severity",
+        "less_than_equal"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "less_than_equal",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "flood_severity"
+            ],
+            "msg": "Input should be less than or equal to 1",
+            "input": 1.1,
+            "ctx": {
+              "le": 1.0
+            }
+          },
+          {
+            "type": "less_than_equal",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "flood_severity"
+            ],
+            "msg": "Input should be less than or equal to 1",
+            "input": 1.1,
+            "ctx": {
+              "le": 1.0
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "budget_inr"
+            ],
+            "msg": "Field required",
+            "input": {
+              "flood_severity": 1.1,
+              "storm_severity": 1,
+              "scenario_id": "compound"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "candidate_ids"
+            ],
+            "msg": "Field required",
+            "input": {
+              "flood_severity": 1.1,
+              "storm_severity": 1,
+              "scenario_id": "compound"
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[simulate-simulate-storm_severity--1]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "storm_severity",
+        "greater_than_equal"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "greater_than_equal",
+            "loc": [
+              "body",
+              "storm_severity"
+            ],
+            "msg": "Input should be greater than or equal to 0",
+            "input": -1,
+            "ctx": {
+              "ge": 0.0
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[simulate-validate-storm_severity--1]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "storm_severity",
+        "greater_than_equal"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "greater_than_equal",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "storm_severity"
+            ],
+            "msg": "Input should be greater than or equal to 0",
+            "input": -1,
+            "ctx": {
+              "ge": 0.0
+            }
+          },
+          {
+            "type": "greater_than_equal",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "storm_severity"
+            ],
+            "msg": "Input should be greater than or equal to 0",
+            "input": -1,
+            "ctx": {
+              "ge": 0.0
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "budget_inr"
+            ],
+            "msg": "Field required",
+            "input": {
+              "flood_severity": 1,
+              "storm_severity": -1,
+              "scenario_id": "compound"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "candidate_ids"
+            ],
+            "msg": "Field required",
+            "input": {
+              "flood_severity": 1,
+              "storm_severity": -1,
+              "scenario_id": "compound"
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[simulate-simulate-storm_severity-1.1]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "storm_severity",
+        "less_than_equal"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "less_than_equal",
+            "loc": [
+              "body",
+              "storm_severity"
+            ],
+            "msg": "Input should be less than or equal to 1",
+            "input": 1.1,
+            "ctx": {
+              "le": 1.0
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[simulate-validate-storm_severity-1.1]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "storm_severity",
+        "less_than_equal"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "less_than_equal",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "storm_severity"
+            ],
+            "msg": "Input should be less than or equal to 1",
+            "input": 1.1,
+            "ctx": {
+              "le": 1.0
+            }
+          },
+          {
+            "type": "less_than_equal",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "storm_severity"
+            ],
+            "msg": "Input should be less than or equal to 1",
+            "input": 1.1,
+            "ctx": {
+              "le": 1.0
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "budget_inr"
+            ],
+            "msg": "Field required",
+            "input": {
+              "flood_severity": 1,
+              "storm_severity": 1.1,
+              "scenario_id": "compound"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "candidate_ids"
+            ],
+            "msg": "Field required",
+            "input": {
+              "flood_severity": 1,
+              "storm_severity": 1.1,
+              "scenario_id": "compound"
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[simulate-simulate-scenario_id-typhoon]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "scenario_id",
+        "literal_error"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "literal_error",
+            "loc": [
+              "body",
+              "scenario_id"
+            ],
+            "msg": "Input should be 'baseline', 'flood', 'storm' or 'compound'",
+            "input": "typhoon",
+            "ctx": {
+              "expected": "'baseline', 'flood', 'storm' or 'compound'"
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[simulate-validate-scenario_id-typhoon]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "scenario_id",
+        "literal_error"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "literal_error",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "scenario_id"
+            ],
+            "msg": "Input should be 'baseline', 'flood', 'storm' or 'compound'",
+            "input": "typhoon",
+            "ctx": {
+              "expected": "'baseline', 'flood', 'storm' or 'compound'"
+            }
+          },
+          {
+            "type": "literal_error",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "scenario_id"
+            ],
+            "msg": "Input should be 'baseline', 'flood', 'storm' or 'compound'",
+            "input": "typhoon",
+            "ctx": {
+              "expected": "'baseline', 'flood', 'storm' or 'compound'"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "budget_inr"
+            ],
+            "msg": "Field required",
+            "input": {
+              "flood_severity": 0,
+              "storm_severity": 0,
+              "scenario_id": "typhoon"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "candidate_ids"
+            ],
+            "msg": "Field required",
+            "input": {
+              "flood_severity": 0,
+              "storm_severity": 0,
+              "scenario_id": "typhoon"
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[simulate-simulate-scenario_id-missing]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "scenario_id",
+        "missing"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "scenario_id"
+            ],
+            "msg": "Field required",
+            "input": {}
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "flood_severity"
+            ],
+            "msg": "Field required",
+            "input": {}
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "storm_severity"
+            ],
+            "msg": "Field required",
+            "input": {}
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[simulate-validate-scenario_id-missing]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "scenario_id",
+        "missing"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "scenario_id"
+            ],
+            "msg": "Field required",
+            "input": {}
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "flood_severity"
+            ],
+            "msg": "Field required",
+            "input": {}
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "storm_severity"
+            ],
+            "msg": "Field required",
+            "input": {}
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "scenario_id"
+            ],
+            "msg": "Field required",
+            "input": {}
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "flood_severity"
+            ],
+            "msg": "Field required",
+            "input": {}
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "storm_severity"
+            ],
+            "msg": "Field required",
+            "input": {}
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "budget_inr"
+            ],
+            "msg": "Field required",
+            "input": {}
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "candidate_ids"
+            ],
+            "msg": "Field required",
+            "input": {}
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[simulate-simulate-scenario_id-None]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "scenario_id",
+        "literal_error"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "literal_error",
+            "loc": [
+              "body",
+              "scenario_id"
+            ],
+            "msg": "Input should be 'baseline', 'flood', 'storm' or 'compound'",
+            "input": null,
+            "ctx": {
+              "expected": "'baseline', 'flood', 'storm' or 'compound'"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "flood_severity"
+            ],
+            "msg": "Field required",
+            "input": {
+              "scenario_id": null
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "storm_severity"
+            ],
+            "msg": "Field required",
+            "input": {
+              "scenario_id": null
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[simulate-validate-scenario_id-None]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "scenario_id",
+        "literal_error"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "literal_error",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "scenario_id"
+            ],
+            "msg": "Input should be 'baseline', 'flood', 'storm' or 'compound'",
+            "input": null,
+            "ctx": {
+              "expected": "'baseline', 'flood', 'storm' or 'compound'"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "flood_severity"
+            ],
+            "msg": "Field required",
+            "input": {
+              "scenario_id": null
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "storm_severity"
+            ],
+            "msg": "Field required",
+            "input": {
+              "scenario_id": null
+            }
+          },
+          {
+            "type": "literal_error",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "scenario_id"
+            ],
+            "msg": "Input should be 'baseline', 'flood', 'storm' or 'compound'",
+            "input": null,
+            "ctx": {
+              "expected": "'baseline', 'flood', 'storm' or 'compound'"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "flood_severity"
+            ],
+            "msg": "Field required",
+            "input": {
+              "scenario_id": null
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "storm_severity"
+            ],
+            "msg": "Field required",
+            "input": {
+              "scenario_id": null
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "budget_inr"
+            ],
+            "msg": "Field required",
+            "input": {
+              "scenario_id": null
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "candidate_ids"
+            ],
+            "msg": "Field required",
+            "input": {
+              "scenario_id": null
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[simulate-simulate-access_threshold_min-0]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "access_threshold_min",
+        "greater_than"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "greater_than",
+            "loc": [
+              "body",
+              "access_threshold_min"
+            ],
+            "msg": "Input should be greater than 0",
+            "input": 0,
+            "ctx": {
+              "gt": 0.0
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[simulate-validate-access_threshold_min-0]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "access_threshold_min",
+        "greater_than"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "greater_than",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "access_threshold_min"
+            ],
+            "msg": "Input should be greater than 0",
+            "input": 0,
+            "ctx": {
+              "gt": 0.0
+            }
+          },
+          {
+            "type": "greater_than",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "access_threshold_min"
+            ],
+            "msg": "Input should be greater than 0",
+            "input": 0,
+            "ctx": {
+              "gt": 0.0
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "budget_inr"
+            ],
+            "msg": "Field required",
+            "input": {
+              "flood_severity": 1,
+              "storm_severity": 1,
+              "scenario_id": "compound",
+              "access_threshold_min": 0
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "candidate_ids"
+            ],
+            "msg": "Field required",
+            "input": {
+              "flood_severity": 1,
+              "storm_severity": 1,
+              "scenario_id": "compound",
+              "access_threshold_min": 0
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[simulate-simulate-access_threshold_min--1]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "access_threshold_min",
+        "greater_than"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "greater_than",
+            "loc": [
+              "body",
+              "access_threshold_min"
+            ],
+            "msg": "Input should be greater than 0",
+            "input": -1,
+            "ctx": {
+              "gt": 0.0
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[simulate-validate-access_threshold_min--1]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "access_threshold_min",
+        "greater_than"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "greater_than",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "access_threshold_min"
+            ],
+            "msg": "Input should be greater than 0",
+            "input": -1,
+            "ctx": {
+              "gt": 0.0
+            }
+          },
+          {
+            "type": "greater_than",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "access_threshold_min"
+            ],
+            "msg": "Input should be greater than 0",
+            "input": -1,
+            "ctx": {
+              "gt": 0.0
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "budget_inr"
+            ],
+            "msg": "Field required",
+            "input": {
+              "flood_severity": 1,
+              "storm_severity": 1,
+              "scenario_id": "compound",
+              "access_threshold_min": -1
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "candidate_ids"
+            ],
+            "msg": "Field required",
+            "input": {
+              "flood_severity": 1,
+              "storm_severity": 1,
+              "scenario_id": "compound",
+              "access_threshold_min": -1
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[simulate-simulate-model_version-other]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "model_version",
+        "literal_error"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "literal_error",
+            "loc": [
+              "body",
+              "model_version"
+            ],
+            "msg": "Input should be 'fixture-v1'",
+            "input": "other",
+            "ctx": {
+              "expected": "'fixture-v1'"
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[simulate-validate-model_version-other]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "model_version",
+        "literal_error"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "literal_error",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "model_version"
+            ],
+            "msg": "Input should be 'fixture-v1'",
+            "input": "other",
+            "ctx": {
+              "expected": "'fixture-v1'"
+            }
+          },
+          {
+            "type": "literal_error",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "model_version"
+            ],
+            "msg": "Input should be 'fixture-v1'",
+            "input": "other",
+            "ctx": {
+              "expected": "'fixture-v1'"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "budget_inr"
+            ],
+            "msg": "Field required",
+            "input": {
+              "flood_severity": 1,
+              "storm_severity": 1,
+              "scenario_id": "compound",
+              "model_version": "other"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "candidate_ids"
+            ],
+            "msg": "Field required",
+            "input": {
+              "flood_severity": 1,
+              "storm_severity": 1,
+              "scenario_id": "compound",
+              "model_version": "other"
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[simulate-simulate-flood_severity-high]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "flood_severity",
+        "float_type"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "float_type",
+            "loc": [
+              "body",
+              "flood_severity"
+            ],
+            "msg": "Input should be a valid number",
+            "input": "high"
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[simulate-validate-flood_severity-high]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "flood_severity",
+        "float_type"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "float_type",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "flood_severity"
+            ],
+            "msg": "Input should be a valid number",
+            "input": "high"
+          },
+          {
+            "type": "float_type",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "flood_severity"
+            ],
+            "msg": "Input should be a valid number",
+            "input": "high"
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "budget_inr"
+            ],
+            "msg": "Field required",
+            "input": {
+              "flood_severity": "high",
+              "storm_severity": 1,
+              "scenario_id": "compound"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "candidate_ids"
+            ],
+            "msg": "Field required",
+            "input": {
+              "flood_severity": "high",
+              "storm_severity": 1,
+              "scenario_id": "compound"
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[simulate-simulate-unexpected-True]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "unexpected",
+        "extra_forbidden"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "unexpected"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": true
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[simulate-validate-unexpected-True]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "unexpected",
+        "extra_forbidden"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "unexpected"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": true
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "budget_inr"
+            ],
+            "msg": "Field required",
+            "input": {
+              "flood_severity": 1,
+              "storm_severity": 1,
+              "scenario_id": "compound",
+              "unexpected": true
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "candidate_ids"
+            ],
+            "msg": "Field required",
+            "input": {
+              "flood_severity": 1,
+              "storm_severity": 1,
+              "scenario_id": "compound",
+              "unexpected": true
+            }
+          },
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "unexpected"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": true
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[simulate-simulate-selected_ids-['unknown']]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "selected_ids",
+        "Unknown intervention"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "value_error",
+            "loc": [
+              "body"
+            ],
+            "msg": "Value error, Unknown intervention IDs: ['unknown']",
+            "input": {
+              "scenario_id": "compound",
+              "selected_ids": [
+                "unknown"
+              ]
+            },
+            "ctx": {
+              "error": {}
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[simulate-validate-selected_ids-['unknown']]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "selected_ids",
+        "Unknown intervention"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "value_error",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]"
+            ],
+            "msg": "Value error, Unknown intervention IDs: ['unknown']",
+            "input": {
+              "scenario_id": "compound",
+              "selected_ids": [
+                "unknown"
+              ]
+            },
+            "ctx": {
+              "error": {}
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "budget_inr"
+            ],
+            "msg": "Field required",
+            "input": {
+              "flood_severity": 1,
+              "storm_severity": 1,
+              "scenario_id": "compound",
+              "selected_ids": [
+                "unknown"
+              ]
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "candidate_ids"
+            ],
+            "msg": "Field required",
+            "input": {
+              "flood_severity": 1,
+              "storm_severity": 1,
+              "scenario_id": "compound",
+              "selected_ids": [
+                "unknown"
+              ]
+            }
+          },
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "selected_ids"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": [
+              "unknown"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[simulate-simulate-selected_ids-['backup', 'backup']]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "selected_ids",
+        "duplicate intervention"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "value_error",
+            "loc": [
+              "body"
+            ],
+            "msg": "Value error, Remove duplicate intervention IDs",
+            "input": {
+              "scenario_id": "compound",
+              "selected_ids": [
+                "backup",
+                "backup"
+              ]
+            },
+            "ctx": {
+              "error": {}
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[simulate-validate-selected_ids-['backup', 'backup']]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "selected_ids",
+        "duplicate intervention"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "value_error",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]"
+            ],
+            "msg": "Value error, Remove duplicate intervention IDs",
+            "input": {
+              "scenario_id": "compound",
+              "selected_ids": [
+                "backup",
+                "backup"
+              ]
+            },
+            "ctx": {
+              "error": {}
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "budget_inr"
+            ],
+            "msg": "Field required",
+            "input": {
+              "flood_severity": 1,
+              "storm_severity": 1,
+              "scenario_id": "compound",
+              "selected_ids": [
+                "backup",
+                "backup"
+              ]
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "candidate_ids"
+            ],
+            "msg": "Field required",
+            "input": {
+              "flood_severity": 1,
+              "storm_severity": 1,
+              "scenario_id": "compound",
+              "selected_ids": [
+                "backup",
+                "backup"
+              ]
+            }
+          },
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "selected_ids"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": [
+              "backup",
+              "backup"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[simulate-simulate-selected_ids-backup]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "selected_ids",
+        "list_type"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "list_type",
+            "loc": [
+              "body",
+              "selected_ids"
+            ],
+            "msg": "Input should be a valid list",
+            "input": "backup"
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[simulate-validate-selected_ids-backup]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "selected_ids",
+        "list_type"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "list_type",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "selected_ids"
+            ],
+            "msg": "Input should be a valid list",
+            "input": "backup"
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "budget_inr"
+            ],
+            "msg": "Field required",
+            "input": {
+              "flood_severity": 1,
+              "storm_severity": 1,
+              "scenario_id": "compound",
+              "selected_ids": "backup"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "candidate_ids"
+            ],
+            "msg": "Field required",
+            "input": {
+              "flood_severity": 1,
+              "storm_severity": 1,
+              "scenario_id": "compound",
+              "selected_ids": "backup"
+            }
+          },
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "selected_ids"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": "backup"
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[simulate-simulate-selected_ids-None]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "selected_ids",
+        "list_type"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "list_type",
+            "loc": [
+              "body",
+              "selected_ids"
+            ],
+            "msg": "Input should be a valid list",
+            "input": null
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[simulate-validate-selected_ids-None]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "selected_ids",
+        "list_type"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "list_type",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "selected_ids"
+            ],
+            "msg": "Input should be a valid list",
+            "input": null
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "budget_inr"
+            ],
+            "msg": "Field required",
+            "input": {
+              "flood_severity": 1,
+              "storm_severity": 1,
+              "scenario_id": "compound",
+              "selected_ids": null
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "candidate_ids"
+            ],
+            "msg": "Field required",
+            "input": {
+              "flood_severity": 1,
+              "storm_severity": 1,
+              "scenario_id": "compound",
+              "selected_ids": null
+            }
+          },
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "selected_ids"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": null
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[optimize-optimize-flood_severity--1]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "flood_severity",
+        "greater_than_equal"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "greater_than_equal",
+            "loc": [
+              "body",
+              "flood_severity"
+            ],
+            "msg": "Input should be greater than or equal to 0",
+            "input": -1,
+            "ctx": {
+              "ge": 0.0
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[optimize-validate-flood_severity--1]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "flood_severity",
+        "greater_than_equal"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "greater_than_equal",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "flood_severity"
+            ],
+            "msg": "Input should be greater than or equal to 0",
+            "input": -1,
+            "ctx": {
+              "ge": 0.0
+            }
+          },
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "budget_inr"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": 2500000
+          },
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "candidate_ids"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": [
+              "backup",
+              "pump_upgrade",
+              "road_upgrade"
+            ]
+          },
+          {
+            "type": "greater_than_equal",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "flood_severity"
+            ],
+            "msg": "Input should be greater than or equal to 0",
+            "input": -1,
+            "ctx": {
+              "ge": 0.0
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[optimize-optimize-flood_severity-1.1]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "flood_severity",
+        "less_than_equal"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "less_than_equal",
+            "loc": [
+              "body",
+              "flood_severity"
+            ],
+            "msg": "Input should be less than or equal to 1",
+            "input": 1.1,
+            "ctx": {
+              "le": 1.0
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[optimize-validate-flood_severity-1.1]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "flood_severity",
+        "less_than_equal"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "less_than_equal",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "flood_severity"
+            ],
+            "msg": "Input should be less than or equal to 1",
+            "input": 1.1,
+            "ctx": {
+              "le": 1.0
+            }
+          },
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "budget_inr"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": 2500000
+          },
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "candidate_ids"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": [
+              "backup",
+              "pump_upgrade",
+              "road_upgrade"
+            ]
+          },
+          {
+            "type": "less_than_equal",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "flood_severity"
+            ],
+            "msg": "Input should be less than or equal to 1",
+            "input": 1.1,
+            "ctx": {
+              "le": 1.0
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[optimize-optimize-storm_severity--1]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "storm_severity",
+        "greater_than_equal"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "greater_than_equal",
+            "loc": [
+              "body",
+              "storm_severity"
+            ],
+            "msg": "Input should be greater than or equal to 0",
+            "input": -1,
+            "ctx": {
+              "ge": 0.0
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[optimize-validate-storm_severity--1]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "storm_severity",
+        "greater_than_equal"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "greater_than_equal",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "storm_severity"
+            ],
+            "msg": "Input should be greater than or equal to 0",
+            "input": -1,
+            "ctx": {
+              "ge": 0.0
+            }
+          },
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "budget_inr"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": 2500000
+          },
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "candidate_ids"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": [
+              "backup",
+              "pump_upgrade",
+              "road_upgrade"
+            ]
+          },
+          {
+            "type": "greater_than_equal",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "storm_severity"
+            ],
+            "msg": "Input should be greater than or equal to 0",
+            "input": -1,
+            "ctx": {
+              "ge": 0.0
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[optimize-optimize-storm_severity-1.1]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "storm_severity",
+        "less_than_equal"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "less_than_equal",
+            "loc": [
+              "body",
+              "storm_severity"
+            ],
+            "msg": "Input should be less than or equal to 1",
+            "input": 1.1,
+            "ctx": {
+              "le": 1.0
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[optimize-validate-storm_severity-1.1]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "storm_severity",
+        "less_than_equal"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "less_than_equal",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "storm_severity"
+            ],
+            "msg": "Input should be less than or equal to 1",
+            "input": 1.1,
+            "ctx": {
+              "le": 1.0
+            }
+          },
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "budget_inr"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": 2500000
+          },
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "candidate_ids"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": [
+              "backup",
+              "pump_upgrade",
+              "road_upgrade"
+            ]
+          },
+          {
+            "type": "less_than_equal",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "storm_severity"
+            ],
+            "msg": "Input should be less than or equal to 1",
+            "input": 1.1,
+            "ctx": {
+              "le": 1.0
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[optimize-optimize-scenario_id-typhoon]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "scenario_id",
+        "literal_error"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "literal_error",
+            "loc": [
+              "body",
+              "scenario_id"
+            ],
+            "msg": "Input should be 'baseline', 'flood', 'storm' or 'compound'",
+            "input": "typhoon",
+            "ctx": {
+              "expected": "'baseline', 'flood', 'storm' or 'compound'"
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[optimize-validate-scenario_id-typhoon]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "scenario_id",
+        "literal_error"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "literal_error",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "scenario_id"
+            ],
+            "msg": "Input should be 'baseline', 'flood', 'storm' or 'compound'",
+            "input": "typhoon",
+            "ctx": {
+              "expected": "'baseline', 'flood', 'storm' or 'compound'"
+            }
+          },
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "budget_inr"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": 2500000
+          },
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "candidate_ids"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": [
+              "backup",
+              "pump_upgrade",
+              "road_upgrade"
+            ]
+          },
+          {
+            "type": "literal_error",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "scenario_id"
+            ],
+            "msg": "Input should be 'baseline', 'flood', 'storm' or 'compound'",
+            "input": "typhoon",
+            "ctx": {
+              "expected": "'baseline', 'flood', 'storm' or 'compound'"
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[optimize-optimize-scenario_id-missing]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "scenario_id",
+        "missing"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "scenario_id"
+            ],
+            "msg": "Field required",
+            "input": {
+              "budget_inr": 2500000,
+              "candidate_ids": [
+                "backup",
+                "pump_upgrade",
+                "road_upgrade"
+              ]
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "flood_severity"
+            ],
+            "msg": "Field required",
+            "input": {
+              "budget_inr": 2500000,
+              "candidate_ids": [
+                "backup",
+                "pump_upgrade",
+                "road_upgrade"
+              ]
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "storm_severity"
+            ],
+            "msg": "Field required",
+            "input": {
+              "budget_inr": 2500000,
+              "candidate_ids": [
+                "backup",
+                "pump_upgrade",
+                "road_upgrade"
+              ]
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[optimize-validate-scenario_id-missing]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "scenario_id",
+        "missing"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "scenario_id"
+            ],
+            "msg": "Field required",
+            "input": {
+              "budget_inr": 2500000,
+              "candidate_ids": [
+                "backup",
+                "pump_upgrade",
+                "road_upgrade"
+              ]
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "flood_severity"
+            ],
+            "msg": "Field required",
+            "input": {
+              "budget_inr": 2500000,
+              "candidate_ids": [
+                "backup",
+                "pump_upgrade",
+                "road_upgrade"
+              ]
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "storm_severity"
+            ],
+            "msg": "Field required",
+            "input": {
+              "budget_inr": 2500000,
+              "candidate_ids": [
+                "backup",
+                "pump_upgrade",
+                "road_upgrade"
+              ]
+            }
+          },
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "budget_inr"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": 2500000
+          },
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "candidate_ids"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": [
+              "backup",
+              "pump_upgrade",
+              "road_upgrade"
+            ]
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "scenario_id"
+            ],
+            "msg": "Field required",
+            "input": {
+              "budget_inr": 2500000,
+              "candidate_ids": [
+                "backup",
+                "pump_upgrade",
+                "road_upgrade"
+              ]
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "flood_severity"
+            ],
+            "msg": "Field required",
+            "input": {
+              "budget_inr": 2500000,
+              "candidate_ids": [
+                "backup",
+                "pump_upgrade",
+                "road_upgrade"
+              ]
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "storm_severity"
+            ],
+            "msg": "Field required",
+            "input": {
+              "budget_inr": 2500000,
+              "candidate_ids": [
+                "backup",
+                "pump_upgrade",
+                "road_upgrade"
+              ]
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[optimize-optimize-scenario_id-None]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "scenario_id",
+        "literal_error"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "literal_error",
+            "loc": [
+              "body",
+              "scenario_id"
+            ],
+            "msg": "Input should be 'baseline', 'flood', 'storm' or 'compound'",
+            "input": null,
+            "ctx": {
+              "expected": "'baseline', 'flood', 'storm' or 'compound'"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "flood_severity"
+            ],
+            "msg": "Field required",
+            "input": {
+              "scenario_id": null,
+              "budget_inr": 2500000,
+              "candidate_ids": [
+                "backup",
+                "pump_upgrade",
+                "road_upgrade"
+              ]
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "storm_severity"
+            ],
+            "msg": "Field required",
+            "input": {
+              "scenario_id": null,
+              "budget_inr": 2500000,
+              "candidate_ids": [
+                "backup",
+                "pump_upgrade",
+                "road_upgrade"
+              ]
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[optimize-validate-scenario_id-None]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "scenario_id",
+        "literal_error"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "literal_error",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "scenario_id"
+            ],
+            "msg": "Input should be 'baseline', 'flood', 'storm' or 'compound'",
+            "input": null,
+            "ctx": {
+              "expected": "'baseline', 'flood', 'storm' or 'compound'"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "flood_severity"
+            ],
+            "msg": "Field required",
+            "input": {
+              "scenario_id": null,
+              "budget_inr": 2500000,
+              "candidate_ids": [
+                "backup",
+                "pump_upgrade",
+                "road_upgrade"
+              ]
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "storm_severity"
+            ],
+            "msg": "Field required",
+            "input": {
+              "scenario_id": null,
+              "budget_inr": 2500000,
+              "candidate_ids": [
+                "backup",
+                "pump_upgrade",
+                "road_upgrade"
+              ]
+            }
+          },
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "budget_inr"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": 2500000
+          },
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "candidate_ids"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": [
+              "backup",
+              "pump_upgrade",
+              "road_upgrade"
+            ]
+          },
+          {
+            "type": "literal_error",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "scenario_id"
+            ],
+            "msg": "Input should be 'baseline', 'flood', 'storm' or 'compound'",
+            "input": null,
+            "ctx": {
+              "expected": "'baseline', 'flood', 'storm' or 'compound'"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "flood_severity"
+            ],
+            "msg": "Field required",
+            "input": {
+              "scenario_id": null,
+              "budget_inr": 2500000,
+              "candidate_ids": [
+                "backup",
+                "pump_upgrade",
+                "road_upgrade"
+              ]
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "storm_severity"
+            ],
+            "msg": "Field required",
+            "input": {
+              "scenario_id": null,
+              "budget_inr": 2500000,
+              "candidate_ids": [
+                "backup",
+                "pump_upgrade",
+                "road_upgrade"
+              ]
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[optimize-optimize-access_threshold_min-0]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "access_threshold_min",
+        "greater_than"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "greater_than",
+            "loc": [
+              "body",
+              "access_threshold_min"
+            ],
+            "msg": "Input should be greater than 0",
+            "input": 0,
+            "ctx": {
+              "gt": 0.0
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[optimize-validate-access_threshold_min-0]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "access_threshold_min",
+        "greater_than"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "greater_than",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "access_threshold_min"
+            ],
+            "msg": "Input should be greater than 0",
+            "input": 0,
+            "ctx": {
+              "gt": 0.0
+            }
+          },
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "budget_inr"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": 2500000
+          },
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "candidate_ids"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": [
+              "backup",
+              "pump_upgrade",
+              "road_upgrade"
+            ]
+          },
+          {
+            "type": "greater_than",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "access_threshold_min"
+            ],
+            "msg": "Input should be greater than 0",
+            "input": 0,
+            "ctx": {
+              "gt": 0.0
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[optimize-optimize-access_threshold_min--1]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "access_threshold_min",
+        "greater_than"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "greater_than",
+            "loc": [
+              "body",
+              "access_threshold_min"
+            ],
+            "msg": "Input should be greater than 0",
+            "input": -1,
+            "ctx": {
+              "gt": 0.0
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[optimize-validate-access_threshold_min--1]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "access_threshold_min",
+        "greater_than"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "greater_than",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "access_threshold_min"
+            ],
+            "msg": "Input should be greater than 0",
+            "input": -1,
+            "ctx": {
+              "gt": 0.0
+            }
+          },
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "budget_inr"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": 2500000
+          },
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "candidate_ids"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": [
+              "backup",
+              "pump_upgrade",
+              "road_upgrade"
+            ]
+          },
+          {
+            "type": "greater_than",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "access_threshold_min"
+            ],
+            "msg": "Input should be greater than 0",
+            "input": -1,
+            "ctx": {
+              "gt": 0.0
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[optimize-optimize-model_version-other]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "model_version",
+        "literal_error"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "literal_error",
+            "loc": [
+              "body",
+              "model_version"
+            ],
+            "msg": "Input should be 'fixture-v1'",
+            "input": "other",
+            "ctx": {
+              "expected": "'fixture-v1'"
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[optimize-validate-model_version-other]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "model_version",
+        "literal_error"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "literal_error",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "model_version"
+            ],
+            "msg": "Input should be 'fixture-v1'",
+            "input": "other",
+            "ctx": {
+              "expected": "'fixture-v1'"
+            }
+          },
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "budget_inr"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": 2500000
+          },
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "candidate_ids"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": [
+              "backup",
+              "pump_upgrade",
+              "road_upgrade"
+            ]
+          },
+          {
+            "type": "literal_error",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "model_version"
+            ],
+            "msg": "Input should be 'fixture-v1'",
+            "input": "other",
+            "ctx": {
+              "expected": "'fixture-v1'"
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[optimize-optimize-flood_severity-high]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "flood_severity",
+        "float_type"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "float_type",
+            "loc": [
+              "body",
+              "flood_severity"
+            ],
+            "msg": "Input should be a valid number",
+            "input": "high"
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[optimize-validate-flood_severity-high]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "flood_severity",
+        "float_type"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "float_type",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "flood_severity"
+            ],
+            "msg": "Input should be a valid number",
+            "input": "high"
+          },
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "budget_inr"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": 2500000
+          },
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "candidate_ids"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": [
+              "backup",
+              "pump_upgrade",
+              "road_upgrade"
+            ]
+          },
+          {
+            "type": "float_type",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "flood_severity"
+            ],
+            "msg": "Input should be a valid number",
+            "input": "high"
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[optimize-optimize-unexpected-True]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "unexpected",
+        "extra_forbidden"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "unexpected"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": true
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[optimize-validate-unexpected-True]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "unexpected",
+        "extra_forbidden"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "budget_inr"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": 2500000
+          },
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "candidate_ids"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": [
+              "backup",
+              "pump_upgrade",
+              "road_upgrade"
+            ]
+          },
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "unexpected"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": true
+          },
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "unexpected"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": true
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[optimize-optimize-budget_inr--1]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "budget_inr",
+        "greater_than_equal"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "greater_than_equal",
+            "loc": [
+              "body",
+              "budget_inr"
+            ],
+            "msg": "Input should be greater than or equal to 0",
+            "input": -1,
+            "ctx": {
+              "ge": 0
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[optimize-validate-budget_inr--1]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "budget_inr",
+        "greater_than_equal"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "budget_inr"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": -1
+          },
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "candidate_ids"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": [
+              "backup",
+              "pump_upgrade",
+              "road_upgrade"
+            ]
+          },
+          {
+            "type": "greater_than_equal",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "budget_inr"
+            ],
+            "msg": "Input should be greater than or equal to 0",
+            "input": -1,
+            "ctx": {
+              "ge": 0
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[optimize-optimize-budget_inr-missing]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "budget_inr",
+        "missing"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "budget_inr"
+            ],
+            "msg": "Field required",
+            "input": {
+              "flood_severity": 1,
+              "storm_severity": 1,
+              "scenario_id": "compound",
+              "candidate_ids": [
+                "backup",
+                "pump_upgrade",
+                "road_upgrade"
+              ]
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[optimize-validate-budget_inr-missing]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "budget_inr",
+        "missing"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "candidate_ids"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": [
+              "backup",
+              "pump_upgrade",
+              "road_upgrade"
+            ]
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "budget_inr"
+            ],
+            "msg": "Field required",
+            "input": {
+              "flood_severity": 1,
+              "storm_severity": 1,
+              "scenario_id": "compound",
+              "candidate_ids": [
+                "backup",
+                "pump_upgrade",
+                "road_upgrade"
+              ]
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[optimize-optimize-budget_inr-None]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "budget_inr",
+        "int_type"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "int_type",
+            "loc": [
+              "body",
+              "budget_inr"
+            ],
+            "msg": "Input should be a valid integer",
+            "input": null
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[optimize-validate-budget_inr-None]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "budget_inr",
+        "int_type"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "budget_inr"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": null
+          },
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "candidate_ids"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": [
+              "backup",
+              "pump_upgrade",
+              "road_upgrade"
+            ]
+          },
+          {
+            "type": "int_type",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "budget_inr"
+            ],
+            "msg": "Input should be a valid integer",
+            "input": null
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[optimize-optimize-budget_inr-5]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "budget_inr",
+        "int_type"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "int_type",
+            "loc": [
+              "body",
+              "budget_inr"
+            ],
+            "msg": "Input should be a valid integer",
+            "input": "5"
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[optimize-validate-budget_inr-5]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "budget_inr",
+        "int_type"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "budget_inr"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": "5"
+          },
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "candidate_ids"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": [
+              "backup",
+              "pump_upgrade",
+              "road_upgrade"
+            ]
+          },
+          {
+            "type": "int_type",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "budget_inr"
+            ],
+            "msg": "Input should be a valid integer",
+            "input": "5"
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[optimize-optimize-budget_inr-2.5]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "budget_inr",
+        "int_type"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "int_type",
+            "loc": [
+              "body",
+              "budget_inr"
+            ],
+            "msg": "Input should be a valid integer",
+            "input": 2.5
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[optimize-validate-budget_inr-2.5]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "budget_inr",
+        "int_type"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "budget_inr"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": 2.5
+          },
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "candidate_ids"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": [
+              "backup",
+              "pump_upgrade",
+              "road_upgrade"
+            ]
+          },
+          {
+            "type": "int_type",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "budget_inr"
+            ],
+            "msg": "Input should be a valid integer",
+            "input": 2.5
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[optimize-optimize-candidate_ids-missing]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "candidate_ids",
+        "missing"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "candidate_ids"
+            ],
+            "msg": "Field required",
+            "input": {
+              "flood_severity": 1,
+              "storm_severity": 1,
+              "scenario_id": "compound",
+              "budget_inr": 2500000
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[optimize-validate-candidate_ids-missing]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "candidate_ids",
+        "missing"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "budget_inr"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": 2500000
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "candidate_ids"
+            ],
+            "msg": "Field required",
+            "input": {
+              "flood_severity": 1,
+              "storm_severity": 1,
+              "scenario_id": "compound",
+              "budget_inr": 2500000
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[optimize-optimize-objective-cheap]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "objective",
+        "literal_error"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "literal_error",
+            "loc": [
+              "body",
+              "objective"
+            ],
+            "msg": "Input should be 'max_access'",
+            "input": "cheap",
+            "ctx": {
+              "expected": "'max_access'"
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[optimize-validate-objective-cheap]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "objective",
+        "literal_error"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "budget_inr"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": 2500000
+          },
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "candidate_ids"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": [
+              "backup",
+              "pump_upgrade",
+              "road_upgrade"
+            ]
+          },
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "objective"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": "cheap"
+          },
+          {
+            "type": "literal_error",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "objective"
+            ],
+            "msg": "Input should be 'max_access'",
+            "input": "cheap",
+            "ctx": {
+              "expected": "'max_access'"
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[optimize-optimize-candidate_ids-['unknown']]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "candidate_ids",
+        "Unknown intervention"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "value_error",
+            "loc": [
+              "body"
+            ],
+            "msg": "Value error, Unknown intervention IDs: ['unknown']",
+            "input": {
+              "scenario_id": "compound",
+              "budget_inr": 2500000,
+              "candidate_ids": [
+                "unknown"
+              ]
+            },
+            "ctx": {
+              "error": {}
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[optimize-validate-candidate_ids-['unknown']]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "candidate_ids",
+        "Unknown intervention"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "budget_inr"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": 2500000
+          },
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "candidate_ids"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": [
+              "unknown"
+            ]
+          },
+          {
+            "type": "value_error",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]"
+            ],
+            "msg": "Value error, Unknown intervention IDs: ['unknown']",
+            "input": {
+              "scenario_id": "compound",
+              "budget_inr": 2500000,
+              "candidate_ids": [
+                "unknown"
+              ]
+            },
+            "ctx": {
+              "error": {}
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[optimize-optimize-candidate_ids-['backup', 'backup']]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "candidate_ids",
+        "duplicate intervention"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "value_error",
+            "loc": [
+              "body"
+            ],
+            "msg": "Value error, Remove duplicate intervention IDs",
+            "input": {
+              "scenario_id": "compound",
+              "budget_inr": 2500000,
+              "candidate_ids": [
+                "backup",
+                "backup"
+              ]
+            },
+            "ctx": {
+              "error": {}
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[optimize-validate-candidate_ids-['backup', 'backup']]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "candidate_ids",
+        "duplicate intervention"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "budget_inr"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": 2500000
+          },
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "candidate_ids"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": [
+              "backup",
+              "backup"
+            ]
+          },
+          {
+            "type": "value_error",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]"
+            ],
+            "msg": "Value error, Remove duplicate intervention IDs",
+            "input": {
+              "scenario_id": "compound",
+              "budget_inr": 2500000,
+              "candidate_ids": [
+                "backup",
+                "backup"
+              ]
+            },
+            "ctx": {
+              "error": {}
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[optimize-optimize-candidate_ids-backup]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "candidate_ids",
+        "list_type"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "list_type",
+            "loc": [
+              "body",
+              "candidate_ids"
+            ],
+            "msg": "Input should be a valid list",
+            "input": "backup"
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[optimize-validate-candidate_ids-backup]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "candidate_ids",
+        "list_type"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "budget_inr"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": 2500000
+          },
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "candidate_ids"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": "backup"
+          },
+          {
+            "type": "list_type",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "candidate_ids"
+            ],
+            "msg": "Input should be a valid list",
+            "input": "backup"
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[optimize-optimize-candidate_ids-None]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "candidate_ids",
+        "list_type"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "list_type",
+            "loc": [
+              "body",
+              "candidate_ids"
+            ],
+            "msg": "Input should be a valid list",
+            "input": null
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_invalid_body[optimize-validate-candidate_ids-None]",
+      "status": "passed",
+      "phase": "call",
+      "expected": [
+        422,
+        "candidate_ids",
+        "list_type"
+      ],
+      "actual": [
+        422,
+        [
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "budget_inr"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": 2500000
+          },
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Simulation]",
+              "candidate_ids"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": null
+          },
+          {
+            "type": "list_type",
+            "loc": [
+              "body",
+              "function-after[validate_options(), Optimization]",
+              "candidate_ids"
+            ],
+            "msg": "Input should be a valid list",
+            "input": null
+          }
+        ]
+      ]
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_malformed_json[simulate]",
+      "status": "passed",
+      "phase": "call"
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_malformed_json[optimize]",
+      "status": "passed",
+      "phase": "call"
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_malformed_json[validate]",
+      "status": "passed",
+      "phase": "call"
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_budget_oracle[all-0]",
+      "status": "passed",
+      "phase": "call",
+      "actual": {
+        "evaluated_portfolios": 1,
+        "total_cost_inr": 0,
+        "selected_interventions": [],
+        "remaining_budget_inr": 0,
+        "optimized_accessibility": 33.333333333333336
+      }
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_budget_oracle[all-1000000]",
+      "status": "passed",
+      "phase": "call",
+      "actual": {
+        "evaluated_portfolios": 2,
+        "total_cost_inr": 0,
+        "selected_interventions": [],
+        "remaining_budget_inr": 1000000,
+        "optimized_accessibility": 33.333333333333336
+      }
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_budget_oracle[all-1500000]",
+      "status": "passed",
+      "phase": "call",
+      "actual": {
+        "evaluated_portfolios": 3,
+        "total_cost_inr": 0,
+        "selected_interventions": [],
+        "remaining_budget_inr": 1500000,
+        "optimized_accessibility": 33.333333333333336
+      }
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_budget_oracle[all-2400000]",
+      "status": "passed",
+      "phase": "call",
+      "actual": {
+        "evaluated_portfolios": 3,
+        "total_cost_inr": 0,
+        "selected_interventions": [],
+        "remaining_budget_inr": 2400000,
+        "optimized_accessibility": 33.333333333333336
+      }
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_budget_oracle[all-2499999]",
+      "status": "passed",
+      "phase": "call",
+      "actual": {
+        "evaluated_portfolios": 3,
+        "total_cost_inr": 0,
+        "selected_interventions": [],
+        "remaining_budget_inr": 2499999,
+        "optimized_accessibility": 33.333333333333336
+      }
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_budget_oracle[all-2500000]",
+      "status": "passed",
+      "phase": "call",
+      "actual": {
+        "evaluated_portfolios": 4,
+        "total_cost_inr": 2500000,
+        "selected_interventions": [
+          "backup",
+          "pump_upgrade"
+        ],
+        "remaining_budget_inr": 0,
+        "optimized_accessibility": 100.0
+      }
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_budget_oracle[all-4000000]",
+      "status": "passed",
+      "phase": "call",
+      "actual": {
+        "evaluated_portfolios": 5,
+        "total_cost_inr": 2500000,
+        "selected_interventions": [
+          "backup",
+          "pump_upgrade"
+        ],
+        "remaining_budget_inr": 1500000,
+        "optimized_accessibility": 100.0
+      }
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_budget_oracle[all-6500000]",
+      "status": "passed",
+      "phase": "call",
+      "actual": {
+        "evaluated_portfolios": 8,
+        "total_cost_inr": 2500000,
+        "selected_interventions": [
+          "backup",
+          "pump_upgrade"
+        ],
+        "remaining_budget_inr": 4000000,
+        "optimized_accessibility": 100.0
+      }
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_budget_oracle[all-9000000]",
+      "status": "passed",
+      "phase": "call",
+      "actual": {
+        "evaluated_portfolios": 8,
+        "total_cost_inr": 2500000,
+        "selected_interventions": [
+          "backup",
+          "pump_upgrade"
+        ],
+        "remaining_budget_inr": 6500000,
+        "optimized_accessibility": 100.0
+      }
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_budget_oracle[without-backup-0]",
+      "status": "passed",
+      "phase": "call",
+      "actual": {
+        "evaluated_portfolios": 1,
+        "total_cost_inr": 0,
+        "selected_interventions": [],
+        "remaining_budget_inr": 0,
+        "optimized_accessibility": 33.333333333333336
+      }
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_budget_oracle[without-backup-1000000]",
+      "status": "passed",
+      "phase": "call",
+      "actual": {
+        "evaluated_portfolios": 1,
+        "total_cost_inr": 0,
+        "selected_interventions": [],
+        "remaining_budget_inr": 1000000,
+        "optimized_accessibility": 33.333333333333336
+      }
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_budget_oracle[without-backup-1500000]",
+      "status": "passed",
+      "phase": "call",
+      "actual": {
+        "evaluated_portfolios": 2,
+        "total_cost_inr": 0,
+        "selected_interventions": [],
+        "remaining_budget_inr": 1500000,
+        "optimized_accessibility": 33.333333333333336
+      }
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_budget_oracle[without-backup-2400000]",
+      "status": "passed",
+      "phase": "call",
+      "actual": {
+        "evaluated_portfolios": 2,
+        "total_cost_inr": 0,
+        "selected_interventions": [],
+        "remaining_budget_inr": 2400000,
+        "optimized_accessibility": 33.333333333333336
+      }
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_budget_oracle[without-backup-2499999]",
+      "status": "passed",
+      "phase": "call",
+      "actual": {
+        "evaluated_portfolios": 2,
+        "total_cost_inr": 0,
+        "selected_interventions": [],
+        "remaining_budget_inr": 2499999,
+        "optimized_accessibility": 33.333333333333336
+      }
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_budget_oracle[without-backup-2500000]",
+      "status": "passed",
+      "phase": "call",
+      "actual": {
+        "evaluated_portfolios": 2,
+        "total_cost_inr": 0,
+        "selected_interventions": [],
+        "remaining_budget_inr": 2500000,
+        "optimized_accessibility": 33.333333333333336
+      }
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_budget_oracle[without-backup-4000000]",
+      "status": "passed",
+      "phase": "call",
+      "actual": {
+        "evaluated_portfolios": 3,
+        "total_cost_inr": 4000000,
+        "selected_interventions": [
+          "road_upgrade"
+        ],
+        "remaining_budget_inr": 0,
+        "optimized_accessibility": 100.0
+      }
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_budget_oracle[without-backup-6500000]",
+      "status": "passed",
+      "phase": "call",
+      "actual": {
+        "evaluated_portfolios": 4,
+        "total_cost_inr": 4000000,
+        "selected_interventions": [
+          "road_upgrade"
+        ],
+        "remaining_budget_inr": 2500000,
+        "optimized_accessibility": 100.0
+      }
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_budget_oracle[without-backup-9000000]",
+      "status": "passed",
+      "phase": "call",
+      "actual": {
+        "evaluated_portfolios": 4,
+        "total_cost_inr": 4000000,
+        "selected_interventions": [
+          "road_upgrade"
+        ],
+        "remaining_budget_inr": 5000000,
+        "optimized_accessibility": 100.0
+      }
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_budget_oracle[empty-0]",
+      "status": "passed",
+      "phase": "call",
+      "actual": {
+        "evaluated_portfolios": 1,
+        "total_cost_inr": 0,
+        "selected_interventions": [],
+        "remaining_budget_inr": 0,
+        "optimized_accessibility": 33.333333333333336
+      }
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_budget_oracle[empty-1000000]",
+      "status": "passed",
+      "phase": "call",
+      "actual": {
+        "evaluated_portfolios": 1,
+        "total_cost_inr": 0,
+        "selected_interventions": [],
+        "remaining_budget_inr": 1000000,
+        "optimized_accessibility": 33.333333333333336
+      }
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_budget_oracle[empty-1500000]",
+      "status": "passed",
+      "phase": "call",
+      "actual": {
+        "evaluated_portfolios": 1,
+        "total_cost_inr": 0,
+        "selected_interventions": [],
+        "remaining_budget_inr": 1500000,
+        "optimized_accessibility": 33.333333333333336
+      }
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_budget_oracle[empty-2400000]",
+      "status": "passed",
+      "phase": "call",
+      "actual": {
+        "evaluated_portfolios": 1,
+        "total_cost_inr": 0,
+        "selected_interventions": [],
+        "remaining_budget_inr": 2400000,
+        "optimized_accessibility": 33.333333333333336
+      }
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_budget_oracle[empty-2499999]",
+      "status": "passed",
+      "phase": "call",
+      "actual": {
+        "evaluated_portfolios": 1,
+        "total_cost_inr": 0,
+        "selected_interventions": [],
+        "remaining_budget_inr": 2499999,
+        "optimized_accessibility": 33.333333333333336
+      }
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_budget_oracle[empty-2500000]",
+      "status": "passed",
+      "phase": "call",
+      "actual": {
+        "evaluated_portfolios": 1,
+        "total_cost_inr": 0,
+        "selected_interventions": [],
+        "remaining_budget_inr": 2500000,
+        "optimized_accessibility": 33.333333333333336
+      }
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_budget_oracle[empty-4000000]",
+      "status": "passed",
+      "phase": "call",
+      "actual": {
+        "evaluated_portfolios": 1,
+        "total_cost_inr": 0,
+        "selected_interventions": [],
+        "remaining_budget_inr": 4000000,
+        "optimized_accessibility": 33.333333333333336
+      }
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_budget_oracle[empty-6500000]",
+      "status": "passed",
+      "phase": "call",
+      "actual": {
+        "evaluated_portfolios": 1,
+        "total_cost_inr": 0,
+        "selected_interventions": [],
+        "remaining_budget_inr": 6500000,
+        "optimized_accessibility": 33.333333333333336
+      }
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_budget_oracle[empty-9000000]",
+      "status": "passed",
+      "phase": "call",
+      "actual": {
+        "evaluated_portfolios": 1,
+        "total_cost_inr": 0,
+        "selected_interventions": [],
+        "remaining_budget_inr": 9000000,
+        "optimized_accessibility": 33.333333333333336
+      }
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_step24[simulate-before_investment]",
+      "status": "passed",
+      "phase": "call"
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_step24[simulate-after_investment]",
+      "status": "passed",
+      "phase": "call"
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_step24[optimize-optimization_result]",
+      "status": "passed",
+      "phase": "call"
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_deterministic_interleaving",
+      "status": "passed",
+      "phase": "call"
+    }
+  ]
+}

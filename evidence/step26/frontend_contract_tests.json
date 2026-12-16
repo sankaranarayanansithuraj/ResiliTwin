@@ -1,0 +1,92 @@
+{
+  "timestamp_utc": "2026-12-16T13:41:01.683006+00:00",
+  "fixture_model": "fixture-v1",
+  "fixture_api_dataset": "synthetic-v1",
+  "results": [
+    {
+      "test": "tests/test_contract_regression.py::test_frontend_route_replay",
+      "status": "passed",
+      "phase": "call",
+      "actual": {
+        "routes": [
+          {
+            "zone_id": "A",
+            "facility_id": "H",
+            "travel_min": 9,
+            "path_edge_ids": [
+              "AJ",
+              "JH"
+            ],
+            "status": "timely"
+          },
+          {
+            "zone_id": "B",
+            "facility_id": "H",
+            "travel_min": 11,
+            "path_edge_ids": [
+              "BJ",
+              "JH"
+            ],
+            "status": "timely"
+          },
+          {
+            "zone_id": "C",
+            "facility_id": "H",
+            "travel_min": 7,
+            "path_edge_ids": [
+              "CH"
+            ],
+            "status": "timely"
+          }
+        ],
+        "restored": {
+          "newly_timely_zone_ids": [
+            "A",
+            "B"
+          ],
+          "underserved_zone_ids": [],
+          "cost_inr_per_point_restored": 37500.00000000001,
+          "explanation": "Timely access changes from 33.33% to 100.00% (66.67 percentage points) at INR 2,500,000."
+        },
+        "network_version": "synthetic-v1"
+      }
+    },
+    {
+      "test": "tests/test_contract_regression.py::test_proposed_mock_differences",
+      "status": "passed",
+      "phase": "call",
+      "actual": {
+        "proposed_request": {
+          "scenario_id": "compound",
+          "flood_severity": 1,
+          "storm_severity": 1,
+          "access_threshold_min": 15,
+          "budget_inr": 2500000
+        },
+        "response": {
+          "detail": [
+            {
+              "type": "missing",
+              "loc": [
+                "body",
+                "candidate_ids"
+              ],
+              "msg": "Field required",
+              "input": {
+                "flood_severity": 1,
+                "storm_severity": 1,
+                "scenario_id": "compound",
+                "access_threshold_min": 15,
+                "budget_inr": 2500000
+              }
+            }
+          ]
+        },
+        "proposed_timely": [
+          "C"
+        ],
+        "live_timely": 1
+      }
+    }
+  ]
+}

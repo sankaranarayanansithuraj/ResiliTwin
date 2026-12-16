@@ -1,0 +1,38 @@
+{
+  "timestamp_utc": "2026-12-16T13:41:01.683006+00:00",
+  "fixture_model": "fixture-v1",
+  "fixture_api_dataset": "synthetic-v1",
+  "test": "tests/test_offline_backend.py::test_offline_restart",
+  "status": "passed",
+  "starts": [
+    {
+      "start_number": 1,
+      "port": 54749,
+      "exit_code": 0,
+      "regression_checks": [
+        "health",
+        "network",
+        "validate",
+        "before",
+        "after",
+        "optimize",
+        "map"
+      ]
+    },
+    {
+      "start_number": 2,
+      "port": 54749,
+      "exit_code": 0,
+      "regression_checks": [
+        "health",
+        "network",
+        "validate",
+        "before",
+        "after",
+        "optimize",
+        "map"
+      ]
+    }
+  ],
+  "detail": null
+}

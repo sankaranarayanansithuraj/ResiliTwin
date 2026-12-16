@@ -1,0 +1,31 @@
+{
+  "timestamp_utc": "2026-12-16T13:41:01.683006+00:00",
+  "fixture_model": "fixture-v1",
+  "fixture_api_dataset": "synthetic-v1",
+  "pytest_exit_code": 0,
+  "elapsed_seconds": 8.017645599989919,
+  "collected_test_outcomes": {
+    "passed": 175
+  },
+  "collection_issues": [],
+  "counts_by_module": {
+    "tests/test_api.py": 19,
+    "tests/test_contract_regression.py": 118,
+    "tests/test_data.py": 1,
+    "tests/test_engine.py": 11,
+    "tests/test_engine_regression.py": 14,
+    "tests/test_map_compatibility.py": 1,
+    "tests/test_offline_backend.py": 1,
+    "tests/test_optimizer.py": 7,
+    "tests/test_routing_weights.py": 3
+  },
+  "result_files": [
+    "step25/api_test_results.json",
+    "step25/bellandur_map_validation.json",
+    "step26/frontend_contract_tests.json",
+    "step27/engine_test_results.json",
+    "step27/performance_benchmark.json",
+    "step27/scenario_matrix.json",
+    "step28/offline_backend_test_results.json"
+  ]
+}

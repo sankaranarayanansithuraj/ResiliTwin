@@ -1,0 +1,177 @@
+{
+  "timestamp_utc": "2026-12-16T13:41:01.683006+00:00",
+  "fixture_model": "fixture-v1",
+  "fixture_api_dataset": "synthetic-v1",
+  "results": [
+    {
+      "test": "tests/test_data.py::test_directed_map",
+      "status": "passed",
+      "phase": "call"
+    },
+    {
+      "test": "tests/test_engine.py::test_stress_formula",
+      "status": "passed",
+      "phase": "call"
+    },
+    {
+      "test": "tests/test_engine.py::test_baseline_directions_and_path",
+      "status": "passed",
+      "phase": "call"
+    },
+    {
+      "test": "tests/test_engine.py::test_presets[normal-0-0-100]",
+      "status": "passed",
+      "phase": "call"
+    },
+    {
+      "test": "tests/test_engine.py::test_presets[flood-1-0-33.333333333333336]",
+      "status": "passed",
+      "phase": "call"
+    },
+    {
+      "test": "tests/test_engine.py::test_presets[storm-0-1-100]",
+      "status": "passed",
+      "phase": "call"
+    },
+    {
+      "test": "tests/test_engine.py::test_presets[compound-1-1-33.333333333333336]",
+      "status": "passed",
+      "phase": "call"
+    },
+    {
+      "test": "tests/test_engine.py::test_threshold_equality_and_unreachable",
+      "status": "passed",
+      "phase": "call"
+    },
+    {
+      "test": "tests/test_engine.py::test_cascade_control_and_backup",
+      "status": "passed",
+      "phase": "call"
+    },
+    {
+      "test": "tests/test_engine.py::test_losing_one_supply",
+      "status": "passed",
+      "phase": "call"
+    },
+    {
+      "test": "tests/test_engine.py::test_no_open_facilities",
+      "status": "passed",
+      "phase": "call"
+    },
+    {
+      "test": "tests/test_engine.py::test_open_parallel_edge_becomes_delayed_detour",
+      "status": "passed",
+      "phase": "call"
+    },
+    {
+      "test": "tests/test_engine_regression.py::test_multilevel_dependencies",
+      "status": "passed",
+      "phase": "call"
+    },
+    {
+      "test": "tests/test_engine_regression.py::test_routing_ties_multiple_hospitals_and_zero",
+      "status": "passed",
+      "phase": "call"
+    },
+    {
+      "test": "tests/test_engine_regression.py::test_weighted_access",
+      "status": "passed",
+      "phase": "call"
+    },
+    {
+      "test": "tests/test_engine_regression.py::test_intervention_edits[ids0]",
+      "status": "passed",
+      "phase": "call"
+    },
+    {
+      "test": "tests/test_engine_regression.py::test_intervention_edits[ids1]",
+      "status": "passed",
+      "phase": "call"
+    },
+    {
+      "test": "tests/test_engine_regression.py::test_intervention_edits[ids2]",
+      "status": "passed",
+      "phase": "call"
+    },
+    {
+      "test": "tests/test_engine_regression.py::test_intervention_edits[ids3]",
+      "status": "passed",
+      "phase": "call"
+    },
+    {
+      "test": "tests/test_engine_regression.py::test_intervention_edits[ids4]",
+      "status": "passed",
+      "phase": "call"
+    },
+    {
+      "test": "tests/test_engine_regression.py::test_intervention_edits[ids5]",
+      "status": "passed",
+      "phase": "call"
+    },
+    {
+      "test": "tests/test_engine_regression.py::test_intervention_edits[ids6]",
+      "status": "passed",
+      "phase": "call"
+    },
+    {
+      "test": "tests/test_engine_regression.py::test_intervention_edits[ids7]",
+      "status": "passed",
+      "phase": "call"
+    },
+    {
+      "test": "tests/test_engine_regression.py::test_exclusions_and_tie_policy",
+      "status": "passed",
+      "phase": "call"
+    },
+    {
+      "test": "tests/test_optimizer.py::test_budget_boundaries[0-expected0-0]",
+      "status": "passed",
+      "phase": "call"
+    },
+    {
+      "test": "tests/test_optimizer.py::test_budget_boundaries[2400000-expected1-0]",
+      "status": "passed",
+      "phase": "call"
+    },
+    {
+      "test": "tests/test_optimizer.py::test_budget_boundaries[2500000-expected2-2500000]",
+      "status": "passed",
+      "phase": "call"
+    },
+    {
+      "test": "tests/test_optimizer.py::test_budget_boundaries[4000000-expected3-2500000]",
+      "status": "passed",
+      "phase": "call"
+    },
+    {
+      "test": "tests/test_optimizer.py::test_exact_beats_greedy_and_resets",
+      "status": "passed",
+      "phase": "call"
+    },
+    {
+      "test": "tests/test_optimizer.py::test_sensitivity_changes_winner",
+      "status": "passed",
+      "phase": "call"
+    },
+    {
+      "test": "tests/test_optimizer.py::test_bad_inputs",
+      "status": "passed",
+      "phase": "call"
+    },
+    {
+      "test": "tests/test_routing_weights.py::test_invalid_open_edge_weight[-1]",
+      "status": "passed",
+      "phase": "call"
+    },
+    {
+      "test": "tests/test_routing_weights.py::test_invalid_open_edge_weight[nan]",
+      "status": "passed",
+      "phase": "call"
+    },
+    {
+      "test": "tests/test_routing_weights.py::test_invalid_open_edge_weight[inf]",
+      "status": "passed",
+      "phase": "call"
+    }
+  ]
+}
