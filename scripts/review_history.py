@@ -2,9 +2,17 @@
 import json
 from pathlib import Path
 from .calibrate_flood import rows, read_roads
-from .match_flood_roads import candidates, RAMP, URL
+from .match_flood_roads import candidates, RAMP, URL, QUERIES
 
 ROOT=Path(__file__).resolve().parents[1]
+
+
+def load_context(root=ROOT):
+    events=rows(root/"data/raw/flood_history/observations/events.csv")
+    events.append(dict(event_id="bengaluru-2025-06-09",date="2025-06-09",place=RAMP,
+                       evidence_type="Waterlogging reported",source_url=URL,spatial_limit="Unknown ramp limits"))
+    events.extend(rows(root/"evidence/bellandur/additional_leads.csv"))
+    return events
 
 
 def build(root=ROOT):
@@ -14,12 +22,9 @@ def build(root=ROOT):
         raise ValueError("Unexpected archive")
     raw=json.loads(path.read_text(encoding="utf-8-sig"))["roads"]["features"]
     ctx=json.loads((root/"frontend/public/basemap/context-roads.geojson").read_text(encoding="utf-8-sig"))["features"]
-    events=rows(root/"data/raw/flood_history/observations/events.csv")
-    events.append(dict(event_id="bengaluru-2025-06-09",date="2025-06-09",place=RAMP,
-                       evidence_type="Waterlogging reported",source_url=URL,spatial_limit="Unknown ramp limits"))
-    events.extend(rows(root/"evidence/bellandur/additional_leads.csv"))
+    events=load_context(root)
     for event in events:
-        event["ids"]=[x["road_id"] for x in candidates(raw,ctx,event["place"])]
+        event["ids"]=[x["road_id"] for x in candidates(raw,ctx,event["place"])] if event["place"] in QUERIES else []
     roads={f["id"]:[f["geometry"]["coordinates"],f["properties"]["length_m"]] for f in raw}
     landmarks=[f["geometry"]["coordinates"] for f in ctx if f["properties"].get("name") in
                ("Ecospace Internal Road","RMZ Ecospace Road") and f["geometry"]["type"]=="LineString"]

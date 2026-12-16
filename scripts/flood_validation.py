@@ -7,7 +7,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 from .calibrate_flood import read_labels, read_roads, read_screen, rows
 from .screen_multifactor import classify
-from .match_flood_roads import RAMP, URL
+from .review_history import load_context
 
 ROOT = Path(__file__).resolve().parents[1]
 RULES = [(r, s) for r in (50, 100, 200) for s in (2, 3, 5, None)]
@@ -58,7 +58,7 @@ def intake(path, version, roads, events):
         u = urlparse(url)
         if event not in events or u.scheme not in ("http","https") or not u.hostname:
             raise ValueError("Register event and supply a public evidence URL")
-        if url in events[event]:
+        if any(url in links for links in events.values()):
             raise ValueError("Corridor reports cannot serve as segment observations")
         if sources.setdefault(url,r["split"].strip()) != r["split"].strip():
             raise ValueError("Evidence URL reused across splits")
@@ -99,10 +99,7 @@ def run(root, out, simulate=False):
     features={r["road_id"]:r for r in rows(path)}
     for row in features.values():
         classify(row)
-    context=rows(folder/"events.csv")
-    context.append(dict(event_id="bengaluru-2025-06-09",place=RAMP,source_url=URL,
-                        date="2025-06-09",evidence_type="reported waterlogging",
-                        spatial_limit="Ramp limits unknown"))
+    context=load_context(root)
     events={}
     for r in context:
         events.setdefault(r["event_id"],set()).add(r["source_url"])
