@@ -164,3 +164,30 @@ button:not(:disabled) {
   background: #d5e6e0;
   color: #08372f;
 }
+
+.maplibregl-ctrl-scale {
+  background-color: rgba(252, 253, 250, 0.94) !important;
+  border-color: #757875 !important;
+  color: #191c1b !important;
+  font-family: 'Inter', system-ui, sans-serif !important;
+  font-size: 11px !important;
+  font-variant-numeric: tabular-nums;
+  padding: 1px 6px !important;
+  border-radius: 2px !important;
+  box-shadow: none !important;
+}
+
+.resilitwin-map-popup .maplibregl-popup-content {
+  background: #fcfdfa;
+  border: 1px solid #c5c7c4;
+  border-radius: 2px;
+  padding: 6px 8px;
+  box-shadow: none;
+  font-family: 'Inter', system-ui, sans-serif;
+  color: #191c1b;
+}
+
+.resilitwin-map-popup .maplibregl-popup-tip {
+  border-top-color: #c5c7c4;
+  border-bottom-color: #c5c7c4;
+}

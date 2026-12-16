@@ -39,13 +39,18 @@ const STATUS_BADGE_STYLES: Record<
 function PropertyRow({
   label,
   value,
+  fallback = 'Not provided',
 }: {
   label: string
   value: string | number | boolean | null | undefined
+  fallback?: string
 }) {
   const formatted =
-    value === null || value === undefined || value === ''
-      ? '—'
+    value === null ||
+    value === undefined ||
+    value === '' ||
+    (typeof value === 'number' && !Number.isFinite(value))
+      ? fallback
       : typeof value === 'boolean'
         ? value
           ? 'Yes'
@@ -242,26 +247,46 @@ export function AssetInspector({
       )
     }
 
-    if (selectedAsset.kind === 'facility') {
-      const geo = indexes.facilityFeaturesById[selectedAsset.id]
+    if (
+      selectedAsset.kind === 'facility' ||
+      selectedAsset.kind === 'reference_facility'
+    ) {
+      const isReference = selectedAsset.kind === 'reference_facility'
+      const geo = isReference
+        ? indexes.referenceFacilityFeaturesById[selectedAsset.id]
+        : indexes.facilityFeaturesById[selectedAsset.id]
       if (!geo) return null
       const props = geo.properties
+      const netFac = indexes.networkFacilitiesById[selectedAsset.id]
       const status = getAssetStatus(selectedAsset.id)
-      const badge = STATUS_BADGE_STYLES[status]
+      const badge = isReference
+        ? {
+            label: 'Reference-only',
+            className: 'border-[#60716B]/40 bg-[#F0F1EE] text-[#454745]',
+          }
+        : STATUS_BADGE_STYLES[status]
+      const categoryText = isReference
+        ? 'Reference Healthcare (Not Simulation-Eligible)'
+        : Boolean(props.point_method) ||
+            props.source?.toLowerCase().includes('openstreetmap')
+          ? 'Emergency Hospital · OSM Footprint'
+          : 'Emergency Hospital · Directory Record'
+      const availabilityAssumed =
+        props.availability_assumed ?? netFac?.availability_assumed
 
       return (
         <div className="p-4 flex flex-col gap-4">
           <div className="flex items-start justify-between gap-2">
             <div>
               <span className="font-label text-label-sm uppercase tracking-wider text-light-primary">
-                Healthcare Facility
+                {categoryText}
               </span>
               <h3 className="font-headline text-headline-md text-light-on-surface">
                 {props.name || selectedAsset.id}
               </h3>
             </div>
             <span
-              className={`px-2 py-0.5 rounded-sm border font-label text-label-sm ${badge.className}`}
+              className={`px-2 py-0.5 rounded-sm border font-label text-label-sm shrink-0 ${badge.className}`}
             >
               {badge.label}
             </span>
@@ -269,15 +294,35 @@ export function AssetInspector({
 
           <dl className="border-t border-light-outline-variant">
             <PropertyRow label="Facility ID" value={props.id} />
+            <PropertyRow
+              label="Routing Eligibility"
+              value={isReference ? 'Excluded (reference only)' : 'Emergency destination'}
+            />
+            <PropertyRow label="Availability Assumed" value={availabilityAssumed} />
             <PropertyRow label="Road Node" value={props.road_node} />
             <PropertyRow label="Backup Power" value={props.backup} />
             <PropertyRow
               label="Supply IDs"
-              value={props.supply_ids.length ? props.supply_ids.join(', ') : 'None'}
+              value={
+                Array.isArray(props.supply_ids)
+                  ? props.supply_ids.length
+                    ? props.supply_ids.join(', ')
+                    : 'None'
+                  : undefined
+              }
             />
             <PropertyRow label="Service Assumption" value={props.service_assumption} />
-            <PropertyRow label="Snap (m)" value={props.snap_m} />
+            <PropertyRow label="Service Source" value={props.service_source} />
+            <PropertyRow
+              label="Snap Distance (m)"
+              value={
+                typeof props.snap_m === 'number' && Number.isFinite(props.snap_m)
+                  ? props.snap_m.toFixed(1)
+                  : undefined
+              }
+            />
             <PropertyRow label="Facility Source" value={props.facility_source} />
+            <PropertyRow label="Point Method" value={props.point_method} />
             <PropertyRow label="Source" value={props.source} />
           </dl>
         </div>
@@ -337,6 +382,7 @@ export function AssetInspector({
     if (!supply) return null
     const status = getAssetStatus(supply.id)
     const badge = STATUS_BADGE_STYLES[status]
+    const coords = supply.geometry?.coordinates ?? supply.center
 
     return (
       <div className="p-4 flex flex-col gap-4">
@@ -359,7 +405,12 @@ export function AssetInspector({
         <dl className="border-t border-light-outline-variant">
           <PropertyRow label="Kind" value={supply.kind} />
           <PropertyRow label="Storm Threshold" value={supply.storm_threshold} />
-          <PropertyRow label="Coordinates" value="Schematic supply node" />
+          <PropertyRow
+            label="Coordinates [lon, lat]"
+            value={
+              coords ? `${coords[0].toFixed(4)}, ${coords[1].toFixed(4)}` : undefined
+            }
+          />
           <PropertyRow label="Source" value={supply.source} />
         </dl>
       </div>

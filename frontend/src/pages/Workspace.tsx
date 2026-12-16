@@ -1,15 +1,15 @@
-import { useRef } from 'react'
-import { fetchJson } from '../services/api'
-import type { OptimizationResponse, SimulationResponse } from '../types/contracts'
 import { AlertTriangle, X } from 'lucide-react'
 import { MotionConfig } from 'motion/react'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { AssetInspector } from '../components/workspace/AssetInspector'
 import { MetricsBar } from '../components/workspace/MetricsBar'
 import { ScenarioControls } from '../components/workspace/ScenarioControls'
 import { TwinMap } from '../components/workspace/TwinMap'
 import { WorkspaceHeader } from '../components/workspace/WorkspaceHeader'
+import { fetchJson } from '../services/api'
+import { loadBellandurBasemap, type LoadedBasemap } from '../services/basemap'
 import { useWorkspaceStore } from '../store/workspaceStore'
+import type { OptimizationResponse, SimulationResponse } from '../types/contracts'
 
 interface WorkspaceProps {
   onBackToLanding: () => void
@@ -25,7 +25,7 @@ export function Workspace({ onBackToLanding }: WorkspaceProps) {
     baselineData,
     versionStatus,
     indexes,
-    isSyntheticDemo,
+    provenanceMode,
     hazardFocus,
     floodSeverity,
     stormSeverity,
@@ -34,7 +34,7 @@ export function Workspace({ onBackToLanding }: WorkspaceProps) {
     layerVisibility,
     selectedAsset,
     inspectorOpen,
-    mapResetNonce,
+    mapExtentRequest,
     loadDataset,
     setDataMode,
     setHazardFocus,
@@ -54,41 +54,104 @@ export function Workspace({ onBackToLanding }: WorkspaceProps) {
     access_threshold_min: accessThresholdMin,
   }
   const investment = { ...scenario, budget_inr: budgetInr }
-  const key = JSON.stringify([dataMode, networkData?.dataset_version, investment])
+  const scenarioKey = JSON.stringify([dataMode, networkData?.dataset_version, scenario])
+  const fullKey = JSON.stringify([dataMode, networkData?.dataset_version, investment])
+
   const [run, setRun] = useState<{
-    key: string
+    scenarioKey: string
+    fullKey: string
     result?: SimulationResponse
     plan?: OptimizationResponse
     message?: string
     pending?: boolean
   }>()
-  const chart = useRef<HTMLDialogElement>(null)
-  type Point = { budget_inr:number, accessibility_percent:number, total_cost_inr:number }
-  const [points,setPoints] = useState<Point[]>([])
-  const generation = useRef(0)
-  const current = run?.key === key ? run : undefined
-  const visible = current?.result ?? baselineData
-  const plan = current?.plan
-  const busy = loading || current?.pending || !networkData
 
-  async function execute(action: 'budgets' | 'simulate' | 'optimize' | 'report.pdf') {
+  const chart = useRef<HTMLDialogElement>(null)
+  type Point = {
+    budget_inr: number
+    accessibility_percent: number
+    total_cost_inr: number
+  }
+  const [points, setPoints] = useState<Point[]>([])
+  const generation = useRef(0)
+
+  // Keep simulation valid when only budget changes, and optimize valid when fullKey matches
+  const matchedScenario = run?.scenarioKey === scenarioKey ? run : undefined
+  const displayPlan = run?.fullKey === fullKey ? run?.plan : undefined
+  const visible = matchedScenario?.result ?? baselineData
+  const budgetChangedSincePlan = Boolean(
+    matchedScenario?.plan && run?.fullKey !== fullKey,
+  )
+
+  const isDefaultBaseline =
+    scenario.flood_severity === 0 &&
+    scenario.storm_severity === 0 &&
+    scenario.access_threshold_min === 15
+  const hasUnappliedScenario =
+    dataMode === 'live' && !matchedScenario?.result && !isDefaultBaseline
+  const busy = loading || run?.pending || !networkData
+
+  // Collapse Disclosures by default so the GIS map keeps maximum viewport area
+  const [warningsOpen, setWarningsOpen] = useState(false)
+  const [basemap, setBasemap] = useState<LoadedBasemap | null>(null)
+  const [basemapLoaded, setBasemapLoaded] = useState(false)
+
+  useEffect(() => {
+    void loadDataset()
+  }, [loadDataset])
+
+  useEffect(() => {
+    let active = true
+    void loadBellandurBasemap().then((loaded) => {
+      if (active) {
+        setBasemap(loaded)
+        setBasemapLoaded(true)
+      }
+    })
+    return () => {
+      active = false
+    }
+  }, [])
+
+  async function execute(
+    action: 'budgets' | 'simulate' | 'optimize' | 'report.pdf',
+  ) {
     const id = ++generation.current
-    const path = '/api/bellandur/' + action
-    setRun({ ...current, key, pending: true, message: undefined })
+    const path = `/api/bellandur/${action}`
+    setRun((prev) => ({
+      ...(prev?.scenarioKey === scenarioKey ? prev : {}),
+      scenarioKey,
+      fullKey,
+      pending: true,
+      message: undefined,
+    }))
     try {
       if (action === 'budgets') {
-        const comparison = await fetchJson<{points: Point[] }>(path, {
-          ...scenario, budgets_inr: [0, 1000000, 2500000, 3500000, budgetInr],
+        const comparison = await fetchJson<{ points: Point[] }>(path, {
+          ...scenario,
+          budgets_inr: [0, 1000000, 2500000, 3500000, budgetInr],
         })
-        if (id !== generation.current || !chart.current || chart.current.dataset.scenario !== key) return
+        if (
+          id !== generation.current ||
+          !chart.current ||
+          chart.current.dataset.scenario !== fullKey
+        ) {
+          return
+        }
         setPoints(comparison.points)
-        setRun({...current, key, pending:false})
+        setRun((prev) => ({
+          ...(prev?.scenarioKey === scenarioKey ? prev : {}),
+          scenarioKey,
+          fullKey,
+          pending: false,
+        }))
         chart.current.showModal()
         return
       }
       if (action === 'report.pdf') {
         const response = await fetch(path, {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(investment),
         })
         if (!response.ok) throw new Error('Report download failed')
@@ -99,26 +162,45 @@ export function Workspace({ onBackToLanding }: WorkspaceProps) {
         link.download = 'Bellandur-report.pdf'
         link.click()
         setTimeout(() => URL.revokeObjectURL(link.href), 10000)
-        setRun({ ...current, key, pending: false })
+        setRun((prev) => ({
+          ...(prev?.scenarioKey === scenarioKey ? prev : {}),
+          scenarioKey,
+          fullKey,
+          pending: false,
+        }))
         return
       }
-      const response = action === 'simulate'
-        ? await fetchJson<SimulationResponse>(path, { ...scenario, selected_ids: [] })
-        : await fetchJson<OptimizationResponse>(path, investment)
+      const response =
+        action === 'simulate'
+          ? await fetchJson<SimulationResponse>(path, {
+              ...scenario,
+              selected_ids: [],
+            })
+          : await fetchJson<OptimizationResponse>(path, investment)
       if (id !== generation.current) return
-      if (response.dataset_version !== networkData?.dataset_version) throw new Error('Dataset changed. Reload the page.')
-      if ('exact' in response) setRun({ key, plan: response, result: response.exact.simulation })
-      else setRun({ key, result: response })
+      if (response.dataset_version !== networkData?.dataset_version) {
+        throw new Error('Dataset changed. Reload the page.')
+      }
+      if ('exact' in response) {
+        setRun({
+          scenarioKey,
+          fullKey,
+          plan: response,
+          result: response.exact.simulation,
+        })
+      } else {
+        setRun({ scenarioKey, fullKey, result: response })
+      }
     } catch (err) {
-      if (id === generation.current) setRun({key, message: String(err)})
+      if (id === generation.current) {
+        setRun({
+          scenarioKey,
+          fullKey,
+          message: err instanceof Error ? err.message : String(err),
+        })
+      }
     }
   }
-
-  const [warningsOpen, setWarningsOpen] = useState(true)
-
-  useEffect(() => {
-    void loadDataset()
-  }, [loadDataset])
 
   const combinedWarnings = useMemo(() => {
     const raw = [
@@ -128,6 +210,13 @@ export function Workspace({ onBackToLanding }: WorkspaceProps) {
     ]
     return Array.from(new Set(raw.filter(Boolean)))
   }, [baselineData?.warnings, mapData?.warnings, networkData?.warnings])
+
+  const uncertainty =
+    visible?.uncertainty ??
+    baselineData?.uncertainty ??
+    networkData?.uncertainty ??
+    mapData?.uncertainty
+  const connectivity = networkData?.connectivity
 
   return (
     <MotionConfig reducedMotion="user">
@@ -141,8 +230,7 @@ export function Workspace({ onBackToLanding }: WorkspaceProps) {
             void setDataMode(mode)
           }}
           loading={loading}
-          isSyntheticDemo={isSyntheticDemo}
-          versionStatus={versionStatus}
+          provenanceMode={provenanceMode}
           warningsCount={combinedWarnings.length}
           warningsOpen={warningsOpen}
           onToggleWarnings={() => setWarningsOpen((prev) => !prev)}
@@ -150,34 +238,77 @@ export function Workspace({ onBackToLanding }: WorkspaceProps) {
           onToggleInspector={() => setInspectorOpen(!inspectorOpen)}
         />
 
-        {warningsOpen && (combinedWarnings.length > 0 || isSyntheticDemo) && (
+        {warningsOpen && (
           <div
             role="region"
-            aria-label="Dataset disclosures and warnings"
-            className="shrink-0 w-full border-b border-light-outline-variant bg-[#FEF7EC] px-4 sm:px-5 py-2 flex items-start justify-between gap-3"
+            aria-label="Dataset disclosures, provenance, and version hashes"
+            className="shrink-0 w-full border-b border-light-outline-variant bg-[#FEF7EC] px-4 sm:px-5 py-2.5 flex items-start justify-between gap-4"
           >
-            <div className="flex items-start gap-2 text-[#6B440A]">
+            <div className="flex items-start gap-2.5 text-[#5D3B09] min-w-0">
               <AlertTriangle
                 className="w-4 h-4 shrink-0 mt-0.5"
                 aria-hidden="true"
               />
-              <div className="flex flex-col gap-0.5 font-body text-body-sm">
+              <div className="flex flex-col gap-1 font-body text-body-sm">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-label text-label-sm">
-                  {isSyntheticDemo && (
-                    <span className="uppercase tracking-wider">
-                      Synthetic demo
-                    </span>
+                  <span className="uppercase tracking-wider">
+                    {provenanceMode === 'synthetic_demo'
+                      ? 'Synthetic demo'
+                      : 'Mapped geography · Simulated hazards'}
+                  </span>
+                  {mapData?.facility_source && (
+                    <span>· Facilities: {mapData.facility_source}</span>
                   )}
-                  {versionStatus?.note && <span>· {versionStatus.note}</span>}
                 </div>
+
                 {combinedWarnings.map((warning) => (
                   <p key={warning}>{warning}</p>
                 ))}
+
+                {uncertainty && (
+                  <p className="text-[#6B440A]">
+                    <strong>Uncertainty ({uncertainty.mode}):</strong> Assumed [
+                    {uncertainty.assumed.join(', ')}] · Synthetic [
+                    {uncertainty.synthetic.join(', ')}] · Unknown [
+                    {uncertainty.unknown.join(', ')}]
+                  </p>
+                )}
+
+                {connectivity && (
+                  <p className="text-[#6B440A] tabular-nums">
+                    <strong>Graph connectivity:</strong>{' '}
+                    {connectivity.node_count} nodes ·{' '}
+                    {connectivity.weak_components} weak components ·{' '}
+                    {connectivity.unreachable_origins.length} unreachable origins
+                  </p>
+                )}
+
+                {versionStatus && (
+                  <p className="text-[#6B440A] tabular-nums">
+                    <strong>Dataset hashes:</strong> Map{' '}
+                    <code>{versionStatus.mapVersion}</code> · Network{' '}
+                    <code>{versionStatus.networkVersion}</code>
+                    {versionStatus.baselineVersion && (
+                      <>
+                        {' '}
+                        · Baseline <code>{versionStatus.baselineVersion}</code>
+                      </>
+                    )}
+                    {basemap?.metadata?.extracted_utc && (
+                      <>
+                        {' '}
+                        · OSM Basemap{' '}
+                        <code>{basemap.metadata.extracted_utc.slice(0, 10)}</code>
+                      </>
+                    )}
+                  </p>
+                )}
               </div>
             </div>
+
             <button
               type="button"
-              aria-label="Dismiss dataset warnings"
+              aria-label="Dismiss dataset disclosures"
               onClick={() => setWarningsOpen(false)}
               className="p-1 rounded-sm text-[#6B440A] hover:bg-[#B7791F]/10 shrink-0"
             >
@@ -200,52 +331,240 @@ export function Workspace({ onBackToLanding }: WorkspaceProps) {
             onBudgetInrChange={setBudgetInr}
             interventions={networkData?.interventions ?? []}
           >
-            <div className="p-3 border-t border-light-outline-variant grid gap-2 text-sm" aria-live="polite">
-              {dataMode === 'fixture' ? <p>Sample baseline. Select Live API to run scenarios.</p> : <>
-                <p>{current?.pending ? 'Calculating…' : current?.result ? plan ? current.result === plan.exact.simulation ? 'After investment' : 'Before investment' : 'Scenario results' : 'Mixed data · Baseline at 15 min'}</p>
-                {current?.message && <p role="alert">{current.message}</p>}
-                {plan && <>
-                  <strong>{plan.exact.simulation.summary.timely_zones.length - plan.no_action.simulation.summary.timely_zones.length} additional timely zones · +{(plan.optimized_accessibility-plan.baseline_accessibility).toFixed(1)} pp</strong>
-                  <strong>{plan.baseline_accessibility.toFixed(1)}% → {plan.optimized_accessibility.toFixed(1)}% timely</strong>
-                  <p>{plan.selected_interventions.join(', ') || 'No upgrades'} · ₹{plan.total_cost_inr.toLocaleString('en-IN')}</p>
-                  <div className="flex gap-3 underline">
-                    <button disabled={busy} onClick={() => setRun({key, plan, result:plan.no_action.simulation})}>Before</button>
-                    <button disabled={busy} onClick={() => setRun({key, plan, result:plan.exact.simulation})}>After</button>
-                    <button disabled={busy} onClick={() => execute('report.pdf')}>Download PDF</button>
+            <div
+              className="p-3.5 border-t border-light-outline-variant bg-light-surface-bright flex flex-col gap-2 shrink-0"
+              aria-live="polite"
+            >
+              {dataMode === 'fixture' ? (
+                <p className="font-body text-body-sm text-light-on-surface-variant">
+                  Sample fixture baseline. Switch to <strong>Live API</strong> in the
+                  header to run simulations and portfolio optimization.
+                </p>
+              ) : (
+                <>
+                  {hasUnappliedScenario && (
+                    <div
+                      role="status"
+                      className="px-2.5 py-2 rounded-sm border border-[#B7791F]/45 bg-[#FEF7EC] text-[#6B440A] font-body text-[12px] leading-4"
+                    >
+                      <strong>Unapplied scenario edits</strong> (Flood{' '}
+                      {scenario.flood_severity.toFixed(2)}, Storm{' '}
+                      {scenario.storm_severity.toFixed(2)},{' '}
+                      {scenario.access_threshold_min} min). Map &amp; metrics still
+                      show <strong>Baseline (0.00 / 0.00)</strong> until you run
+                      below.
+                    </div>
+                  )}
+
+                  {budgetChangedSincePlan && (
+                    <div
+                      role="status"
+                      className="px-2.5 py-1.5 rounded-sm border border-[#B7791F]/45 bg-[#FEF7EC] text-[#6B440A] font-body text-[12px] leading-4"
+                    >
+                      Budget updated to ₹{budgetInr.toLocaleString('en-IN')}. Click{' '}
+                      <strong>Optimize Portfolio</strong> to recompute.
+                    </div>
+                  )}
+
+                  {!hasUnappliedScenario && !budgetChangedSincePlan && (
+                    <p className="font-label text-label-sm text-light-on-surface-variant">
+                      {run?.pending
+                        ? 'Calculating network & routing…'
+                        : matchedScenario?.result
+                          ? displayPlan
+                            ? matchedScenario.result ===
+                              displayPlan.exact.simulation
+                              ? 'Showing: After investment (Optimized)'
+                              : 'Showing: Before investment (No action)'
+                            : `Showing: Flood ${scenario.flood_severity.toFixed(2)} · Storm ${scenario.storm_severity.toFixed(2)}`
+                          : 'Showing: Live baseline (0.00 / 0.00 · 15 min)'}
+                    </p>
+                  )}
+
+                  {run?.message && (
+                    <p
+                      role="alert"
+                      className="font-body text-[12px] text-[#9B2C2C] bg-[#FDF2F2] border border-[#C13F3F]/30 px-2 py-1.5 rounded-sm"
+                    >
+                      {run.message}
+                    </p>
+                  )}
+
+                  {displayPlan && (
+                    <div className="p-2.5 rounded-sm border border-light-outline-variant bg-light-surface flex flex-col gap-1 text-[12px]">
+                      <div className="font-label font-semibold text-light-primary tabular-nums">
+                        {displayPlan.exact.simulation.summary.timely_zones.length -
+                          displayPlan.no_action.simulation.summary.timely_zones
+                            .length}{' '}
+                        additional timely zones · +
+                        {(
+                          displayPlan.optimized_accessibility -
+                          displayPlan.baseline_accessibility
+                        ).toFixed(1)}{' '}
+                        pp
+                      </div>
+                      <div className="font-body text-light-on-surface tabular-nums">
+                        {displayPlan.baseline_accessibility.toFixed(1)}% →{' '}
+                        {displayPlan.optimized_accessibility.toFixed(1)}% timely
+                      </div>
+                      <div className="font-body text-light-on-surface-variant">
+                        {displayPlan.selected_interventions.join(', ') ||
+                          'No upgrades'}{' '}
+                        · ₹{displayPlan.total_cost_inr.toLocaleString('en-IN')}
+                      </div>
+                      <div className="flex flex-wrap gap-3 pt-1 font-label text-label-sm">
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() =>
+                            setRun({
+                              scenarioKey,
+                              fullKey,
+                              plan: displayPlan,
+                              result: displayPlan.no_action.simulation,
+                            })
+                          }
+                          className={`underline ${
+                            matchedScenario?.result ===
+                            displayPlan.no_action.simulation
+                              ? 'font-semibold text-light-primary'
+                              : 'text-light-on-surface-variant hover:text-light-primary'
+                          }`}
+                        >
+                          Before
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() =>
+                            setRun({
+                              scenarioKey,
+                              fullKey,
+                              plan: displayPlan,
+                              result: displayPlan.exact.simulation,
+                            })
+                          }
+                          className={`underline ${
+                            matchedScenario?.result ===
+                            displayPlan.exact.simulation
+                              ? 'font-semibold text-light-primary'
+                              : 'text-light-on-surface-variant hover:text-light-primary'
+                          }`}
+                        >
+                          After
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => execute('report.pdf')}
+                          className="underline text-light-on-surface-variant hover:text-light-primary"
+                        >
+                          Download PDF
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => execute('simulate')}
+                      className={`px-2.5 py-2 rounded-sm font-label text-label-sm text-white bg-forest hover:bg-evergreen transition-colors duration-state-change ease-state-change disabled:opacity-50 ${
+                        hasUnappliedScenario
+                          ? 'ring-2 ring-[#B7791F] ring-offset-1'
+                          : ''
+                      }`}
+                    >
+                      Run Simulation
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => execute('optimize')}
+                      className="px-2.5 py-2 rounded-sm border border-light-outline-variant bg-light-surface text-light-on-surface font-label text-label-sm hover:border-light-primary hover:text-light-primary transition-colors duration-state-change ease-state-change disabled:opacity-50"
+                    >
+                      Optimize Portfolio
+                    </button>
                   </div>
-                </>}
-                <button disabled={busy} className="bg-forest text-white py-2 rounded" onClick={() => execute('simulate')}>Run Simulation</button>
-                <button disabled={busy} className="border rounded py-2" onClick={() => execute('optimize')}>Optimize Portfolio</button>
-                <button disabled={busy} onClick={() => execute('budgets')}>Compare budgets</button>
-                <dialog data-scenario={key} key={key} ref={chart} className="m-auto rounded-xl p-6 w-[440px] backdrop:bg-black/40">
-                  <h2 className="font-bold text-lg">Timely access by budget</h2>
-                  <p className="mb-4">Flood {scenario.flood_severity} · Storm {scenario.storm_severity} · {accessThresholdMin} min</p>
-                  {points.map(p => <div key={p.budget_inr} className="mb-4">
-                    <div className="flex justify-between"><span>₹{p.budget_inr.toLocaleString('en-IN')} limit</span><strong>{p.accessibility_percent.toFixed(1)}%</strong></div>
-                    <div className="my-1 rounded bg-gray-100"><div className="rounded bg-forest h-2" style={{width:p.accessibility_percent+'%'}} /></div>
-                    <small>Modeled spend ₹{p.total_cost_inr.toLocaleString('en-IN')}</small>
-                  </div>)}
-                  <button className="rounded bg-forest text-white px-4 py-2" onClick={() => chart.current?.close()}>Close</button>
-                </dialog>
-              </>}
+
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => execute('budgets')}
+                    className="w-full py-1.5 rounded-sm font-label text-label-sm text-light-primary hover:underline disabled:opacity-50"
+                  >
+                    Compare budgets
+                  </button>
+
+                  <dialog
+                    data-scenario={fullKey}
+                    key={fullKey}
+                    ref={chart}
+                    className="m-auto rounded-sm border border-light-outline-variant bg-light-surface-bright p-6 w-[min(440px,92vw)] backdrop:bg-black/40"
+                  >
+                    <h2 className="font-headline text-title-lg text-light-on-surface">
+                      Timely access by budget
+                    </h2>
+                    <p className="mb-4 font-body text-body-sm text-light-on-surface-variant">
+                      Flood {scenario.flood_severity.toFixed(2)} · Storm{' '}
+                      {scenario.storm_severity.toFixed(2)} ·{' '}
+                      {accessThresholdMin} min
+                    </p>
+                    {points.map((p) => (
+                      <div key={p.budget_inr} className="mb-3.5">
+                        <div className="flex justify-between font-label text-label-sm tabular-nums">
+                          <span>
+                            ₹{p.budget_inr.toLocaleString('en-IN')} limit
+                          </span>
+                          <strong>{p.accessibility_percent.toFixed(1)}%</strong>
+                        </div>
+                        <div className="my-1 rounded-sm bg-light-surface-container">
+                          <div
+                            className="rounded-sm bg-forest h-2"
+                            style={{ width: `${p.accessibility_percent}%` }}
+                          />
+                        </div>
+                        <small className="font-body text-[12px] text-light-on-surface-variant tabular-nums">
+                          Modeled spend ₹
+                          {p.total_cost_inr.toLocaleString('en-IN')}
+                        </small>
+                      </div>
+                    ))}
+                    <button
+                      type="button"
+                      className="mt-2 rounded-sm bg-forest text-white font-label text-label-sm px-4 py-2 hover:bg-evergreen"
+                      onClick={() => chart.current?.close()}
+                    >
+                      Close
+                    </button>
+                  </dialog>
+                </>
+              )}
             </div>
           </ScenarioControls>
 
           <TwinMap
-            before={plan && visible === plan.exact.simulation ? plan.no_action.simulation : undefined}
+            before={
+              displayPlan && visible === displayPlan.exact.simulation
+                ? displayPlan.no_action.simulation
+                : undefined
+            }
             mapData={mapData}
             networkData={networkData}
             baselineData={visible}
+            basemap={basemap}
+            basemapLoaded={basemapLoaded}
             indexes={indexes}
             loading={loading}
             error={error}
-            isSyntheticDemo={isSyntheticDemo}
+            provenanceMode={provenanceMode}
             layerVisibility={layerVisibility}
             selectedAsset={selectedAsset}
-            mapResetNonce={mapResetNonce}
+            mapExtentRequest={mapExtentRequest}
             onToggleLayer={toggleLayer}
             onSelectAsset={selectAsset}
-            onResetBounds={requestMapReset}
+            onRequestExtent={(mode) => requestMapReset(mode)}
             onRetry={() => {
               void loadDataset()
             }}
@@ -264,8 +583,12 @@ export function Workspace({ onBackToLanding }: WorkspaceProps) {
 
         <MetricsBar
           baselineData={visible}
-          versionStatus={versionStatus}
-          isSyntheticDemo={isSyntheticDemo}
+          provenanceMode={provenanceMode}
+          loading={loading}
+          hasUnappliedChanges={hasUnappliedScenario || budgetChangedSincePlan}
+          isOptimizationResult={Boolean(
+            displayPlan && visible === displayPlan.exact.simulation,
+          )}
         />
       </div>
     </MotionConfig>
