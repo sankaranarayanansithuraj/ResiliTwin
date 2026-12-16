@@ -120,19 +120,47 @@ def load_hospitals():
         temp.write_text(json.dumps(payload), encoding="utf-8")
         temp.replace(cache)
         return hospitals
-    raise SystemExit("Hospital download failed. Export raw JSON from Overpass Turbo to "
+    raise SystemExit("Hospital download failed. Retry with --directory or export raw JSON from Overpass Turbo to "
                      f"{cache} and rerun. Query:\n{query}")
 
 
+DIRECTORY = "https://www.dredge-india.com/files/vidal-hosp-list.pdf"
+
+
+def directory_points():
+    import geopandas as gpd
+
+    rows = [
+        ("HOS-BLR-7678", "Sakra World Hospital", 77.685176, 12.932136),
+        ("HOS-BLR-015340", "Cloudnine Hospital - Bellandur", 77.6762463, 12.9260308),
+        ("HOS-BLR-7680", "The Eye Foundation Ltd", 77.672428, 12.92351),
+    ]
+    frame = gpd.GeoDataFrame(rows, columns=["number", "name", "lon", "lat"])
+    frame["kind"] = "directory"
+    frame = frame.set_geometry(gpd.points_from_xy(frame.lon, frame.lat), crs=4326)
+    return frame.set_index(["kind", "number"])
+
+
 def main():
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--directory", action="store_true", help="Use three published Bellandur facility points")
+    args = parser.parse_args()
     ox.settings.cache_folder = ROOT / "data/raw/osm-cache"
     ox.settings.requests_timeout = 60
     print("Loading roads using the OSMnx cache", flush=True)
     graph = ox.graph_from_bbox(BUFFER, network_type="drive", retain_all=True)
     print("Road graph ready", flush=True)
-    hospitals = load_hospitals()
+    hospitals = directory_points() if args.directory else load_hospitals()
     result = build(graph, hospitals)
     result["hospital_geometry"] = "OSM nodes or bounding-box centers, not verified entrances"
+    if args.directory:
+        result.pop("hospital_filter")
+        result["hospital_geometry"] = "Vidal directory coordinates"
+        result["facility_source"] = DIRECTORY
+        result["warnings"].append("Three selected sites including specialty care. Service suitability unknown.")
+        for site in result["facilities"]["features"]:
+            site["properties"]["source"] = DIRECTORY
     result["dataset_version"] = hashlib.sha256(json.dumps(result, sort_keys=True).encode()).hexdigest()[:16]
     result["prepared_utc"] = datetime.now(timezone.utc).isoformat()
     path = ROOT / "data/processed/bellandur.json"

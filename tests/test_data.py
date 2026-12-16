@@ -38,3 +38,20 @@ def test_hospital_fallback_and_cache(tmp_path, monkeypatch):
     assert points.loc[("way", 2), "geometry"].x == 77.68
     assert prepare_data.load_hospitals().equals(points)
     assert get.call_count == 2
+
+
+def test_directory_run(monkeypatch, tmp_path):
+    import sys
+    from scripts import prepare_data as prep
+    graph = nx.MultiDiGraph(crs="EPSG:4326")
+    for i, point in enumerate(prep.directory_points().geometry):
+        graph.add_node(i, x=point.x, y=point.y)
+    for i in range(2):
+        graph.add_edge(i, i+1, length=200, osmid=i, highway="residential")
+    monkeypatch.setattr(prep, "ROOT", tmp_path)
+    monkeypatch.setattr(sys, "argv", ["prepare_data.py", "--directory"])
+    monkeypatch.setattr(prep.ox, "graph_from_bbox", lambda *args, **kwargs: graph)
+    prep.main()
+    data = json.loads((tmp_path / "data/processed/bellandur.json").read_text())
+    assert len(data["facilities"]["features"]) == 3
+    assert all(f["properties"]["source"] == prep.DIRECTORY for f in data["facilities"]["features"])
