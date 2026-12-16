@@ -1,0 +1,114 @@
+{
+  "scenario_id": "compound",
+  "input_snapshot": {
+    "scenario_id": "compound",
+    "flood_severity": 1,
+    "storm_severity": 1,
+    "access_threshold_min": 15
+  },
+  "dataset_version": "fixture-v1",
+  "selected_interventions": [],
+  "asset_states": {
+    "H": "operational",
+    "grid": "direct_failure",
+    "pump": "cascading_failure",
+    "A_J": "operational",
+    "B_J": "operational",
+    "J_H": "direct_failure",
+    "C_H": "operational"
+  },
+  "failed_assets": [
+    "grid",
+    "pump",
+    "J_H"
+  ],
+  "closed_road_ids": [
+    "J_H"
+  ],
+  "facility_states": {
+    "H": "operational"
+  },
+  "cascade_events": [
+    {
+      "asset_id": "grid",
+      "cause_ids": [
+        "storm"
+      ],
+      "reason": "Storm severity reached the asset threshold.",
+      "step": 1
+    },
+    {
+      "asset_id": "pump",
+      "cause_ids": [
+        "grid"
+      ],
+      "reason": "ANY supply requirement failed.",
+      "step": 2
+    },
+    {
+      "asset_id": "J_H",
+      "cause_ids": [
+        "flood"
+      ],
+      "reason": "Flood stress 1.00 reached road tolerance 0.60.",
+      "step": 3
+    }
+  ],
+  "road_stress": {
+    "A_J": 0,
+    "B_J": 0,
+    "J_H": 1,
+    "C_H": 0
+  },
+  "zone_accessibility": [
+    {
+      "zone_id": "A",
+      "facility_id": null,
+      "travel_min": null,
+      "path_edge_ids": [],
+      "status": "disconnected"
+    },
+    {
+      "zone_id": "B",
+      "facility_id": null,
+      "travel_min": null,
+      "path_edge_ids": [],
+      "status": "disconnected"
+    },
+    {
+      "zone_id": "C",
+      "facility_id": "H",
+      "travel_min": 7,
+      "path_edge_ids": [
+        "C_H"
+      ],
+      "status": "timely"
+    }
+  ],
+  "summary": {
+    "accessibility_percent": 33.333333333333336,
+    "timely_zones": [
+      "C"
+    ],
+    "delayed_zones": [],
+    "disconnected_zones": [
+      "A",
+      "B"
+    ],
+    "median_reachable_min": 7,
+    "direct_failures": 2,
+    "cascading_failures": 1
+  },
+  "schema_version": "1.0.0",
+  "data_mode": "synthetic",
+  "uncertainty": {
+    "calibrated": false,
+    "confidence_interval": null,
+    "assumptions": [
+      "Illustrative coordinates and hazard thresholds; not surveyed locations",
+      "Equal zone weights; no population calibration",
+      "Static directed road travel times; binary closure",
+      "No probabilistic uncertainty model"
+    ]
+  }
+}
