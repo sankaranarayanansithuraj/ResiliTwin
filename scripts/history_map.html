@@ -1,0 +1,36 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bellandur | Evidence review</title>
+<style>
+body{font:16px/1.5 system-ui;color:#133c39;background:#edf4f2;margin:2%}main{display:grid;grid-template-columns:340px 1fr;gap:16px}aside,section{background:white;border-radius:14px;padding:18px}select,button{width:100%;padding:9px;margin:5px 0;color:inherit}svg{width:100%;background:#f7faf9;touch-action:none}a{color:#076f77}small{display:block}#road{overflow-wrap:anywhere} @media(max-width:760px){main{display:block}}
+</style>
+<h2>Bellandur · Historical evidence review</h2>
+<main><aside>Report date and location<select id="lead"></select><strong id="kind"></strong><p id="limit"></p>
+<a id="source" target="_blank" rel="noopener noreferrer">Open source ↗</a><hr>
+<label>Review a directed edge<select id="edge"></select></label>
+<button id="all">Browse all roads, including controls</button>
+<p id="road"></p><button id="fit">Fit report corridor</button><button id="zoom">Zoom to edge</button>
+<small>Inspect the original evidence before assigning any label. Road names indicate a corridor only. Later recovery cannot establish earlier dry conditions.</small></aside>
+<section><b style="color:#bc6110">Orange · name matches</b> &nbsp; <b style="color:#087971">Teal · Ecospace context roads</b> &nbsp; <b style="color:#7731bc">Purple · selection</b>
+<svg id="map" viewBox="0 0 900 700"></svg>
+<small>Click a road or use the list to distinguish overlapping directions. Wheel to zoom. Green start, red end. North up. © OpenStreetMap contributors · ODbL. No labels are saved.</small></section></main>
+<script>
+const data=__DATA__, el=id=>document.getElementById(id), map=el('map'), lead=el('lead'),edge=el('edge');
+const xy=([x,y])=>[(x-77.65)*108500,(12.955-y)*110600], ids=Object.keys(data.roads);
+const line=p=>'M'+p.map(xy).join('L');
+function draw(tag,attrs){let n=document.createElementNS(map.namespaceURI,tag);for(let k in attrs)n.setAttribute(k,attrs[k]);map.append(n);return n}
+function stroke(p,color,w){return draw('path',{d:p,stroke:color,fill:'none','stroke-width':w,'vector-effect':'non-scaling-stroke'})}
+function fit(keys){let p=keys.flatMap(k=>data.roads[k][0].map(xy)),x=p.map(a=>a[0]),y=p.map(a=>a[1]);let a=Math.min(...x),b=Math.min(...y);map.setAttribute('viewBox',[a-90,b-90,Math.max(...x)-a+180,Math.max(...y)-b+180].join(' '))}
+let current,options;
+function list(keys){options=keys;edge.replaceChildren(...keys.map(k=>new Option(k,k)))}
+function select(k){if(!options.includes(k))list(ids);edge.value=k;let [p,m]=data.roads[k];el('road').textContent=k+' · '+m.toFixed(1)+' m · '+(current.ids.includes(k)?'corridor candidate':'outside name match')+' · start → end (lon, lat) '+p[0]+' → '+p.at(-1);
+map.querySelectorAll('.sel').forEach(n=>n.remove());let nodes=[stroke(line(p),'#7731bc',5)];let r=map.viewBox.baseVal.width/150;[p[0],p.at(-1)].forEach((q,i)=>{let [cx,cy]=xy(q);nodes.push(draw('circle',{cx,cy,r,fill:i?'#c33333':'#11865b'}))});nodes.forEach(n=>{n.setAttribute('class','sel');n.style.pointerEvents='none'})}
+function render(){current=data.events[lead.selectedIndex];el('kind').textContent=current.evidence_type;el('limit').textContent=current.spatial_limit;el('source').href=current.source_url;map.replaceChildren();
+for(let k of ids){let n=stroke(line(data.roads[k][0]),'#b4c6c4',1.6);n.onclick=()=>select(k)}
+for(let p of data.landmarks)stroke(line(p),'#087971',3).style.pointerEvents='none';
+for(let k of current.ids)stroke(line(data.roads[k][0]),'#cf760e',4).onclick=()=>select(k);
+let keys=current.ids.length?current.ids:ids;list(keys);fit(keys);select(keys[0])}
+data.events.forEach(e=>lead.add(new Option(e.date+' · '+e.place)));lead.onchange=render;edge.onchange=()=>select(edge.value);
+el('all').onclick=()=>{let k=edge.value;list(ids);fit(ids);select(k)};
+el('fit').onclick=render;el('zoom').onclick=()=>{fit([edge.value]);select(edge.value)};
+map.onwheel=e=>{e.preventDefault();let p=new DOMPoint(e.clientX,e.clientY).matrixTransform(map.getScreenCTM().inverse()),v=map.viewBox.baseVal,f=e.deltaY>0?1.25:.8;if(v.width*f<10||v.width*f>15000)return;map.setAttribute('viewBox',[p.x+(v.x-p.x)*f,p.y+(v.y-p.y)*f,v.width*f,v.height*f].join(' '));select(edge.value)};render()
+</script>
