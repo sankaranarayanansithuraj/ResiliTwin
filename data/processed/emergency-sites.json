@@ -1,0 +1,51 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "directory-HOS-BLR-7678",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.685176,
+          12.932136
+        ]
+      },
+      "properties": {
+        "id": "directory-HOS-BLR-7678",
+        "source": "https://www.dredge-india.com/files/vidal-hosp-list.pdf",
+        "name": "Sakra World Hospital",
+        "road_node": "429783966",
+        "snap_m": 65.3102985778983,
+        "service_assumption": "General emergency service advertised. Availability and entrance unverified.",
+        "service_source": "https://www.sakraworldhospital.com/emergency-service",
+        "aliases": [
+          "node-13666515767",
+          "way-631580848"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way-611385979",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.66525347142141,
+          12.919954764869017
+        ]
+      },
+      "properties": {
+        "id": "way-611385979",
+        "source": "\u00a9 OpenStreetMap contributors",
+        "name": "Manipal Hospitals \u2013 Sarjapur Road",
+        "road_node": "5774292417",
+        "snap_m": 51.76389412091339,
+        "service_assumption": "General emergency service advertised. Availability and entrance unverified.",
+        "service_source": "https://www.manipalhospitals.com/sarjapurroad/specialities/accident-and-emergency-care/",
+        "aliases": [],
+        "point_method": "OSM footprint representative point"
+      }
+    }
+  ]
+}

@@ -1,9 +1,9 @@
 import json
 from pathlib import Path
-from backend.bellandur import prepare, baseline, WARNING
+from backend.bellandur import prepare, baseline, WARNING, emergency_map
 
 folder = Path(__file__).resolve().parents[1] / "data/processed"
-data = prepare(json.loads((folder / "bellandur.json").read_text(encoding="utf-8")))
+data = prepare(emergency_map(json.loads((folder / "bellandur.json").read_text(encoding="utf-8"))))
 result = baseline(data)
 print(WARNING)
 print("Baseline:", result["summary"])

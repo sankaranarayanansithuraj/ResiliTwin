@@ -124,6 +124,10 @@ def map_and_model():
 @lru_cache(maxsize=1)
 def read_map(path, modified, size):
     source = json.loads(path.read_text(encoding="utf-8-sig"))
+    try:
+        source = city_model.emergency_map(source)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
     for item in [source, *(f["properties"] for layer in ("roads", "zones", "facilities")
                             for f in source[layer]["features"])]:
         if "OpenStreetMap contributors" in item.get("source", ""):

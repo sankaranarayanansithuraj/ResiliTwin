@@ -145,8 +145,7 @@
       "strong_components": 50,
       "origins_reaching_facility": {
         "directory-HOS-BLR-7678": 15,
-        "directory-HOS-BLR-015340": 15,
-        "directory-HOS-BLR-7680": 15
+        "way-611385979": 15
       },
       "unreachable_origins": [],
       "unnamed_facilities": []
@@ -291,7 +290,7 @@
         "zone-3141473155",
         "zone-12176161400"
       ],
-      "median_reachable_min": 1.6102961626801706,
+      "median_reachable_min": 7.36210925034257,
       "direct_failures": 166,
       "cascading_failures": 107
     },
@@ -348,8 +347,8 @@
     },
     "after": {
       "zone_id": "zone-1186777924",
-      "facility_id": "directory-HOS-BLR-015340",
-      "travel_min": 2.2875721870453694,
+      "facility_id": "way-611385979",
+      "travel_min": 9.648842484174693,
       "path_edge_ids": [
         "1186777924-1186777952-0",
         "1186777952-6195813805-0",
@@ -371,7 +370,40 @@
         "3141452122-3868740751-0",
         "3868740751-12145839287-0",
         "12145839287-7097308434-0",
-        "7097308434-9830778271-0"
+        "7097308434-9830778271-0",
+        "9830778271-3170006921-0",
+        "3170006921-818634513-0",
+        "818634513-10996944954-0",
+        "10996944954-9826793285-0",
+        "9826793285-10996655571-0",
+        "10996655571-7301789574-0",
+        "7301789574-3504349795-0",
+        "3504349795-3504349796-0",
+        "3504349796-574763010-0",
+        "574763010-6180297958-0",
+        "6180297958-10996868634-0",
+        "10996868634-11034031540-0",
+        "11034031540-10996869891-0",
+        "10996869891-11034031538-0",
+        "11034031538-11075395480-0",
+        "11075395480-574763005-0",
+        "574763005-10175047393-0",
+        "10175047393-574762976-0",
+        "574762976-10213547236-0",
+        "10213547236-10213547238-0",
+        "10213547238-8609029843-0",
+        "8609029843-12279397377-0",
+        "12279397377-12278137174-0",
+        "12278137174-12279397378-0",
+        "12279397378-260908311-0",
+        "260908311-4472266108-0",
+        "4472266108-8403844097-0",
+        "8403844097-1714984568-0",
+        "1714984568-5776756937-0",
+        "5776756937-12009305215-0",
+        "12009305215-264129270-0",
+        "264129270-12183845711-0",
+        "12183845711-5774292417-0"
       ],
       "status": "timely"
     }
@@ -409,7 +441,7 @@
         "actual flood depth"
       ]
     },
-    "dataset_version": "04fd2b9c5d3f0093-stress-v1",
+    "dataset_version": "bellandur-ed-v1-stress-v1",
     "model_version": "stress-v1",
     "input_snapshot": {
       "flood_severity": 1.0,
@@ -418,7 +450,7 @@
       "budget_inr": 2500000
     },
     "warnings": [
-      "Hypothetical 400 m stress areas, utilities and upgrade costs. Equal-weight origins, 20 km/h assumed speed. Directory sites include specialist care. Operating status, entrances and suitability for emergencies are unverified."
+      "Hypothetical 400 m stress areas, utilities and upgrade costs. Equal-weight origins, 20 km/h assumed speed. Emergency destinations use published service descriptions. Operating status, entrances and suitability for emergencies are unverified."
     ],
     "baseline_accessibility": 66.66666666666667,
     "optimized_accessibility": 86.66666666666667,
@@ -455,7 +487,7 @@
           "zone-3141473155",
           "zone-12176161400"
         ],
-        "median_reachable_min": 1.6102961626801706,
+        "median_reachable_min": 7.36210925034257,
         "direct_failures": 166,
         "cascading_failures": 107
       },
@@ -488,7 +520,7 @@
           "zone-3141473155",
           "zone-12176161400"
         ],
-        "median_reachable_min": 2.1874600460595754,
+        "median_reachable_min": 7.29965820933057,
         "direct_failures": 166,
         "cascading_failures": 2
       },
@@ -522,7 +554,7 @@
           "zone-262268685",
           "zone-590698291"
         ],
-        "median_reachable_min": 1.880714132076384,
+        "median_reachable_min": 8.291374672645134,
         "direct_failures": 72,
         "cascading_failures": 106
       },

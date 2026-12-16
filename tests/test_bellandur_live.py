@@ -39,7 +39,7 @@ def test_scenario(flood, storm, closed, direct, cascade, timely):
     assert len(result["closed_road_ids"]) == closed
     assert result["summary"]["direct_failures"] == direct
     assert result["summary"]["cascading_failures"] == cascade
-    if result["dataset_version"] == "04fd2b9c5d3f0093-stress-v1":
+    if result["dataset_version"] == "bellandur-ed-v1-stress-v1":
         assert len(result["summary"]["timely_zones"]) == timely
     for i,event in enumerate(result["cascade_events"], 1):
         assert event["step"] == i and event["reason"] and event["cause_ids"]
@@ -53,6 +53,19 @@ def test_compound_budget():
     result = client.post(base+"optimize", json=dict(flood_severity=1,storm_severity=1,budget_inr=2500000)).json()
     assert result["total_cost_inr"] <= 2500000
     assert result["optimized_accessibility"] >= result["greedy_comparison"]["accessibility_percent"]
-    if result["dataset_version"] == "04fd2b9c5d3f0093-stress-v1":
+    if result["dataset_version"] == "bellandur-ed-v1-stress-v1":
         assert result["improvement_pp"] == pytest.approx(20)
         assert result["selected_interventions"] == ["pump-1-backup", "pump-1-protection"]
+
+
+def test_emergency_destination_policy():
+    data = client.get(base + "network").json()
+    assert data["dataset_version"] == "bellandur-ed-v1-stress-v1"
+    sites = {item["id"]: item for item in data["facilities"]}
+    assert set(sites) == {"directory-HOS-BLR-7678", "way-611385979"}
+    assert set(sites["directory-HOS-BLR-7678"]["aliases"]) == {"node-13666515767", "way-631580848"}
+    assert all(item["service_source"].startswith("https://") for item in sites.values())
+    assert data["connectivity"]["origins_reaching_facility"] == {key: 15 for key in sites}
+    result = client.post(base+"simulate", json=dict(flood_severity=0, storm_severity=0)).json()
+    assert result["summary"]["median_reachable_min"] == pytest.approx(4.3448841)
+    assert {r["facility_id"] for r in result["zone_accessibility"]} == set(sites)

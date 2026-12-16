@@ -1,0 +1,31 @@
+id,name,road_node,snap_m,decision,reason
+node-267214379,Clinic,12558535618,13.0,exclude,General emergency service at this site unconfirmed
+node-307401529,Apollo Hospital,12506414300,20.35,exclude,General emergency service at this site unconfirmed
+node-1693120843,Sunny Medicals Hospital Clinic,429780764,54.07,exclude,General emergency service at this site unconfirmed
+node-2623332318,Narayana Hrudayalaya Dental Clinic,2414360817,77.43,exclude,"Specialist, outpatient or pharmacy record outside general ED scope"
+node-3477797688,Nelivigi Eye Hospital,13903770310,27.8,exclude,"Specialist, outpatient or pharmacy record outside general ED scope"
+node-4440829279,Stanford Speciality Hospital,3148667904,55.32,exclude,General emergency service at this site unconfirmed
+node-4440931106,Dr Mohan Nursing Home,6183009077,29.55,exclude,General emergency service at this site unconfirmed
+node-4441670838,Naadi Ayurveda Center,7479631470,14.46,exclude,"Specialist, outpatient or pharmacy record outside general ED scope"
+node-4441681632,Kottakkal Arya Vaidya Sala,3149619850,25.52,exclude,"Specialist, outpatient or pharmacy record outside general ED scope"
+node-4441938603,The Family Doctor & The Family Pharma,7479631470,27.56,exclude,"Specialist, outpatient or pharmacy record outside general ED scope"
+node-4445167354,Dr Rachna - Homeopathy,5776756946,70.19,exclude,"Specialist, outpatient or pharmacy record outside general ED scope"
+node-4445213681,Welnext,1645178612,26.5,exclude,General emergency service at this site unconfirmed
+node-10137293053,Apollo Pharmacy,12506414300,17.1,exclude,"Specialist, outpatient or pharmacy record outside general ED scope"
+node-10963251389,The Local Dentist,5930997555,15.58,exclude,"Specialist, outpatient or pharmacy record outside general ED scope"
+node-12765777977,Bangalore Gastro Centre,5961715635,33.15,exclude,"Specialist, outpatient or pharmacy record outside general ED scope"
+node-13666515767,Sakra World Hospital,429783966,83.95,exclude,Same Sakra campus and road node as directory-HOS-BLR-7678
+node-14170477502,Dr Ramesh Dalwai Spine Surgeon,429783966,104.51,exclude,"Specialist, outpatient or pharmacy record outside general ED scope"
+way-610471335,Motherhood,10213547236,31.04,exclude,General emergency service at this site unconfirmed
+way-611385979,Manipal Hospitals – Sarjapur Road,5774292417,51.76,include,"Published general emergency service, availability assumed"
+way-613474107,Suvarnamukhi,5807148396,77.55,exclude,General emergency service at this site unconfirmed
+way-631580848,Sakra World,429783966,82.43,exclude,Same Sakra campus and road node as directory-HOS-BLR-7678
+way-1071044455,Cloudnine,7263316326,55.32,exclude,Unverified general service and isolated two-node road component
+way-1071257248,BN Specialty Hospital,3148667896,14.49,exclude,General emergency service at this site unconfirmed
+way-1193177992,Cloud Nine,4474487225,27.99,exclude,General emergency service at this site unconfirmed
+way-1290198690,Rainbow Childrens Hospital,12690206052,53.56,exclude,"Specialist, outpatient or pharmacy record outside general ED scope"
+way-1362578786,Klinik Guhen - Dental Clinic,264129319,20.95,exclude,"Specialist, outpatient or pharmacy record outside general ED scope"
+directory-HOS-BLR-7678,Sakra World Hospital,429783966,65.31,include,"Published general emergency service, availability assumed"
+directory-HOS-BLR-015340,Cloudnine Hospital - Bellandur,9830778271,2.36,exclude,General emergency service at this site unconfirmed
+directory-HOS-BLR-7680,The Eye Foundation Ltd,12157177352,69.46,exclude,"Specialist, outpatient or pharmacy record outside general ED scope"
+node-4448133411,,,29.82,hold,"Same-name proximity flag. Original tags, geometry and matching record unavailable"

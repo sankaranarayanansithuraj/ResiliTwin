@@ -1,5 +1,5 @@
 {
-  "dataset_version": "04fd2b9c5d3f0093-stress-v1",
+  "dataset_version": "bellandur-ed-v1-stress-v1",
   "budget_inr": 2500000,
   "flood_severity": 1,
   "storm_severity": 1,
@@ -48,51 +48,52 @@
     {
       "minutes": 5,
       "protection": 0.5,
-      "no_action": 66.66666666666667,
-      "greedy": 80.0,
-      "original_plan": 86.66666666666667,
-      "best": 86.66666666666667,
-      "gap_pp": 0.0,
+      "no_action": 13.333333333333334,
+      "greedy": 13.333333333333334,
+      "original_plan": 13.333333333333334,
+      "best": 33.333333333333336,
+      "gap_pp": 20.0,
       "selected": [
-        "pump-1-backup",
-        "pump-1-protection"
+        "pump-2-backup",
+        "pump-2-protection"
       ],
       "cost_inr": 2500000
     },
     {
       "minutes": 5,
       "protection": 0.4,
-      "no_action": 66.66666666666667,
-      "greedy": 80.0,
-      "original_plan": 66.66666666666667,
-      "best": 80.0,
-      "gap_pp": 13.333333333333329,
+      "no_action": 13.333333333333334,
+      "greedy": 13.333333333333334,
+      "original_plan": 13.333333333333334,
+      "best": 33.333333333333336,
+      "gap_pp": 20.0,
       "selected": [
-        "pump-0-backup"
+        "pump-2-backup",
+        "pump-2-protection"
       ],
-      "cost_inr": 1000000
+      "cost_inr": 2500000
     },
     {
       "minutes": 5,
       "protection": 0.6,
-      "no_action": 66.66666666666667,
-      "greedy": 80.0,
-      "original_plan": 86.66666666666667,
-      "best": 86.66666666666667,
-      "gap_pp": 0.0,
+      "no_action": 13.333333333333334,
+      "greedy": 13.333333333333334,
+      "original_plan": 13.333333333333334,
+      "best": 33.333333333333336,
+      "gap_pp": 20.0,
       "selected": [
-        "pump-1-backup",
-        "pump-1-protection"
+        "pump-2-backup",
+        "pump-2-protection"
       ],
       "cost_inr": 2500000
     },
     {
       "minutes": 10,
       "protection": 0.5,
-      "no_action": 66.66666666666667,
-      "greedy": 80.0,
-      "original_plan": 86.66666666666667,
-      "best": 86.66666666666667,
+      "no_action": 60.0,
+      "greedy": 73.33333333333333,
+      "original_plan": 80.0,
+      "best": 80.0,
       "gap_pp": 0.0,
       "selected": [
         "pump-1-backup",
@@ -103,10 +104,10 @@
     {
       "minutes": 10,
       "protection": 0.4,
-      "no_action": 66.66666666666667,
-      "greedy": 80.0,
-      "original_plan": 66.66666666666667,
-      "best": 80.0,
+      "no_action": 60.0,
+      "greedy": 73.33333333333333,
+      "original_plan": 60.0,
+      "best": 73.33333333333333,
       "gap_pp": 13.333333333333329,
       "selected": [
         "pump-0-backup"
@@ -116,10 +117,10 @@
     {
       "minutes": 10,
       "protection": 0.6,
-      "no_action": 66.66666666666667,
-      "greedy": 80.0,
-      "original_plan": 86.66666666666667,
-      "best": 86.66666666666667,
+      "no_action": 60.0,
+      "greedy": 73.33333333333333,
+      "original_plan": 80.0,
+      "best": 80.0,
       "gap_pp": 0.0,
       "selected": [
         "pump-1-backup",
@@ -129,7 +130,7 @@
     }
   ],
   "warnings": [
-    "Hypothetical 400 m stress areas, utilities and upgrade costs. Equal-weight origins, 20 km/h assumed speed. Directory sites include specialist care. Operating status, entrances and suitability for emergencies are unverified.",
+    "Hypothetical 400 m stress areas, utilities and upgrade costs. Equal-weight origins, 20 km/h assumed speed. Emergency destinations use published service descriptions. Operating status, entrances and suitability for emergencies are unverified.",
     "Illustrative parameter grid, not probabilities."
   ]
 }

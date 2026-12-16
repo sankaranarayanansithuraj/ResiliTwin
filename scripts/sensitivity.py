@@ -36,7 +36,8 @@ def sweep(network):
 
 def main():
     folder = Path(__file__).resolve().parents[1] / "data/processed"
-    data = json.loads((folder / "network.json").read_text(encoding="utf-8"))
+    from backend.main import city_network
+    data = city_network()
     rows = sweep(data)
     print("Minutes Protection No-action Greedy Original Best  Selected")
     for r in rows:
