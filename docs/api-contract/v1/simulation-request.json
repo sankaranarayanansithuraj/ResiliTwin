@@ -1,0 +1,6 @@
+{
+  "scenario_id": "compound",
+  "flood_severity": 1,
+  "storm_severity": 1,
+  "access_threshold_min": 15
+}

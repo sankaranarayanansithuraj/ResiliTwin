@@ -1,0 +1,43 @@
+{
+  "timestamp_utc": "2026-12-16T13:41:01.683006+00:00",
+  "fixture_model": "fixture-v1",
+  "fixture_api_dataset": "synthetic-v1",
+  "results": [
+    {
+      "test": "tests/test_engine_regression.py::test_benchmark",
+      "status": "passed",
+      "phase": "call",
+      "actual": {
+        "timings": {
+          "dataset_load": {
+            "median_ms": 0.1398,
+            "max_ms": 0.3329,
+            "repetitions": 21
+          },
+          "directed_graph_build": {
+            "median_ms": 0.005,
+            "max_ms": 0.009,
+            "repetitions": 21
+          },
+          "simulate": {
+            "median_ms": 0.0985,
+            "max_ms": 0.1289,
+            "repetitions": 21
+          },
+          "optimize": {
+            "median_ms": 0.4536,
+            "max_ms": 0.7217,
+            "repetitions": 21
+          },
+          "in_process_request": {
+            "median_ms": 5.2264,
+            "max_ms": 6.9976,
+            "repetitions": 21
+          }
+        },
+        "candidate_count": 3,
+        "evaluated_portfolios": 4
+      }
+    }
+  ]
+}

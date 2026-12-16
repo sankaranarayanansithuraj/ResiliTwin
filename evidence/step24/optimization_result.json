@@ -1,0 +1,58 @@
+﻿{
+    "selected_interventions":  [
+                                   "backup",
+                                   "pump_upgrade"
+                               ],
+    "total_cost_inr":  2500000,
+    "remaining_budget_inr":  0,
+    "baseline_accessibility":  33.333333333333336,
+    "optimized_accessibility":  100.0,
+    "improvement_pp":  66.66666666666666,
+    "evaluated_portfolios":  4,
+    "assumptions":  [
+                        "Synthetic flood exposure and utility dependencies",
+                        "Backup supplies the pump through modeled outages",
+                        "Synthetic grid storm cutoff of 0.8 unless specified by the dataset"
+                    ],
+    "greedy_comparison":  {
+                              "selected_interventions":  [
+
+                                                         ],
+                              "accessibility_percent":  33.333333333333336,
+                              "total_cost_inr":  0
+                          },
+    "explanation":  "Timely access changes from 33.33% to 100.00% (66.67 percentage points) at INR 2,500,000.",
+    "report":  {
+                   "newly_timely_zone_ids":  [
+                                                 "A",
+                                                 "B"
+                                             ],
+                   "underserved_zone_ids":  [
+
+                                            ],
+                   "cost_inr_per_point_restored":  37500.00000000001,
+                   "explanation":  "Timely access changes from 33.33% to 100.00% (66.67 percentage points) at INR 2,500,000."
+               },
+    "schema_version":  "1.0",
+    "model_version":  "fixture-v1",
+    "dataset_version":  "synthetic-v1",
+    "input_snapshot":  {
+                           "scenario_id":  "compound",
+                           "flood_severity":  1.0,
+                           "storm_severity":  1.0,
+                           "access_threshold_min":  15.0,
+                           "model_version":  "fixture-v1",
+                           "budget_inr":  2500000,
+                           "candidate_ids":  [
+                                                 "backup",
+                                                 "pump_upgrade",
+                                                 "road_upgrade"
+                                             ],
+                           "objective":  "max_access"
+                       },
+    "warnings":  [
+                     "Synthetic example only. Coordinates and travel times are illustrative."
+                 ],
+    "example":  false,
+    "scenario_id":  "compound"
+}

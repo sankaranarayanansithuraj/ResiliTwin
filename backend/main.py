@@ -2,6 +2,7 @@ import json
 from functools import lru_cache
 from fastapi import Response, Request
 from .export import decision_pdf
+from .engine import api_adapter
 from .engine.optimize import evaluate_portfolios, best_ids
 from pathlib import Path
 from copy import deepcopy
@@ -20,6 +21,7 @@ PRESETS = {
     "baseline": (0, 0), "flood": (1, 0), "storm": (0, 1), "compound": (1, 1)
 }
 app = FastAPI(title="ResiliTwin", version="1.0")
+app.state.engine = api_adapter
 
 
 class Scenario(BaseModel):
@@ -111,6 +113,15 @@ def optimize(request: Optimization):
 @app.get("/api/map/bellandur")
 def bellandur():
     return map_and_model()[0]
+
+
+@app.get("/api/map/bellandur/raw-v1")
+def raw_bellandur():
+    """Archived geographic input for audits only. Never used for emergency routing."""
+    path = ROOT.parent / "data/processed/bellandur.json"
+    if not path.is_file():
+        raise HTTPException(404, "Run python scripts/prepare_data.py first.")
+    return json.loads(path.read_text(encoding="utf-8-sig"))
 
 
 def map_and_model():

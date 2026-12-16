@@ -1,0 +1,33 @@
+{
+  "timestamp_utc": "2026-12-16T13:41:01.683006+00:00",
+  "fixture_model": "fixture-v1",
+  "fixture_api_dataset": "synthetic-v1",
+  "results": [
+    {
+      "test": "tests/test_map_compatibility.py::test_local_map_contract",
+      "status": "passed",
+      "phase": "call",
+      "actual": {
+        "counts": {
+          "roads": 3421,
+          "zones": 15,
+          "facilities": 26
+        },
+        "graph_nodes": 1603,
+        "dataset_version": "577ae755eee0b70d",
+        "weak_components": 27,
+        "strong_components": 50,
+        "roads_missing_hazard_parameters": 3421,
+        "missing_engine_sections": [
+          "assets",
+          "interventions"
+        ],
+        "warnings": [
+          "Map preview only. Speed assumed 20 km/h. Exposure and tolerance unknown.",
+          "Facility access, snapping, operating status and emergency capability require review."
+        ],
+        "review_count": 1
+      }
+    }
+  ]
+}

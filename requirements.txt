@@ -3,5 +3,5 @@ pydantic==2.13.4
 uvicorn
 httpx==0.28.1
 pytest
-networkx>=3.2,<4
+networkx==3.7
 reportlab==4.4.10

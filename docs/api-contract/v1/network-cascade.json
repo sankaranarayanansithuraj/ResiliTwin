@@ -1,0 +1,263 @@
+{
+  "schema_version": "1.0.0",
+  "dataset_version": "fixture-cascade-v1",
+  "data_mode": "synthetic",
+  "uncertainty": {
+    "calibrated": false,
+    "confidence_interval": null,
+    "assumptions": [
+      "Illustrative coordinates and hazard thresholds; not surveyed locations",
+      "Equal zone weights; no population calibration",
+      "Static directed road travel times; binary closure",
+      "No probabilistic uncertainty model"
+    ]
+  },
+  "network": {
+    "type": "FeatureCollection",
+    "features": [
+      {
+        "type": "Feature",
+        "id": "A_J",
+        "geometry": {
+          "type": "LineString",
+          "coordinates": [
+            [
+              77.665,
+              12.93
+            ],
+            [
+              77.67,
+              12.925
+            ]
+          ]
+        },
+        "properties": {
+          "id": "A_J",
+          "from_node": "A",
+          "to_node": "J",
+          "travel_min": 4,
+          "exposure": 0,
+          "tolerance": 0.6,
+          "kind": "road"
+        }
+      },
+      {
+        "type": "Feature",
+        "id": "B_J",
+        "geometry": {
+          "type": "LineString",
+          "coordinates": [
+            [
+              77.665,
+              12.92
+            ],
+            [
+              77.67,
+              12.925
+            ]
+          ]
+        },
+        "properties": {
+          "id": "B_J",
+          "from_node": "B",
+          "to_node": "J",
+          "travel_min": 6,
+          "exposure": 0,
+          "tolerance": 0.6,
+          "kind": "road"
+        }
+      },
+      {
+        "type": "Feature",
+        "id": "J_H",
+        "geometry": {
+          "type": "LineString",
+          "coordinates": [
+            [
+              77.67,
+              12.925
+            ],
+            [
+              77.675,
+              12.925
+            ]
+          ]
+        },
+        "properties": {
+          "id": "J_H",
+          "from_node": "J",
+          "to_node": "H",
+          "travel_min": 5,
+          "exposure": 1,
+          "tolerance": 0.6,
+          "pump_id": "pump",
+          "kind": "road"
+        }
+      },
+      {
+        "type": "Feature",
+        "id": "C_H",
+        "geometry": {
+          "type": "LineString",
+          "coordinates": [
+            [
+              77.675,
+              12.92
+            ],
+            [
+              77.675,
+              12.925
+            ]
+          ]
+        },
+        "properties": {
+          "id": "C_H",
+          "from_node": "C",
+          "to_node": "H",
+          "travel_min": 7,
+          "exposure": 0,
+          "tolerance": 0.6,
+          "kind": "road"
+        }
+      },
+      {
+        "type": "Feature",
+        "id": "grid",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.668,
+            12.928
+          ]
+        },
+        "properties": {
+          "id": "grid",
+          "storm_threshold": 0.8,
+          "kind": "utility"
+        }
+      },
+      {
+        "type": "Feature",
+        "id": "pump",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.671,
+            12.926
+          ]
+        },
+        "properties": {
+          "id": "pump",
+          "dependency_rule": "ANY",
+          "upstream_ids": [
+            "grid"
+          ],
+          "protection": 0.5,
+          "kind": "utility"
+        }
+      },
+      {
+        "type": "Feature",
+        "id": "H",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.675,
+            12.925
+          ]
+        },
+        "properties": {
+          "id": "H",
+          "road_node": "H",
+          "kind": "facility"
+        }
+      },
+      {
+        "type": "Feature",
+        "id": "A",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.665,
+            12.93
+          ]
+        },
+        "properties": {
+          "id": "A",
+          "road_node": "A",
+          "weight": 1,
+          "kind": "zone"
+        }
+      },
+      {
+        "type": "Feature",
+        "id": "B",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.665,
+            12.92
+          ]
+        },
+        "properties": {
+          "id": "B",
+          "road_node": "B",
+          "weight": 1,
+          "kind": "zone"
+        }
+      },
+      {
+        "type": "Feature",
+        "id": "C",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.675,
+            12.92
+          ]
+        },
+        "properties": {
+          "id": "C",
+          "road_node": "C",
+          "weight": 1,
+          "kind": "zone"
+        }
+      }
+    ]
+  },
+  "interventions": [
+    {
+      "id": "pump_upgrade",
+      "cost_inr": 1500000,
+      "changes": [
+        {
+          "target_id": "pump",
+          "field": "protection",
+          "value": 0.5
+        }
+      ]
+    },
+    {
+      "id": "backup",
+      "cost_inr": 1000000,
+      "changes": [
+        {
+          "target_id": "pump",
+          "field": "backup",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "road_upgrade",
+      "cost_inr": 4000000,
+      "changes": [
+        {
+          "target_id": "J_H",
+          "field": "exposure",
+          "value": 0.4
+        }
+      ]
+    }
+  ]
+}

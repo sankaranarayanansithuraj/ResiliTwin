@@ -1,0 +1,88 @@
+{
+  "scenario_id": "normal",
+  "input_snapshot": {
+    "scenario_id": "normal",
+    "flood_severity": 0,
+    "storm_severity": 0,
+    "access_threshold_min": 15
+  },
+  "dataset_version": "fixture-v1",
+  "selected_interventions": [],
+  "asset_states": {
+    "H": "operational",
+    "grid": "operational",
+    "pump": "operational",
+    "A_J": "operational",
+    "B_J": "operational",
+    "J_H": "operational",
+    "C_H": "operational"
+  },
+  "failed_assets": [],
+  "closed_road_ids": [],
+  "facility_states": {
+    "H": "operational"
+  },
+  "cascade_events": [],
+  "road_stress": {
+    "A_J": 0,
+    "B_J": 0,
+    "J_H": 0,
+    "C_H": 0
+  },
+  "zone_accessibility": [
+    {
+      "zone_id": "A",
+      "facility_id": "H",
+      "travel_min": 9,
+      "path_edge_ids": [
+        "A_J",
+        "J_H"
+      ],
+      "status": "timely"
+    },
+    {
+      "zone_id": "B",
+      "facility_id": "H",
+      "travel_min": 11,
+      "path_edge_ids": [
+        "B_J",
+        "J_H"
+      ],
+      "status": "timely"
+    },
+    {
+      "zone_id": "C",
+      "facility_id": "H",
+      "travel_min": 7,
+      "path_edge_ids": [
+        "C_H"
+      ],
+      "status": "timely"
+    }
+  ],
+  "summary": {
+    "accessibility_percent": 100.0,
+    "timely_zones": [
+      "A",
+      "B",
+      "C"
+    ],
+    "delayed_zones": [],
+    "disconnected_zones": [],
+    "median_reachable_min": 9,
+    "direct_failures": 0,
+    "cascading_failures": 0
+  },
+  "schema_version": "1.0.0",
+  "data_mode": "synthetic",
+  "uncertainty": {
+    "calibrated": false,
+    "confidence_interval": null,
+    "assumptions": [
+      "Illustrative coordinates and hazard thresholds; not surveyed locations",
+      "Equal zone weights; no population calibration",
+      "Static directed road travel times; binary closure",
+      "No probabilistic uncertainty model"
+    ]
+  }
+}

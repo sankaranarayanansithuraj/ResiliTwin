@@ -1,0 +1,1368 @@
+{
+  "timestamp_utc": "2026-12-16T13:41:01.683006+00:00",
+  "fixture_model": "fixture-v1",
+  "fixture_api_dataset": "synthetic-v1",
+  "results": [
+    {
+      "test": "tests/test_engine_regression.py::test_scenario_matrix",
+      "status": "passed",
+      "phase": "call",
+      "actual": [
+        {
+          "scenario_id": "baseline",
+          "selected_ids": [],
+          "access_threshold_min": 9,
+          "flood_severity": 0,
+          "storm_severity": 0,
+          "investment_inr": 0,
+          "accessibility_percent": 66.66666666666667,
+          "timely_zones": 2,
+          "delayed_zones": 1,
+          "disconnected_zones": 0,
+          "median_reachable_min": 9,
+          "direct_failures": 0,
+          "cascading_failures": 0,
+          "failed_assets": [],
+          "closed_road_ids": []
+        },
+        {
+          "scenario_id": "baseline",
+          "selected_ids": [],
+          "access_threshold_min": 15,
+          "flood_severity": 0,
+          "storm_severity": 0,
+          "investment_inr": 0,
+          "accessibility_percent": 100.0,
+          "timely_zones": 3,
+          "delayed_zones": 0,
+          "disconnected_zones": 0,
+          "median_reachable_min": 9,
+          "direct_failures": 0,
+          "cascading_failures": 0,
+          "failed_assets": [],
+          "closed_road_ids": []
+        },
+        {
+          "scenario_id": "baseline",
+          "selected_ids": [
+            "backup"
+          ],
+          "access_threshold_min": 9,
+          "flood_severity": 0,
+          "storm_severity": 0,
+          "investment_inr": 1000000,
+          "accessibility_percent": 66.66666666666667,
+          "timely_zones": 2,
+          "delayed_zones": 1,
+          "disconnected_zones": 0,
+          "median_reachable_min": 9,
+          "direct_failures": 0,
+          "cascading_failures": 0,
+          "failed_assets": [],
+          "closed_road_ids": []
+        },
+        {
+          "scenario_id": "baseline",
+          "selected_ids": [
+            "backup"
+          ],
+          "access_threshold_min": 15,
+          "flood_severity": 0,
+          "storm_severity": 0,
+          "investment_inr": 1000000,
+          "accessibility_percent": 100.0,
+          "timely_zones": 3,
+          "delayed_zones": 0,
+          "disconnected_zones": 0,
+          "median_reachable_min": 9,
+          "direct_failures": 0,
+          "cascading_failures": 0,
+          "failed_assets": [],
+          "closed_road_ids": []
+        },
+        {
+          "scenario_id": "baseline",
+          "selected_ids": [
+            "pump_upgrade"
+          ],
+          "access_threshold_min": 9,
+          "flood_severity": 0,
+          "storm_severity": 0,
+          "investment_inr": 1500000,
+          "accessibility_percent": 66.66666666666667,
+          "timely_zones": 2,
+          "delayed_zones": 1,
+          "disconnected_zones": 0,
+          "median_reachable_min": 9,
+          "direct_failures": 0,
+          "cascading_failures": 0,
+          "failed_assets": [],
+          "closed_road_ids": []
+        },
+        {
+          "scenario_id": "baseline",
+          "selected_ids": [
+            "pump_upgrade"
+          ],
+          "access_threshold_min": 15,
+          "flood_severity": 0,
+          "storm_severity": 0,
+          "investment_inr": 1500000,
+          "accessibility_percent": 100.0,
+          "timely_zones": 3,
+          "delayed_zones": 0,
+          "disconnected_zones": 0,
+          "median_reachable_min": 9,
+          "direct_failures": 0,
+          "cascading_failures": 0,
+          "failed_assets": [],
+          "closed_road_ids": []
+        },
+        {
+          "scenario_id": "baseline",
+          "selected_ids": [
+            "road_upgrade"
+          ],
+          "access_threshold_min": 9,
+          "flood_severity": 0,
+          "storm_severity": 0,
+          "investment_inr": 4000000,
+          "accessibility_percent": 66.66666666666667,
+          "timely_zones": 2,
+          "delayed_zones": 1,
+          "disconnected_zones": 0,
+          "median_reachable_min": 9,
+          "direct_failures": 0,
+          "cascading_failures": 0,
+          "failed_assets": [],
+          "closed_road_ids": []
+        },
+        {
+          "scenario_id": "baseline",
+          "selected_ids": [
+            "road_upgrade"
+          ],
+          "access_threshold_min": 15,
+          "flood_severity": 0,
+          "storm_severity": 0,
+          "investment_inr": 4000000,
+          "accessibility_percent": 100.0,
+          "timely_zones": 3,
+          "delayed_zones": 0,
+          "disconnected_zones": 0,
+          "median_reachable_min": 9,
+          "direct_failures": 0,
+          "cascading_failures": 0,
+          "failed_assets": [],
+          "closed_road_ids": []
+        },
+        {
+          "scenario_id": "baseline",
+          "selected_ids": [
+            "backup",
+            "pump_upgrade"
+          ],
+          "access_threshold_min": 9,
+          "flood_severity": 0,
+          "storm_severity": 0,
+          "investment_inr": 2500000,
+          "accessibility_percent": 66.66666666666667,
+          "timely_zones": 2,
+          "delayed_zones": 1,
+          "disconnected_zones": 0,
+          "median_reachable_min": 9,
+          "direct_failures": 0,
+          "cascading_failures": 0,
+          "failed_assets": [],
+          "closed_road_ids": []
+        },
+        {
+          "scenario_id": "baseline",
+          "selected_ids": [
+            "backup",
+            "pump_upgrade"
+          ],
+          "access_threshold_min": 15,
+          "flood_severity": 0,
+          "storm_severity": 0,
+          "investment_inr": 2500000,
+          "accessibility_percent": 100.0,
+          "timely_zones": 3,
+          "delayed_zones": 0,
+          "disconnected_zones": 0,
+          "median_reachable_min": 9,
+          "direct_failures": 0,
+          "cascading_failures": 0,
+          "failed_assets": [],
+          "closed_road_ids": []
+        },
+        {
+          "scenario_id": "baseline",
+          "selected_ids": [
+            "backup",
+            "road_upgrade"
+          ],
+          "access_threshold_min": 9,
+          "flood_severity": 0,
+          "storm_severity": 0,
+          "investment_inr": 5000000,
+          "accessibility_percent": 66.66666666666667,
+          "timely_zones": 2,
+          "delayed_zones": 1,
+          "disconnected_zones": 0,
+          "median_reachable_min": 9,
+          "direct_failures": 0,
+          "cascading_failures": 0,
+          "failed_assets": [],
+          "closed_road_ids": []
+        },
+        {
+          "scenario_id": "baseline",
+          "selected_ids": [
+            "backup",
+            "road_upgrade"
+          ],
+          "access_threshold_min": 15,
+          "flood_severity": 0,
+          "storm_severity": 0,
+          "investment_inr": 5000000,
+          "accessibility_percent": 100.0,
+          "timely_zones": 3,
+          "delayed_zones": 0,
+          "disconnected_zones": 0,
+          "median_reachable_min": 9,
+          "direct_failures": 0,
+          "cascading_failures": 0,
+          "failed_assets": [],
+          "closed_road_ids": []
+        },
+        {
+          "scenario_id": "baseline",
+          "selected_ids": [
+            "pump_upgrade",
+            "road_upgrade"
+          ],
+          "access_threshold_min": 9,
+          "flood_severity": 0,
+          "storm_severity": 0,
+          "investment_inr": 5500000,
+          "accessibility_percent": 66.66666666666667,
+          "timely_zones": 2,
+          "delayed_zones": 1,
+          "disconnected_zones": 0,
+          "median_reachable_min": 9,
+          "direct_failures": 0,
+          "cascading_failures": 0,
+          "failed_assets": [],
+          "closed_road_ids": []
+        },
+        {
+          "scenario_id": "baseline",
+          "selected_ids": [
+            "pump_upgrade",
+            "road_upgrade"
+          ],
+          "access_threshold_min": 15,
+          "flood_severity": 0,
+          "storm_severity": 0,
+          "investment_inr": 5500000,
+          "accessibility_percent": 100.0,
+          "timely_zones": 3,
+          "delayed_zones": 0,
+          "disconnected_zones": 0,
+          "median_reachable_min": 9,
+          "direct_failures": 0,
+          "cascading_failures": 0,
+          "failed_assets": [],
+          "closed_road_ids": []
+        },
+        {
+          "scenario_id": "baseline",
+          "selected_ids": [
+            "backup",
+            "pump_upgrade",
+            "road_upgrade"
+          ],
+          "access_threshold_min": 9,
+          "flood_severity": 0,
+          "storm_severity": 0,
+          "investment_inr": 6500000,
+          "accessibility_percent": 66.66666666666667,
+          "timely_zones": 2,
+          "delayed_zones": 1,
+          "disconnected_zones": 0,
+          "median_reachable_min": 9,
+          "direct_failures": 0,
+          "cascading_failures": 0,
+          "failed_assets": [],
+          "closed_road_ids": []
+        },
+        {
+          "scenario_id": "baseline",
+          "selected_ids": [
+            "backup",
+            "pump_upgrade",
+            "road_upgrade"
+          ],
+          "access_threshold_min": 15,
+          "flood_severity": 0,
+          "storm_severity": 0,
+          "investment_inr": 6500000,
+          "accessibility_percent": 100.0,
+          "timely_zones": 3,
+          "delayed_zones": 0,
+          "disconnected_zones": 0,
+          "median_reachable_min": 9,
+          "direct_failures": 0,
+          "cascading_failures": 0,
+          "failed_assets": [],
+          "closed_road_ids": []
+        },
+        {
+          "scenario_id": "flood",
+          "selected_ids": [],
+          "access_threshold_min": 9,
+          "flood_severity": 1,
+          "storm_severity": 0,
+          "investment_inr": 0,
+          "accessibility_percent": 33.333333333333336,
+          "timely_zones": 1,
+          "delayed_zones": 0,
+          "disconnected_zones": 2,
+          "median_reachable_min": 7,
+          "direct_failures": 1,
+          "cascading_failures": 0,
+          "failed_assets": [
+            "JH"
+          ],
+          "closed_road_ids": [
+            "JH"
+          ]
+        },
+        {
+          "scenario_id": "flood",
+          "selected_ids": [],
+          "access_threshold_min": 15,
+          "flood_severity": 1,
+          "storm_severity": 0,
+          "investment_inr": 0,
+          "accessibility_percent": 33.333333333333336,
+          "timely_zones": 1,
+          "delayed_zones": 0,
+          "disconnected_zones": 2,
+          "median_reachable_min": 7,
+          "direct_failures": 1,
+          "cascading_failures": 0,
+          "failed_assets": [
+            "JH"
+          ],
+          "closed_road_ids": [
+            "JH"
+          ]
+        },
+        {
+          "scenario_id": "flood",
+          "selected_ids": [
+            "backup"
+          ],
+          "access_threshold_min": 9,
+          "flood_severity": 1,
+          "storm_severity": 0,
+          "investment_inr": 1000000,
+          "accessibility_percent": 33.333333333333336,
+          "timely_zones": 1,
+          "delayed_zones": 0,
+          "disconnected_zones": 2,
+          "median_reachable_min": 7,
+          "direct_failures": 1,
+          "cascading_failures": 0,
+          "failed_assets": [
+            "JH"
+          ],
+          "closed_road_ids": [
+            "JH"
+          ]
+        },
+        {
+          "scenario_id": "flood",
+          "selected_ids": [
+            "backup"
+          ],
+          "access_threshold_min": 15,
+          "flood_severity": 1,
+          "storm_severity": 0,
+          "investment_inr": 1000000,
+          "accessibility_percent": 33.333333333333336,
+          "timely_zones": 1,
+          "delayed_zones": 0,
+          "disconnected_zones": 2,
+          "median_reachable_min": 7,
+          "direct_failures": 1,
+          "cascading_failures": 0,
+          "failed_assets": [
+            "JH"
+          ],
+          "closed_road_ids": [
+            "JH"
+          ]
+        },
+        {
+          "scenario_id": "flood",
+          "selected_ids": [
+            "pump_upgrade"
+          ],
+          "access_threshold_min": 9,
+          "flood_severity": 1,
+          "storm_severity": 0,
+          "investment_inr": 1500000,
+          "accessibility_percent": 66.66666666666667,
+          "timely_zones": 2,
+          "delayed_zones": 1,
+          "disconnected_zones": 0,
+          "median_reachable_min": 9,
+          "direct_failures": 0,
+          "cascading_failures": 0,
+          "failed_assets": [],
+          "closed_road_ids": []
+        },
+        {
+          "scenario_id": "flood",
+          "selected_ids": [
+            "pump_upgrade"
+          ],
+          "access_threshold_min": 15,
+          "flood_severity": 1,
+          "storm_severity": 0,
+          "investment_inr": 1500000,
+          "accessibility_percent": 100.0,
+          "timely_zones": 3,
+          "delayed_zones": 0,
+          "disconnected_zones": 0,
+          "median_reachable_min": 9,
+          "direct_failures": 0,
+          "cascading_failures": 0,
+          "failed_assets": [],
+          "closed_road_ids": []
+        },
+        {
+          "scenario_id": "flood",
+          "selected_ids": [
+            "road_upgrade"
+          ],
+          "access_threshold_min": 9,
+          "flood_severity": 1,
+          "storm_severity": 0,
+          "investment_inr": 4000000,
+          "accessibility_percent": 66.66666666666667,
+          "timely_zones": 2,
+          "delayed_zones": 1,
+          "disconnected_zones": 0,
+          "median_reachable_min": 9,
+          "direct_failures": 0,
+          "cascading_failures": 0,
+          "failed_assets": [],
+          "closed_road_ids": []
+        },
+        {
+          "scenario_id": "flood",
+          "selected_ids": [
+            "road_upgrade"
+          ],
+          "access_threshold_min": 15,
+          "flood_severity": 1,
+          "storm_severity": 0,
+          "investment_inr": 4000000,
+          "accessibility_percent": 100.0,
+          "timely_zones": 3,
+          "delayed_zones": 0,
+          "disconnected_zones": 0,
+          "median_reachable_min": 9,
+          "direct_failures": 0,
+          "cascading_failures": 0,
+          "failed_assets": [],
+          "closed_road_ids": []
+        },
+        {
+          "scenario_id": "flood",
+          "selected_ids": [
+            "backup",
+            "pump_upgrade"
+          ],
+          "access_threshold_min": 9,
+          "flood_severity": 1,
+          "storm_severity": 0,
+          "investment_inr": 2500000,
+          "accessibility_percent": 66.66666666666667,
+          "timely_zones": 2,
+          "delayed_zones": 1,
+          "disconnected_zones": 0,
+          "median_reachable_min": 9,
+          "direct_failures": 0,
+          "cascading_failures": 0,
+          "failed_assets": [],
+          "closed_road_ids": []
+        },
+        {
+          "scenario_id": "flood",
+          "selected_ids": [
+            "backup",
+            "pump_upgrade"
+          ],
+          "access_threshold_min": 15,
+          "flood_severity": 1,
+          "storm_severity": 0,
+          "investment_inr": 2500000,
+          "accessibility_percent": 100.0,
+          "timely_zones": 3,
+          "delayed_zones": 0,
+          "disconnected_zones": 0,
+          "median_reachable_min": 9,
+          "direct_failures": 0,
+          "cascading_failures": 0,
+          "failed_assets": [],
+          "closed_road_ids": []
+        },
+        {
+          "scenario_id": "flood",
+          "selected_ids": [
+            "backup",
+            "road_upgrade"
+          ],
+          "access_threshold_min": 9,
+          "flood_severity": 1,
+          "storm_severity": 0,
+          "investment_inr": 5000000,
+          "accessibility_percent": 66.66666666666667,
+          "timely_zones": 2,
+          "delayed_zones": 1,
+          "disconnected_zones": 0,
+          "median_reachable_min": 9,
+          "direct_failures": 0,
+          "cascading_failures": 0,
+          "failed_assets": [],
+          "closed_road_ids": []
+        },
+        {
+          "scenario_id": "flood",
+          "selected_ids": [
+            "backup",
+            "road_upgrade"
+          ],
+          "access_threshold_min": 15,
+          "flood_severity": 1,
+          "storm_severity": 0,
+          "investment_inr": 5000000,
+          "accessibility_percent": 100.0,
+          "timely_zones": 3,
+          "delayed_zones": 0,
+          "disconnected_zones": 0,
+          "median_reachable_min": 9,
+          "direct_failures": 0,
+          "cascading_failures": 0,
+          "failed_assets": [],
+          "closed_road_ids": []
+        },
+        {
+          "scenario_id": "flood",
+          "selected_ids": [
+            "pump_upgrade",
+            "road_upgrade"
+          ],
+          "access_threshold_min": 9,
+          "flood_severity": 1,
+          "storm_severity": 0,
+          "investment_inr": 5500000,
+          "accessibility_percent": 66.66666666666667,
+          "timely_zones": 2,
+          "delayed_zones": 1,
+          "disconnected_zones": 0,
+          "median_reachable_min": 9,
+          "direct_failures": 0,
+          "cascading_failures": 0,
+          "failed_assets": [],
+          "closed_road_ids": []
+        },
+        {
+          "scenario_id": "flood",
+          "selected_ids": [
+            "pump_upgrade",
+            "road_upgrade"
+          ],
+          "access_threshold_min": 15,
+          "flood_severity": 1,
+          "storm_severity": 0,
+          "investment_inr": 5500000,
+          "accessibility_percent": 100.0,
+          "timely_zones": 3,
+          "delayed_zones": 0,
+          "disconnected_zones": 0,
+          "median_reachable_min": 9,
+          "direct_failures": 0,
+          "cascading_failures": 0,
+          "failed_assets": [],
+          "closed_road_ids": []
+        },
+        {
+          "scenario_id": "flood",
+          "selected_ids": [
+            "backup",
+            "pump_upgrade",
+            "road_upgrade"
+          ],
+          "access_threshold_min": 9,
+          "flood_severity": 1,
+          "storm_severity": 0,
+          "investment_inr": 6500000,
+          "accessibility_percent": 66.66666666666667,
+          "timely_zones": 2,
+          "delayed_zones": 1,
+          "disconnected_zones": 0,
+          "median_reachable_min": 9,
+          "direct_failures": 0,
+          "cascading_failures": 0,
+          "failed_assets": [],
+          "closed_road_ids": []
+        },
+        {
+          "scenario_id": "flood",
+          "selected_ids": [
+            "backup",
+            "pump_upgrade",
+            "road_upgrade"
+          ],
+          "access_threshold_min": 15,
+          "flood_severity": 1,
+          "storm_severity": 0,
+          "investment_inr": 6500000,
+          "accessibility_percent": 100.0,
+          "timely_zones": 3,
+          "delayed_zones": 0,
+          "disconnected_zones": 0,
+          "median_reachable_min": 9,
+          "direct_failures": 0,
+          "cascading_failures": 0,
+          "failed_assets": [],
+          "closed_road_ids": []
+        },
+        {
+          "scenario_id": "storm",
+          "selected_ids": [],
+          "access_threshold_min": 9,
+          "flood_severity": 0,
+          "storm_severity": 1,
+          "investment_inr": 0,
+          "accessibility_percent": 66.66666666666667,
+          "timely_zones": 2,
+          "delayed_zones": 1,
+          "disconnected_zones": 0,
+          "median_reachable_min": 9,
+          "direct_failures": 1,
+          "cascading_failures": 1,
+          "failed_assets": [
+            "supply",
+            "pump"
+          ],
+          "closed_road_ids": []
+        },
+        {
+          "scenario_id": "storm",
+          "selected_ids": [],
+          "access_threshold_min": 15,
+          "flood_severity": 0,
+          "storm_severity": 1,
+          "investment_inr": 0,
+          "accessibility_percent": 100.0,
+          "timely_zones": 3,
+          "delayed_zones": 0,
+          "disconnected_zones": 0,
+          "median_reachable_min": 9,
+          "direct_failures": 1,
+          "cascading_failures": 1,
+          "failed_assets": [
+            "supply",
+            "pump"
+          ],
+          "closed_road_ids": []
+        },
+        {
+          "scenario_id": "storm",
+          "selected_ids": [
+            "backup"
+          ],
+          "access_threshold_min": 9,
+          "flood_severity": 0,
+          "storm_severity": 1,
+          "investment_inr": 1000000,
+          "accessibility_percent": 66.66666666666667,
+          "timely_zones": 2,
+          "delayed_zones": 1,
+          "disconnected_zones": 0,
+          "median_reachable_min": 9,
+          "direct_failures": 1,
+          "cascading_failures": 0,
+          "failed_assets": [
+            "supply"
+          ],
+          "closed_road_ids": []
+        },
+        {
+          "scenario_id": "storm",
+          "selected_ids": [
+            "backup"
+          ],
+          "access_threshold_min": 15,
+          "flood_severity": 0,
+          "storm_severity": 1,
+          "investment_inr": 1000000,
+          "accessibility_percent": 100.0,
+          "timely_zones": 3,
+          "delayed_zones": 0,
+          "disconnected_zones": 0,
+          "median_reachable_min": 9,
+          "direct_failures": 1,
+          "cascading_failures": 0,
+          "failed_assets": [
+            "supply"
+          ],
+          "closed_road_ids": []
+        },
+        {
+          "scenario_id": "storm",
+          "selected_ids": [
+            "pump_upgrade"
+          ],
+          "access_threshold_min": 9,
+          "flood_severity": 0,
+          "storm_severity": 1,
+          "investment_inr": 1500000,
+          "accessibility_percent": 66.66666666666667,
+          "timely_zones": 2,
+          "delayed_zones": 1,
+          "disconnected_zones": 0,
+          "median_reachable_min": 9,
+          "direct_failures": 1,
+          "cascading_failures": 1,
+          "failed_assets": [
+            "supply",
+            "pump"
+          ],
+          "closed_road_ids": []
+        },
+        {
+          "scenario_id": "storm",
+          "selected_ids": [
+            "pump_upgrade"
+          ],
+          "access_threshold_min": 15,
+          "flood_severity": 0,
+          "storm_severity": 1,
+          "investment_inr": 1500000,
+          "accessibility_percent": 100.0,
+          "timely_zones": 3,
+          "delayed_zones": 0,
+          "disconnected_zones": 0,
+          "median_reachable_min": 9,
+          "direct_failures": 1,
+          "cascading_failures": 1,
+          "failed_assets": [
+            "supply",
+            "pump"
+          ],
+          "closed_road_ids": []
+        },
+        {
+          "scenario_id": "storm",
+          "selected_ids": [
+            "road_upgrade"
+          ],
+          "access_threshold_min": 9,
+          "flood_severity": 0,
+          "storm_severity": 1,
+          "investment_inr": 4000000,
+          "accessibility_percent": 66.66666666666667,
+          "timely_zones": 2,
+          "delayed_zones": 1,
+          "disconnected_zones": 0,
+          "median_reachable_min": 9,
+          "direct_failures": 1,
+          "cascading_failures": 1,
+          "failed_assets": [
+            "supply",
+            "pump"
+          ],
+          "closed_road_ids": []
+        },
+        {
+          "scenario_id": "storm",
+          "selected_ids": [
+            "road_upgrade"
+          ],
+          "access_threshold_min": 15,
+          "flood_severity": 0,
+          "storm_severity": 1,
+          "investment_inr": 4000000,
+          "accessibility_percent": 100.0,
+          "timely_zones": 3,
+          "delayed_zones": 0,
+          "disconnected_zones": 0,
+          "median_reachable_min": 9,
+          "direct_failures": 1,
+          "cascading_failures": 1,
+          "failed_assets": [
+            "supply",
+            "pump"
+          ],
+          "closed_road_ids": []
+        },
+        {
+          "scenario_id": "storm",
+          "selected_ids": [
+            "backup",
+            "pump_upgrade"
+          ],
+          "access_threshold_min": 9,
+          "flood_severity": 0,
+          "storm_severity": 1,
+          "investment_inr": 2500000,
+          "accessibility_percent": 66.66666666666667,
+          "timely_zones": 2,
+          "delayed_zones": 1,
+          "disconnected_zones": 0,
+          "median_reachable_min": 9,
+          "direct_failures": 1,
+          "cascading_failures": 0,
+          "failed_assets": [
+            "supply"
+          ],
+          "closed_road_ids": []
+        },
+        {
+          "scenario_id": "storm",
+          "selected_ids": [
+            "backup",
+            "pump_upgrade"
+          ],
+          "access_threshold_min": 15,
+          "flood_severity": 0,
+          "storm_severity": 1,
+          "investment_inr": 2500000,
+          "accessibility_percent": 100.0,
+          "timely_zones": 3,
+          "delayed_zones": 0,
+          "disconnected_zones": 0,
+          "median_reachable_min": 9,
+          "direct_failures": 1,
+          "cascading_failures": 0,
+          "failed_assets": [
+            "supply"
+          ],
+          "closed_road_ids": []
+        },
+        {
+          "scenario_id": "storm",
+          "selected_ids": [
+            "backup",
+            "road_upgrade"
+          ],
+          "access_threshold_min": 9,
+          "flood_severity": 0,
+          "storm_severity": 1,
+          "investment_inr": 5000000,
+          "accessibility_percent": 66.66666666666667,
+          "timely_zones": 2,
+          "delayed_zones": 1,
+          "disconnected_zones": 0,
+          "median_reachable_min": 9,
+          "direct_failures": 1,
+          "cascading_failures": 0,
+          "failed_assets": [
+            "supply"
+          ],
+          "closed_road_ids": []
+        },
+        {
+          "scenario_id": "storm",
+          "selected_ids": [
+            "backup",
+            "road_upgrade"
+          ],
+          "access_threshold_min": 15,
+          "flood_severity": 0,
+          "storm_severity": 1,
+          "investment_inr": 5000000,
+          "accessibility_percent": 100.0,
+          "timely_zones": 3,
+          "delayed_zones": 0,
+          "disconnected_zones": 0,
+          "median_reachable_min": 9,
+          "direct_failures": 1,
+          "cascading_failures": 0,
+          "failed_assets": [
+            "supply"
+          ],
+          "closed_road_ids": []
+        },
+        {
+          "scenario_id": "storm",
+          "selected_ids": [
+            "pump_upgrade",
+            "road_upgrade"
+          ],
+          "access_threshold_min": 9,
+          "flood_severity": 0,
+          "storm_severity": 1,
+          "investment_inr": 5500000,
+          "accessibility_percent": 66.66666666666667,
+          "timely_zones": 2,
+          "delayed_zones": 1,
+          "disconnected_zones": 0,
+          "median_reachable_min": 9,
+          "direct_failures": 1,
+          "cascading_failures": 1,
+          "failed_assets": [
+            "supply",
+            "pump"
+          ],
+          "closed_road_ids": []
+        },
+        {
+          "scenario_id": "storm",
+          "selected_ids": [
+            "pump_upgrade",
+            "road_upgrade"
+          ],
+          "access_threshold_min": 15,
+          "flood_severity": 0,
+          "storm_severity": 1,
+          "investment_inr": 5500000,
+          "accessibility_percent": 100.0,
+          "timely_zones": 3,
+          "delayed_zones": 0,
+          "disconnected_zones": 0,
+          "median_reachable_min": 9,
+          "direct_failures": 1,
+          "cascading_failures": 1,
+          "failed_assets": [
+            "supply",
+            "pump"
+          ],
+          "closed_road_ids": []
+        },
+        {
+          "scenario_id": "storm",
+          "selected_ids": [
+            "backup",
+            "pump_upgrade",
+            "road_upgrade"
+          ],
+          "access_threshold_min": 9,
+          "flood_severity": 0,
+          "storm_severity": 1,
+          "investment_inr": 6500000,
+          "accessibility_percent": 66.66666666666667,
+          "timely_zones": 2,
+          "delayed_zones": 1,
+          "disconnected_zones": 0,
+          "median_reachable_min": 9,
+          "direct_failures": 1,
+          "cascading_failures": 0,
+          "failed_assets": [
+            "supply"
+          ],
+          "closed_road_ids": []
+        },
+        {
+          "scenario_id": "storm",
+          "selected_ids": [
+            "backup",
+            "pump_upgrade",
+            "road_upgrade"
+          ],
+          "access_threshold_min": 15,
+          "flood_severity": 0,
+          "storm_severity": 1,
+          "investment_inr": 6500000,
+          "accessibility_percent": 100.0,
+          "timely_zones": 3,
+          "delayed_zones": 0,
+          "disconnected_zones": 0,
+          "median_reachable_min": 9,
+          "direct_failures": 1,
+          "cascading_failures": 0,
+          "failed_assets": [
+            "supply"
+          ],
+          "closed_road_ids": []
+        },
+        {
+          "scenario_id": "compound",
+          "selected_ids": [],
+          "access_threshold_min": 9,
+          "flood_severity": 1,
+          "storm_severity": 1,
+          "investment_inr": 0,
+          "accessibility_percent": 33.333333333333336,
+          "timely_zones": 1,
+          "delayed_zones": 0,
+          "disconnected_zones": 2,
+          "median_reachable_min": 7,
+          "direct_failures": 2,
+          "cascading_failures": 1,
+          "failed_assets": [
+            "supply",
+            "pump",
+            "JH"
+          ],
+          "closed_road_ids": [
+            "JH"
+          ]
+        },
+        {
+          "scenario_id": "compound",
+          "selected_ids": [],
+          "access_threshold_min": 15,
+          "flood_severity": 1,
+          "storm_severity": 1,
+          "investment_inr": 0,
+          "accessibility_percent": 33.333333333333336,
+          "timely_zones": 1,
+          "delayed_zones": 0,
+          "disconnected_zones": 2,
+          "median_reachable_min": 7,
+          "direct_failures": 2,
+          "cascading_failures": 1,
+          "failed_assets": [
+            "supply",
+            "pump",
+            "JH"
+          ],
+          "closed_road_ids": [
+            "JH"
+          ]
+        },
+        {
+          "scenario_id": "compound",
+          "selected_ids": [
+            "backup"
+          ],
+          "access_threshold_min": 9,
+          "flood_severity": 1,
+          "storm_severity": 1,
+          "investment_inr": 1000000,
+          "accessibility_percent": 33.333333333333336,
+          "timely_zones": 1,
+          "delayed_zones": 0,
+          "disconnected_zones": 2,
+          "median_reachable_min": 7,
+          "direct_failures": 2,
+          "cascading_failures": 0,
+          "failed_assets": [
+            "supply",
+            "JH"
+          ],
+          "closed_road_ids": [
+            "JH"
+          ]
+        },
+        {
+          "scenario_id": "compound",
+          "selected_ids": [
+            "backup"
+          ],
+          "access_threshold_min": 15,
+          "flood_severity": 1,
+          "storm_severity": 1,
+          "investment_inr": 1000000,
+          "accessibility_percent": 33.333333333333336,
+          "timely_zones": 1,
+          "delayed_zones": 0,
+          "disconnected_zones": 2,
+          "median_reachable_min": 7,
+          "direct_failures": 2,
+          "cascading_failures": 0,
+          "failed_assets": [
+            "supply",
+            "JH"
+          ],
+          "closed_road_ids": [
+            "JH"
+          ]
+        },
+        {
+          "scenario_id": "compound",
+          "selected_ids": [
+            "pump_upgrade"
+          ],
+          "access_threshold_min": 9,
+          "flood_severity": 1,
+          "storm_severity": 1,
+          "investment_inr": 1500000,
+          "accessibility_percent": 33.333333333333336,
+          "timely_zones": 1,
+          "delayed_zones": 0,
+          "disconnected_zones": 2,
+          "median_reachable_min": 7,
+          "direct_failures": 1,
+          "cascading_failures": 2,
+          "failed_assets": [
+            "supply",
+            "pump",
+            "JH"
+          ],
+          "closed_road_ids": [
+            "JH"
+          ]
+        },
+        {
+          "scenario_id": "compound",
+          "selected_ids": [
+            "pump_upgrade"
+          ],
+          "access_threshold_min": 15,
+          "flood_severity": 1,
+          "storm_severity": 1,
+          "investment_inr": 1500000,
+          "accessibility_percent": 33.333333333333336,
+          "timely_zones": 1,
+          "delayed_zones": 0,
+          "disconnected_zones": 2,
+          "median_reachable_min": 7,
+          "direct_failures": 1,
+          "cascading_failures": 2,
+          "failed_assets": [
+            "supply",
+            "pump",
+            "JH"
+          ],
+          "closed_road_ids": [
+            "JH"
+          ]
+        },
+        {
+          "scenario_id": "compound",
+          "selected_ids": [
+            "road_upgrade"
+          ],
+          "access_threshold_min": 9,
+          "flood_severity": 1,
+          "storm_severity": 1,
+          "investment_inr": 4000000,
+          "accessibility_percent": 66.66666666666667,
+          "timely_zones": 2,
+          "delayed_zones": 1,
+          "disconnected_zones": 0,
+          "median_reachable_min": 9,
+          "direct_failures": 1,
+          "cascading_failures": 1,
+          "failed_assets": [
+            "supply",
+            "pump"
+          ],
+          "closed_road_ids": []
+        },
+        {
+          "scenario_id": "compound",
+          "selected_ids": [
+            "road_upgrade"
+          ],
+          "access_threshold_min": 15,
+          "flood_severity": 1,
+          "storm_severity": 1,
+          "investment_inr": 4000000,
+          "accessibility_percent": 100.0,
+          "timely_zones": 3,
+          "delayed_zones": 0,
+          "disconnected_zones": 0,
+          "median_reachable_min": 9,
+          "direct_failures": 1,
+          "cascading_failures": 1,
+          "failed_assets": [
+            "supply",
+            "pump"
+          ],
+          "closed_road_ids": []
+        },
+        {
+          "scenario_id": "compound",
+          "selected_ids": [
+            "backup",
+            "pump_upgrade"
+          ],
+          "access_threshold_min": 9,
+          "flood_severity": 1,
+          "storm_severity": 1,
+          "investment_inr": 2500000,
+          "accessibility_percent": 66.66666666666667,
+          "timely_zones": 2,
+          "delayed_zones": 1,
+          "disconnected_zones": 0,
+          "median_reachable_min": 9,
+          "direct_failures": 1,
+          "cascading_failures": 0,
+          "failed_assets": [
+            "supply"
+          ],
+          "closed_road_ids": []
+        },
+        {
+          "scenario_id": "compound",
+          "selected_ids": [
+            "backup",
+            "pump_upgrade"
+          ],
+          "access_threshold_min": 15,
+          "flood_severity": 1,
+          "storm_severity": 1,
+          "investment_inr": 2500000,
+          "accessibility_percent": 100.0,
+          "timely_zones": 3,
+          "delayed_zones": 0,
+          "disconnected_zones": 0,
+          "median_reachable_min": 9,
+          "direct_failures": 1,
+          "cascading_failures": 0,
+          "failed_assets": [
+            "supply"
+          ],
+          "closed_road_ids": []
+        },
+        {
+          "scenario_id": "compound",
+          "selected_ids": [
+            "backup",
+            "road_upgrade"
+          ],
+          "access_threshold_min": 9,
+          "flood_severity": 1,
+          "storm_severity": 1,
+          "investment_inr": 5000000,
+          "accessibility_percent": 66.66666666666667,
+          "timely_zones": 2,
+          "delayed_zones": 1,
+          "disconnected_zones": 0,
+          "median_reachable_min": 9,
+          "direct_failures": 1,
+          "cascading_failures": 0,
+          "failed_assets": [
+            "supply"
+          ],
+          "closed_road_ids": []
+        },
+        {
+          "scenario_id": "compound",
+          "selected_ids": [
+            "backup",
+            "road_upgrade"
+          ],
+          "access_threshold_min": 15,
+          "flood_severity": 1,
+          "storm_severity": 1,
+          "investment_inr": 5000000,
+          "accessibility_percent": 100.0,
+          "timely_zones": 3,
+          "delayed_zones": 0,
+          "disconnected_zones": 0,
+          "median_reachable_min": 9,
+          "direct_failures": 1,
+          "cascading_failures": 0,
+          "failed_assets": [
+            "supply"
+          ],
+          "closed_road_ids": []
+        },
+        {
+          "scenario_id": "compound",
+          "selected_ids": [
+            "pump_upgrade",
+            "road_upgrade"
+          ],
+          "access_threshold_min": 9,
+          "flood_severity": 1,
+          "storm_severity": 1,
+          "investment_inr": 5500000,
+          "accessibility_percent": 66.66666666666667,
+          "timely_zones": 2,
+          "delayed_zones": 1,
+          "disconnected_zones": 0,
+          "median_reachable_min": 9,
+          "direct_failures": 1,
+          "cascading_failures": 1,
+          "failed_assets": [
+            "supply",
+            "pump"
+          ],
+          "closed_road_ids": []
+        },
+        {
+          "scenario_id": "compound",
+          "selected_ids": [
+            "pump_upgrade",
+            "road_upgrade"
+          ],
+          "access_threshold_min": 15,
+          "flood_severity": 1,
+          "storm_severity": 1,
+          "investment_inr": 5500000,
+          "accessibility_percent": 100.0,
+          "timely_zones": 3,
+          "delayed_zones": 0,
+          "disconnected_zones": 0,
+          "median_reachable_min": 9,
+          "direct_failures": 1,
+          "cascading_failures": 1,
+          "failed_assets": [
+            "supply",
+            "pump"
+          ],
+          "closed_road_ids": []
+        },
+        {
+          "scenario_id": "compound",
+          "selected_ids": [
+            "backup",
+            "pump_upgrade",
+            "road_upgrade"
+          ],
+          "access_threshold_min": 9,
+          "flood_severity": 1,
+          "storm_severity": 1,
+          "investment_inr": 6500000,
+          "accessibility_percent": 66.66666666666667,
+          "timely_zones": 2,
+          "delayed_zones": 1,
+          "disconnected_zones": 0,
+          "median_reachable_min": 9,
+          "direct_failures": 1,
+          "cascading_failures": 0,
+          "failed_assets": [
+            "supply"
+          ],
+          "closed_road_ids": []
+        },
+        {
+          "scenario_id": "compound",
+          "selected_ids": [
+            "backup",
+            "pump_upgrade",
+            "road_upgrade"
+          ],
+          "access_threshold_min": 15,
+          "flood_severity": 1,
+          "storm_severity": 1,
+          "investment_inr": 6500000,
+          "accessibility_percent": 100.0,
+          "timely_zones": 3,
+          "delayed_zones": 0,
+          "disconnected_zones": 0,
+          "median_reachable_min": 9,
+          "direct_failures": 1,
+          "cascading_failures": 0,
+          "failed_assets": [
+            "supply"
+          ],
+          "closed_road_ids": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+﻿{
+    "test_suite":  "Step 24 Optimizer Cross Validation",
+    "timestamp":  "2026-12-16T18:36:57.9958550+05:30",
+    "model_version":  "fixture-v1",
+    "dataset_version":  "synthetic-v1",
+    "total_tests":  15,
+    "passed_tests":  15,
+    "failed_tests":  0,
+    "results":  [
+                    {
+                        "test":  "Baseline matches simulation",
+                        "passed":  true
+                    },
+                    {
+                        "test":  "Optimized result matches simulation",
+                        "passed":  true
+                    },
+                    {
+                        "test":  "Budget constraint satisfied",
+                        "passed":  true
+                    },
+                    {
+                        "test":  "Total investment correct",
+                        "passed":  true
+                    },
+                    {
+                        "test":  "Remaining budget correct",
+                        "passed":  true
+                    },
+                    {
+                        "test":  "Correct interventions selected",
+                        "passed":  true
+                    },
+                    {
+                        "test":  "Improvement correctly calculated",
+                        "passed":  true
+                    },
+                    {
+                        "test":  "Portfolio count correct",
+                        "passed":  true
+                    },
+                    {
+                        "test":  "Optimizer outperforms greedy",
+                        "passed":  true
+                    },
+                    {
+                        "test":  "Newly timely zones correct",
+                        "passed":  true
+                    },
+                    {
+                        "test":  "No underserved zones remain",
+                        "passed":  true
+                    },
+                    {
+                        "test":  "Cost effectiveness correct",
+                        "passed":  true
+                    },
+                    {
+                        "test":  "Dataset matches simulation",
+                        "passed":  true
+                    },
+                    {
+                        "test":  "Model matches simulation",
+                        "passed":  true
+                    },
+                    {
+                        "test":  "Hazard conditions match simulation",
+                        "passed":  true
+                    }
+                ]
+}
