@@ -1,0 +1,47 @@
+{
+  "project": "ResiliTwin",
+  "release_branch": "feat/gis-final",
+  "github_origin": "https://github.com/sankaranarayanansithuraj/ResiliTwin.git",
+  "source_commits": {
+    "approved_baseline": "5bde148dc9e3551d46c879e1a4b76a6aabbf7ada",
+    "previous_frontend_checkpoint": "3e4d482c0710e0ab21cff45fc6afacc5929d090f",
+    "reconciliation_commit": "a02677b943abf14f8f1d8bcf44a48c3c1f1139c5",
+    "final_frontend_implementation_commit": "a91cee726c58fce6fa13d9c05c49e827bfd92f41",
+    "approved_backend_correction": "8f6225eca2a6861c620f34947af55f9fe0bf144e",
+    "historical_calibration_contribution": "82d359b4af61480a24843a94e0e3f076028ecb64"
+  },
+  "combined_verification": {
+    "combined_head": "4c9d06bb2ccb6baddabdf1810634448d7d2d657b",
+    "combined_tree": "4c59e36c5678a26917b8667fce7b201b1373eb59",
+    "merge_conflicts": 0,
+    "frozen_component_integrity": "PASS",
+    "backend_pytest": {
+      "collected": 233,
+      "passed": 233,
+      "failed": 0,
+      "skipped": 0,
+      "warnings": 1,
+      "duration_sec": 111.37
+    },
+    "frontend_build": {
+      "npm_ci_exit": 0,
+      "tsc_exit": 0,
+      "eslint_exit": 0,
+      "vite_build_exit": 0,
+      "bundle_build_sec": 3.16
+    },
+    "browser_acceptance": {
+      "original_cases_passed": 13,
+      "original_cases_total": 13,
+      "release_corrections_passed": 3,
+      "release_corrections_total": 3,
+      "sensitivity_configs_passed": 9,
+      "sensitivity_configs_total": 9,
+      "console_errors": 0,
+      "page_errors": 0,
+      "unexpected_http_errors": 0,
+      "external_requests_blocked": 0
+    }
+  },
+  "frontend_verdict": "APPROVE"
+}

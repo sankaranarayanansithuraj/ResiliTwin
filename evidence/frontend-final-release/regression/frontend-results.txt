@@ -1,0 +1,22 @@
+Frontend Regression Verification Summary
+Authoritative Implementation Commit: a91cee726c58fce6fa13d9c05c49e827bfd92f41 (feat/gis-final)
+Combined Verification HEAD: 4c9d06bb2ccb6baddabdf1810634448d7d2d657b
+Combined Tree Hash: 4c59e36c5678a26917b8667fce7b201b1373eb59
+
+1. package.json Scripts Inspected (frontend/package.json):
+   - dev, build (tsc -b && vite build), lint (eslint .), preview
+   - No standalone Jest/Vitest frontend unit test runner is configured.
+
+2. Combined Build & Static Checks (ResiliTwin-Acceptance/frontend):
+   - npm.cmd ci: exit 0 (290 packages added, 0 vulnerabilities)
+   - npx.cmd tsc -b: exit 0 (0 TypeScript errors)
+   - npm.cmd run lint: exit 0 (0 ESLint errors, 0 warnings)
+   - npm.cmd run build: exit 0 (Vite v8.4.4, 2731 modules transformed, built in 3.16s; chunk-size info notice only)
+
+3. Playwright Chromium End-to-End Frontend Acceptance (http://127.0.0.1:8010):
+   - Original 13 Acceptance Cases: 13/13 PASS
+   - Release Corrections (A: stale optimization, B: async pending/out-of-order, C: HTTP 503 + restart): 3/3 PASS
+   - Mode Isolation (Offline Fixtures, Synthetic API, Bellandur Live): PASS
+   - Nine-Configuration Sensitivity Matrix: 9/9 PASS
+   - Responsive Layouts (1366x768, 1920x1080, 390x844): 0 px horizontal overflow
+   - Console errors: 0 | Page errors: 0 | Unexpected HTTP errors (>=400 outside controlled tests): 0

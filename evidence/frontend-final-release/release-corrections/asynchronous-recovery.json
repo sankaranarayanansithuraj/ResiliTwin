@@ -1,0 +1,7 @@
+{
+  "passed": true,
+  "superseded_aborted_slow_did_not_overwrite_newer": true,
+  "footer_after_race": "Baseline Access\n100.0%\nZones (Timely / Delayed / Disconnected)\n15 / 0 / 0\nMedian Reachable\n4.34 min\nFailures (Direct / Cascade)\n0 / 0\nUncertainty: mixed\nModel: stress-v1\nMapped geography \u00b7 Simulated hazards",
+  "controls_recovered_unlocked": true,
+  "failed_503_recovered_on_retry": true
+}

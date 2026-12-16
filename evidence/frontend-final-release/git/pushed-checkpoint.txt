@@ -1,0 +1,6 @@
+﻿Branch: feat/gis-final
+Local HEAD: a91cee726c58fce6fa13d9c05c49e827bfd92f41
+Remote refs/heads/feat/gis-final: a91cee726c58fce6fa13d9c05c49e827bfd92f41	refs/heads/feat/gis-final
+Commit Date: 2026-12-17 01:59:55 +0530
+Commit Message: fix(frontend): expose Bellandur JSON report download
+GitHub Commit URL: https://github.com/sankaranarayanansithuraj/ResiliTwin/commit/a91cee726c58fce6fa13d9c05c49e827bfd92f41

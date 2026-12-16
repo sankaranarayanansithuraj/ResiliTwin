@@ -1,0 +1,109 @@
+{
+  "assumptions": [
+    "Synthetic flood exposure and utility dependencies",
+    "Backup supplies the pump through modeled outages",
+    "Synthetic grid storm cutoff of 0.8 unless specified by the dataset"
+  ],
+  "asset_states": {
+    "supply": "failed",
+    "pump": "failed",
+    "AJ": "open",
+    "BJ": "open",
+    "JH": "closed",
+    "CH": "open"
+  },
+  "failed_assets": [
+    "supply",
+    "pump",
+    "JH"
+  ],
+  "closed_road_ids": [
+    "JH"
+  ],
+  "facility_states": {
+    "H": "available"
+  },
+  "cascade_events": [
+    {
+      "asset_id": "supply",
+      "cause_ids": [
+        "storm"
+      ],
+      "reason": "Storm severity reached the asset threshold.",
+      "step": 1
+    },
+    {
+      "asset_id": "pump",
+      "cause_ids": [
+        "supply"
+      ],
+      "reason": "ALL supply requirement failed.",
+      "step": 2
+    },
+    {
+      "asset_id": "JH",
+      "cause_ids": [
+        "flood"
+      ],
+      "reason": "Flood stress 1.00 reached road tolerance 0.60.",
+      "step": 3
+    }
+  ],
+  "road_stress": {
+    "AJ": 0,
+    "BJ": 0,
+    "JH": 1,
+    "CH": 0
+  },
+  "zone_accessibility": [
+    {
+      "zone_id": "A",
+      "facility_id": null,
+      "travel_min": null,
+      "path_edge_ids": [],
+      "status": "disconnected"
+    },
+    {
+      "zone_id": "B",
+      "facility_id": null,
+      "travel_min": null,
+      "path_edge_ids": [],
+      "status": "disconnected"
+    },
+    {
+      "zone_id": "C",
+      "facility_id": "H",
+      "travel_min": 7,
+      "path_edge_ids": [
+        "CH"
+      ],
+      "status": "timely"
+    }
+  ],
+  "summary": {
+    "accessibility_percent": 33.333333333333336,
+    "timely_zones": 1,
+    "delayed_zones": 0,
+    "disconnected_zones": 2,
+    "median_reachable_min": 7,
+    "direct_failures": 2,
+    "cascading_failures": 1
+  },
+  "explanation": "33.33% of modeled zone weight can reach a hospital within 15 minutes.",
+  "schema_version": "1.0",
+  "model_version": "fixture-v1",
+  "dataset_version": "synthetic-v1",
+  "input_snapshot": {
+    "scenario_id": "compound",
+    "flood_severity": 1.0,
+    "storm_severity": 1.0,
+    "access_threshold_min": 15.0,
+    "model_version": "fixture-v1",
+    "selected_ids": []
+  },
+  "warnings": [
+    "Synthetic example only. Coordinates and travel times are illustrative."
+  ],
+  "example": false,
+  "scenario_id": "compound"
+}

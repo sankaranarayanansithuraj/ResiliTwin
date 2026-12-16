@@ -1,0 +1,153 @@
+{
+  "newly_timely_zone_ids": [
+    "zone-1186777924",
+    "zone-3141473155",
+    "zone-12176161400"
+  ],
+  "underserved_zone_ids": [
+    "zone-262268685",
+    "zone-590698291"
+  ],
+  "cost_inr_per_point_restored": 125000,
+  "explanation": "Timely access changes from 66.67% to 86.67% (20.00 percentage points) at INR 2,500,000.",
+  "uncertainty": {
+    "mode": "mixed",
+    "assumed": [
+      "20 km/h constant speed",
+      "equal origin weights",
+      "all destinations available"
+    ],
+    "synthetic": [
+      "utilities and coordinates",
+      "stress areas",
+      "thresholds",
+      "costs",
+      "effectiveness"
+    ],
+    "unknown": [
+      "emergency suitability",
+      "entrances",
+      "traffic",
+      "actual flood depth"
+    ]
+  },
+  "dataset_version": "bellandur-ed-v1-stress-v1",
+  "model_version": "stress-v1",
+  "input_snapshot": {
+    "flood_severity": 1,
+    "storm_severity": 1,
+    "access_threshold_min": 15,
+    "budget_inr": 2500000
+  },
+  "warnings": [
+    "Hypothetical 400 m stress areas, utilities and upgrade costs. Equal-weight origins, 20 km/h assumed speed. Emergency destinations use published service descriptions. Operating status, entrances and suitability for emergencies are unverified."
+  ],
+  "baseline_accessibility": 66.66666666666667,
+  "optimized_accessibility": 86.66666666666667,
+  "improvement_pp": 20,
+  "evaluated_portfolios": 19,
+  "selected_interventions": [
+    "pump-1-backup",
+    "pump-1-protection"
+  ],
+  "total_cost_inr": 2500000,
+  "remaining_budget_inr": 0,
+  "no_action": {
+    "selected_interventions": [],
+    "total_cost_inr": 0,
+    "summary": {
+      "accessibility_percent": 66.66666666666667,
+      "timely_zones": [
+        "zone-3141452114",
+        "zone-3150107475",
+        "zone-3868740751",
+        "zone-6141753927",
+        "zone-6753563683",
+        "zone-7298619233",
+        "zone-9826793286",
+        "zone-10996655572",
+        "zone-11075395481",
+        "zone-13736567810"
+      ],
+      "delayed_zones": [],
+      "disconnected_zones": [
+        "zone-262268685",
+        "zone-590698291",
+        "zone-1186777924",
+        "zone-3141473155",
+        "zone-12176161400"
+      ],
+      "median_reachable_min": 7.36210925034257,
+      "direct_failures": 166,
+      "cascading_failures": 107
+    },
+    "closed_road_count": 268
+  },
+  "greedy_comparison": {
+    "selected_interventions": [
+      "pump-0-backup"
+    ],
+    "total_cost_inr": 1000000,
+    "summary": {
+      "accessibility_percent": 80,
+      "timely_zones": [
+        "zone-262268685",
+        "zone-590698291",
+        "zone-3141452114",
+        "zone-3150107475",
+        "zone-3868740751",
+        "zone-6141753927",
+        "zone-6753563683",
+        "zone-7298619233",
+        "zone-9826793286",
+        "zone-10996655572",
+        "zone-11075395481",
+        "zone-13736567810"
+      ],
+      "delayed_zones": [],
+      "disconnected_zones": [
+        "zone-1186777924",
+        "zone-3141473155",
+        "zone-12176161400"
+      ],
+      "median_reachable_min": 7.29965820933057,
+      "direct_failures": 166,
+      "cascading_failures": 2
+    },
+    "closed_road_count": 164
+  },
+  "exact": {
+    "selected_interventions": [
+      "pump-1-backup",
+      "pump-1-protection"
+    ],
+    "total_cost_inr": 2500000,
+    "summary": {
+      "accessibility_percent": 86.66666666666667,
+      "timely_zones": [
+        "zone-1186777924",
+        "zone-3141452114",
+        "zone-3141473155",
+        "zone-3150107475",
+        "zone-3868740751",
+        "zone-6141753927",
+        "zone-6753563683",
+        "zone-7298619233",
+        "zone-9826793286",
+        "zone-10996655572",
+        "zone-11075395481",
+        "zone-12176161400",
+        "zone-13736567810"
+      ],
+      "delayed_zones": [],
+      "disconnected_zones": [
+        "zone-262268685",
+        "zone-590698291"
+      ],
+      "median_reachable_min": 8.291374672645134,
+      "direct_failures": 72,
+      "cascading_failures": 106
+    },
+    "closed_road_count": 174
+  }
+}

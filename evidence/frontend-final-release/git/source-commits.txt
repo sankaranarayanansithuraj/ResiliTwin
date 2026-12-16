@@ -1,0 +1,9 @@
+﻿Authoritative Repo: C:\Users\NANDU\OneDrive\Desktop\ResiliTwin-Final
+Remote Origin: https://github.com/sankaranarayanansithuraj/ResiliTwin.git
+Frontend Branch: feat/gis-final
+Approved Integration Baseline: 5bde148dc9e3551d46c879e1a4b76a6aabbf7ada
+Previous Frontend Checkpoint: 3e4d482c0710e0ab21cff45fc6afacc5929d090f
+Reconciliation Commit: a02677b943abf14f8f1d8bcf44a48c3c1f1139c5
+Final Frontend Checkpoint: a91cee726c58fce6fa13d9c05c49e827bfd92f41
+Approved Backend Correction: 8f6225eca2a6861c620f34947af55f9fe0bf144e
+Historical Calibration Contribution: 82d359b4af61480a24843a94e0e3f076028ecb64
