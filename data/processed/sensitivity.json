@@ -1,0 +1,135 @@
+{
+  "dataset_version": "04fd2b9c5d3f0093-stress-v1",
+  "budget_inr": 2500000,
+  "flood_severity": 1,
+  "storm_severity": 1,
+  "rows": [
+    {
+      "minutes": 15,
+      "protection": 0.5,
+      "no_action": 66.66666666666667,
+      "greedy": 80.0,
+      "original_plan": 86.66666666666667,
+      "best": 86.66666666666667,
+      "gap_pp": 0.0,
+      "selected": [
+        "pump-1-backup",
+        "pump-1-protection"
+      ],
+      "cost_inr": 2500000
+    },
+    {
+      "minutes": 15,
+      "protection": 0.4,
+      "no_action": 66.66666666666667,
+      "greedy": 80.0,
+      "original_plan": 66.66666666666667,
+      "best": 80.0,
+      "gap_pp": 13.333333333333329,
+      "selected": [
+        "pump-0-backup"
+      ],
+      "cost_inr": 1000000
+    },
+    {
+      "minutes": 15,
+      "protection": 0.6,
+      "no_action": 66.66666666666667,
+      "greedy": 80.0,
+      "original_plan": 86.66666666666667,
+      "best": 86.66666666666667,
+      "gap_pp": 0.0,
+      "selected": [
+        "pump-1-backup",
+        "pump-1-protection"
+      ],
+      "cost_inr": 2500000
+    },
+    {
+      "minutes": 5,
+      "protection": 0.5,
+      "no_action": 66.66666666666667,
+      "greedy": 80.0,
+      "original_plan": 86.66666666666667,
+      "best": 86.66666666666667,
+      "gap_pp": 0.0,
+      "selected": [
+        "pump-1-backup",
+        "pump-1-protection"
+      ],
+      "cost_inr": 2500000
+    },
+    {
+      "minutes": 5,
+      "protection": 0.4,
+      "no_action": 66.66666666666667,
+      "greedy": 80.0,
+      "original_plan": 66.66666666666667,
+      "best": 80.0,
+      "gap_pp": 13.333333333333329,
+      "selected": [
+        "pump-0-backup"
+      ],
+      "cost_inr": 1000000
+    },
+    {
+      "minutes": 5,
+      "protection": 0.6,
+      "no_action": 66.66666666666667,
+      "greedy": 80.0,
+      "original_plan": 86.66666666666667,
+      "best": 86.66666666666667,
+      "gap_pp": 0.0,
+      "selected": [
+        "pump-1-backup",
+        "pump-1-protection"
+      ],
+      "cost_inr": 2500000
+    },
+    {
+      "minutes": 10,
+      "protection": 0.5,
+      "no_action": 66.66666666666667,
+      "greedy": 80.0,
+      "original_plan": 86.66666666666667,
+      "best": 86.66666666666667,
+      "gap_pp": 0.0,
+      "selected": [
+        "pump-1-backup",
+        "pump-1-protection"
+      ],
+      "cost_inr": 2500000
+    },
+    {
+      "minutes": 10,
+      "protection": 0.4,
+      "no_action": 66.66666666666667,
+      "greedy": 80.0,
+      "original_plan": 66.66666666666667,
+      "best": 80.0,
+      "gap_pp": 13.333333333333329,
+      "selected": [
+        "pump-0-backup"
+      ],
+      "cost_inr": 1000000
+    },
+    {
+      "minutes": 10,
+      "protection": 0.6,
+      "no_action": 66.66666666666667,
+      "greedy": 80.0,
+      "original_plan": 86.66666666666667,
+      "best": 86.66666666666667,
+      "gap_pp": 0.0,
+      "selected": [
+        "pump-1-backup",
+        "pump-1-protection"
+      ],
+      "cost_inr": 2500000
+    }
+  ],
+  "warnings": [
+    "Hypothetical 400 m stress areas, utilities and upgrade costs. Equal-weight origins, 20 km/h assumed speed. Directory sites include specialist care. Operating status, entrances and suitability for emergencies are unverified.",
+    "Illustrative parameter grid, not probabilities."
+  ]
+}
