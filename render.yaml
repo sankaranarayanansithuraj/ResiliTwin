@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: resilitwin
+    runtime: docker
+    branch: deployment/render-v1
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeployTrigger: "off"
