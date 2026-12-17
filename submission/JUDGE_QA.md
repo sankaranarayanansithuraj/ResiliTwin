@@ -182,6 +182,6 @@ The comparison can guide targeted inspections and adaptation planning. It does n
 
 Verify drainage assets and dependencies, entrances, observed travel times and prices. Pilot with local agencies, affected residents and emergency providers.
 
-**45. Who did what?**
+**45. What does ResiliTwin add to a flood map?**
 
-Sankara led geographic modeling, research, cache and integration. Magesh led simulation, optimization and backend verification. Nanda led frontend, GIS visualization and browser acceptance.
+A map shows where flooding might occur. ResiliTwin checks which origins lose timely access to care, traces dependent failures and compares affordable upgrades under the same conditions.

@@ -26,6 +26,19 @@ A hospital can remain open while a flooded approach road cuts off the people it 
 
 **What distinguishes the prototype** is the comparison of entire upgrade combinations against one-at-a-time decisions on the same network. A backup can keep a pump running yet still leave a road closed. The interface connects each recommendation to a route, a failure chain and a cost that a reviewer can check.
 
+## What a flood map leaves open
+
+Each row starts with a tool used on its own. The gap is the decision that remains when a planner has only that output. Integrated platforms may already cover some of these tasks.
+
+| Tool used alone | Decision left open | How ResiliTwin helps |
+|---|---|---|
+| Flood maps | Which routes to emergency care disappear when exposed roads close? | Simulate closures and recalculate travel times to two emergency destinations from 15 origins. |
+| Route planners | Why did a road close after a power failure? | Trace the failure from a supply to a pump and then to the roads that lost drainage protection. |
+| Asset dashboards | How many neighbourhoods regain access when a critical asset recovers? | Compare routes before and after investment. Count origins that regain access within 15 minutes. |
+| Upgrade rankings | Which improvements work only when purchased together? | Evaluate affordable combinations. Backup power and stronger protection together restore three origins at ₹25 lakh. |
+| Single budget estimates | What does an extra ₹10 lakh buy beyond the ₹25 lakh plan? | Compare the same storm and flood at both budgets. Timely access rises from 13 to 15 origins at ₹35 lakh. |
+| Fixed scenarios | Would the recommendation change under different conditions? | Check nine combinations of pump protection and travel-time threshold at ₹25 lakh. Inspect where access changes. |
+
 ## How to use the demo
 
 1. Open **[ResiliTwin](https://resilitwin.onrender.com/) → Open Workspace → Bellandur Live**. Allow time for the free service to wake up. Select **Normal** and **Run Simulation**. All 15 origins should be timely at 15 minutes.
@@ -221,13 +234,5 @@ A planning team could use disconnected origins to prioritise drainage inspection
 ### Resource credits
 
 [Geographical preparation](scripts/) uses OSMnx, GeoPandas, Shapely, NumPy, Pandas and Rasterio. [Elevation processing](scripts/road_elevation.py) identifies Copernicus GLO-30 tile N12 E077. [Hospital review](docs/decision.md) links the two operators. [India Today and The News Minute](data/raw/flood_history/observations/events.csv) supply corridor-level reporting. See the [frontend manifest](frontend/package.json) for libraries including Lucide and the declared Recharts dependency, and the [Python](requirements.txt) and [data](requirements-data.txt) requirements for software versions.
-
-## Team
-
-| Contributor | Responsibility |
-|---|---|
-| Sankara Narayanan S. | Geographical backend, historical flood research, cache stabilization and final integration |
-| Magesh S. | Simulation and optimization engines, independent backend acceptance |
-| Madugundu Nanda Kishore | Frontend, geospatial visualization and independent browser acceptance |
 
 Mapped data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). See [processed data credits](data/processed/README.md) and [offline map sources](docs/offline-map.md).
