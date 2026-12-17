@@ -1,0 +1,21 @@
+ResiliTwin — Climate-Resilient Urban Infrastructure Digital Twin
+CODE4CLIMATE · Team 4 · Namma Pasanga
+
+Sankara Narayanan S. · Magesh S. · Madugundu Nanda Kishore
+
+Climate-Resilient Infrastructure and Urban Planning
+
+GitHub
+https://github.com/sankaranarayanansithuraj/ResiliTwin
+
+Live application
+https://resilitwin.onrender.com
+
+Official release
+https://github.com/sankaranarayanansithuraj/ResiliTwin/releases/tag/v1.0.0
+
+API explorer
+https://resilitwin.onrender.com/docs
+
+Health
+https://resilitwin.onrender.com/api/health
